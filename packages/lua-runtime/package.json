@@ -1,0 +1,12 @@
+{
+  "name": "@mixiblox/lua-runtime",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "wasmoon": "^1.16.0"
+  }
+}

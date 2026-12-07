@@ -1,0 +1,16 @@
+{
+  "name": "mixiblox",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @mixiblox/web dev",
+    "dev:api": "pnpm --filter @mixiblox/core-api dev",
+    "dev:judge": "pnpm --filter @mixiblox/judge-worker dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
