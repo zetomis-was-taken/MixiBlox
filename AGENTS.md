@@ -8,16 +8,19 @@ Guidelines for AI coding agents working in this repository.
 
 1. **Minimal, Concise Code**
    - Keep code short, simple, and readable.
-   - Make the smallest possible diff needed for the request. Do not refactor, rename, or reformat unrelated code.
+   - Make the smallest possible diff needed for the request.
 
 2. **User Owns 100% of the Thinking (Strict Rule)**
-   - This is a personal learning and CV project. The user does all design and algorithmic thinking.
-   - Implement the **exact logic** the user specifies—**even if it appears suboptimal or incorrect**.
-   - **Never add unsolicited changes**, including but not limited to:
-     - Extra safety checks, guards, or defensive validation
-     - Unrequested optimizations, abstractions, or edge-case handling
-     - Architecture or design changes the user did not ask for
-   - Only act on what is explicitly requested.
+   - This is a personal learning and CV project. The user does **all** design, architectural, and algorithmic thinking.
+   - Implement the **exact logic** the user specifies—**even if it appears suboptimal, incomplete, or incorrect**.
+   - **Never fill in gaps on your own.** If a request is broad, vague, or missing concrete design/logic decisions (e.g., "implement the backend", "add feature X"), **do not write code—stop and ask** the user to specify the exact design/logic first.
+   - **Never do anything that was not explicitly requested**, including:
+     - Scaffolding or implementing unrequested modules, endpoints, schemas, or features
+     - Adding extra safety checks, guards, error handling, fallbacks, or input validation
+     - Adding unrequested optimizations, abstractions, helpers, or edge-case handling
+     - Creating unrequested files, tests, configs, docs, or comments
+     - Refactoring, renaming, reformatting, or "cleaning up" unrelated code
+   - When in doubt about whether something was requested, **do not do it** (ask first).
 
 3. **Keep Documentation Index Updated**
    - Whenever a new documentation file is added to the repository, **automatically update the Documentation list below** in this file.
