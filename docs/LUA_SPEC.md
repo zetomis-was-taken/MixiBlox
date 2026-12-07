@@ -48,7 +48,7 @@ end
 
 ## 4. Color Output (16-Color Palette)
 
-`main(x, y, t)` returns a single palette index from **`0` to `15`**.
+`main(x, y, t)` returns a single palette index from **`0` to `15`** (see [PALETTE.md](./PALETTE.md) for the canonical 16-color mapping).
 
 ### Return Value Normalization
 - `nil`, `NaN`, or unsupported types → `0`
