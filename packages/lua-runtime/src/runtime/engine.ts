@@ -1,0 +1,84 @@
+import { LuaLibraries, type LuaEngine } from "wasmoon";
+import {
+  FRAME_INSTRUCTION_LIMIT,
+  GRID_HEIGHT,
+  GRID_WIDTH,
+  HARD_TIMEOUT_MS,
+  INIT_INSTRUCTION_LIMIT,
+  LUA_FORBIDDEN_GLOBALS,
+  LUA_FORBIDDEN_MATH,
+  LUA_MATH_SHORTCUTS,
+  MAX_MEMORY_BYTES,
+  MAX_SOURCE_SIZE_BYTES,
+} from "../constants/constants";
+import { COLORS } from "../constants/palette";
+import type { RuntimeLimits, RuntimeMode, RuntimeOptions } from "../types/types";
+
+export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
+  maxSourceSizeBytes: MAX_SOURCE_SIZE_BYTES,
+  initInstructionLimit: INIT_INSTRUCTION_LIMIT,
+  frameInstructionLimit: FRAME_INSTRUCTION_LIMIT,
+  hardTimeoutMs: HARD_TIMEOUT_MS,
+  maxMemoryBytes: MAX_MEMORY_BYTES,
+};
+
+export class MixiLuaEngine {
+  readonly mode: RuntimeMode;
+  readonly limits: RuntimeLimits;
+  private readonly lua: LuaEngine;
+  private readonly onPrint?: (message: string) => void;
+  private disposed = false;
+
+  constructor(lua: LuaEngine, options?: Partial<RuntimeOptions>) {
+    this.lua = lua;
+    this.mode = options?.mode ?? "preview";
+    this.limits = { ...DEFAULT_RUNTIME_LIMITS, ...options?.limits };
+    this.onPrint = options?.onPrint;
+    this.setupSandbox();
+  }
+
+  private setupSandbox(): void {
+    this.lua.global.loadLibrary(LuaLibraries.Base);
+    this.lua.global.loadLibrary(LuaLibraries.Math);
+    this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
+
+    this.lua.global.set("W", GRID_WIDTH);
+    this.lua.global.set("H", GRID_HEIGHT);
+
+    for (const [name, id] of Object.entries(COLORS)) {
+      this.lua.global.set(name, id);
+    }
+
+    if (this.mode === "preview" && this.onPrint) {
+      const emit = this.onPrint;
+      this.lua.global.set("print", (...args: unknown[]) => {
+        emit(args.map(String).join("\t"));
+      });
+    } else {
+      this.lua.global.set("print", () => {});
+    }
+
+    const stripGlobals = LUA_FORBIDDEN_GLOBALS.map((name) => `${name} = nil`).join("\n");
+    const stripMath = LUA_FORBIDDEN_MATH.map((name) => `math.${name} = nil`).join("\n");
+    const mathShortcuts = LUA_MATH_SHORTCUTS.map((name) =>
+      name === "round"
+        ? "function round(x) return math.floor(x + 0.5) end"
+        : `${name} = math.${name}`
+    ).join("\n");
+
+    this.lua.doStringSync(`
+      PI = math.pi
+      ${mathShortcuts}
+      ${stripMath}
+      ${stripGlobals}
+    `);
+  }
+
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.disposed = true;
+    this.lua.global.close();
+  }
+}

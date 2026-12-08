@@ -25,6 +25,7 @@ export interface RuntimeLimits {
   initInstructionLimit: number;
   frameInstructionLimit: number;
   hardTimeoutMs: number;
+  maxMemoryBytes: number;
 }
 
 export interface RuntimeOptions {
