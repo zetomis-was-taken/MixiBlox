@@ -52,3 +52,110 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
         return n - _floor(n)
     end
 `;
+
+export const LUA_SANDBOX_RUNNER_SCRIPT = `
+    local userEnv = _ENV
+
+    local sethook = debug.sethook
+    local lua_load = load
+    local _pcall = pcall
+    local _error = error
+    local _type = type
+    local _floor = math.floor
+
+    debug = nil
+    load = nil
+    pcall = nil
+    xpcall = nil
+
+    local function normalize(v)
+        local tv = _type(v)
+        if tv == "number" then
+            if v ~= v then return 0 end
+            local n = _floor(v)
+            if n < 0 then return 0 end
+            if n > 15 then return 15 end
+            return n
+        end
+        if tv == "boolean" then
+            return v and 1 or 0
+        end
+        return 0
+    end
+
+    local function run_init(code, limit)
+        local fn, err = lua_load(code, "shader", "t", userEnv)
+        if not fn then
+            return {
+                ok = false,
+                code = "SYNTAX_ERROR",
+                message = err,
+            }
+        end
+
+        sethook(function() _error("INSTRUCTION_LIMIT", 0) end, "", limit)
+        local ok, runErr = _pcall(fn)
+        sethook()
+
+        if not ok then
+            return {
+                ok = false,
+                code = runErr == "INSTRUCTION_LIMIT" and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
+                message = runErr,
+            }
+        end
+
+        if _type(userEnv.main) ~= "function" then
+            return {
+                ok = false,
+                code = "MISSING_MAIN",
+                message = "Missing global function main(x, y, t)",
+            }
+        end
+
+        return { ok = true }
+    end
+
+    local function run_frame(t, limit)
+        local mainFn = userEnv.main
+        if _type(mainFn) ~= "function" then
+            return {
+                ok = false,
+                code = "MISSING_MAIN",
+                message = "Missing global function main(x, y, t)",
+            }
+        end
+
+        local res = {}
+
+        sethook(function() _error("INSTRUCTION_LIMIT", 0) end, "", limit)
+        local ok, runErr = _pcall(function()
+            local idx = 1
+            for y = 0, 63 do
+                for x = 0, 63 do
+                    res[idx] = normalize(mainFn(x, y, t))
+                    idx = idx + 1
+                end
+            end
+        end)
+        sethook()
+
+        if not ok then
+            return {
+                ok = false,
+                code = runErr == "INSTRUCTION_LIMIT" and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
+                message = runErr,
+            }
+        end
+
+        return {
+            ok = true,
+            pixels = res,
+        }
+    end
+
+    return {
+        run_init = run_init,
+        run_frame = run_frame
+    }
+`;

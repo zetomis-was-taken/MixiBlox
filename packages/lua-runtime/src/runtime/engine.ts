@@ -45,6 +45,7 @@ export class MixiLuaEngine {
   private setupSandbox(): void {
     this.lua.global.loadLibrary(LuaLibraries.Base);
     this.lua.global.loadLibrary(LuaLibraries.Math);
+    this.lua.global.loadLibrary(LuaLibraries.Debug);
     this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
 
     this.lua.global.set("W", GRID_WIDTH);
