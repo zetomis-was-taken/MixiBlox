@@ -3,6 +3,10 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
     local _sqrt = math.sqrt
     local _sin = math.sin
 
+    function round(x)
+        return _floor(x + 0.5)
+    end
+
     function clamp(v, lo, hi)
         if v < lo then return lo end
         if v > hi then return hi end
@@ -19,6 +23,7 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
     end
 
     function smoothstep(e0, e1, x)
+        if e0 == e1 then return step(e0, x) end
         local t = clamp((x - e0) / (e1 - e0), 0, 1)
         return t * t * (3 - 2 * t)
     end
@@ -61,7 +66,9 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
     local _pcall = pcall
     local _error = error
     local _type = type
+    local _tostring = tostring
     local _floor = math.floor
+    local LIMIT_SENTINEL = {}
 
     debug = nil
     load = nil
@@ -93,15 +100,16 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
             }
         end
 
-        sethook(function() _error("INSTRUCTION_LIMIT", 0) end, "", limit)
+        sethook(function() _error(LIMIT_SENTINEL, 0) end, "", limit)
         local ok, runErr = _pcall(fn)
         sethook()
 
         if not ok then
+            local isLimit = runErr == LIMIT_SENTINEL
             return {
                 ok = false,
-                code = runErr == "INSTRUCTION_LIMIT" and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
-                message = runErr,
+                code = isLimit and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
+                message = isLimit and "Instruction limit exceeded" or _tostring(runErr),
             }
         end
 
@@ -128,7 +136,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
 
         local res = {}
 
-        sethook(function() _error("INSTRUCTION_LIMIT", 0) end, "", limit)
+        sethook(function() _error(LIMIT_SENTINEL, 0) end, "", limit)
         local ok, runErr = _pcall(function()
             local idx = 1
             for y = 0, 63 do
@@ -141,10 +149,11 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         sethook()
 
         if not ok then
+            local isLimit = runErr == LIMIT_SENTINEL
             return {
                 ok = false,
-                code = runErr == "INSTRUCTION_LIMIT" and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
-                message = runErr,
+                code = isLimit and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
+                message = isLimit and "Instruction limit exceeded" or _tostring(runErr),
             }
         end
 

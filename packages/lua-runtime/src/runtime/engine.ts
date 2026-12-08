@@ -1,4 +1,4 @@
-import { LuaLibraries, type LuaEngine } from "wasmoon";
+import { LuaLibraries, LuaTimeoutError, type LuaEngine } from "wasmoon";
 import {
   FRAME_INSTRUCTION_LIMIT,
   GRID_HEIGHT,
@@ -17,6 +17,7 @@ import { COLORS, PALETTE_RGB } from "../constants/palette";
 import type {
   InitResult,
   LuaErrorCode,
+  LuaShaderRuntime,
   RenderResult,
   RuntimeLimits,
   RuntimeMode,
@@ -35,7 +36,7 @@ export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxMemoryBytes: MAX_MEMORY_BYTES,
 };
 
-export class MixiLuaEngine {
+export class MixiLuaEngine implements LuaShaderRuntime {
   readonly mode: RuntimeMode;
   readonly limits: RuntimeLimits;
   private readonly lua: LuaEngine;
@@ -93,11 +94,9 @@ export class MixiLuaEngine {
     const stripMath = LUA_FORBIDDEN_MATH.map(
       (name) => `math.${name} = nil`,
     ).join("\n");
-    const mathShortcuts = LUA_MATH_SHORTCUTS.map((name) =>
-      name === "round"
-        ? "function round(x) return math.floor(x + 0.5) end"
-        : `${name} = math.${name}`,
-    ).join("\n");
+    const mathShortcuts = LUA_MATH_SHORTCUTS.filter((name) => name !== "round")
+      .map((name) => `${name} = math.${name}`)
+      .join("\n");
 
     this.lua.doStringSync(`
       PI = math.pi
@@ -122,6 +121,17 @@ export class MixiLuaEngine {
   }
 
   async load(code: string): Promise<InitResult> {
+    if (this.disposed) {
+      return {
+        ok: false,
+        error: {
+          code: "RUNTIME_ERROR",
+          message: "Engine has been disposed.",
+        },
+        durationMs: 0,
+      };
+    }
+
     if (
       new TextEncoder().encode(code).length > this.limits.maxSourceSizeBytes
     ) {
@@ -136,62 +146,97 @@ export class MixiLuaEngine {
     }
 
     const start = performance.now();
-    const res = this.runInit(code, this.limits.initInstructionLimit);
-    const durationMs = performance.now() - start;
+    try {
+      const res = this.runInit(code, this.limits.initInstructionLimit);
+      const durationMs = performance.now() - start;
 
-    if (!res.ok) {
+      if (!res.ok) {
+        return {
+          ok: false,
+          error: {
+            code: res.code ?? "RUNTIME_ERROR",
+            message: String(res.message ?? "Unknown error"),
+          },
+          durationMs,
+        };
+      }
+
+      return { ok: true, durationMs };
+    } catch (err) {
+      const durationMs = performance.now() - start;
       return {
         ok: false,
         error: {
-          code: res.code ?? "RUNTIME_ERROR",
-          message: res.message ?? "Unknown error",
+          code: err instanceof LuaTimeoutError ? "TIMEOUT" : "RUNTIME_ERROR",
+          message: err instanceof Error ? err.message : String(err),
         },
         durationMs,
       };
     }
-
-    return { ok: true, durationMs };
   }
 
   async renderFrame(t: number): Promise<RenderResult> {
-    const start = performance.now();
-    const res = this.runFrame(t, this.limits.frameInstructionLimit);
-    const durationMs = performance.now() - start;
-
-    if (!res.ok || !res.pixels) {
+    if (this.disposed) {
       return {
         ok: false,
         error: {
-          code: res.code ?? "RUNTIME_ERROR",
-          message: res.message ?? "Unknown error",
+          code: "RUNTIME_ERROR",
+          message: "Engine has been disposed.",
+        },
+        durationMs: 0,
+      };
+    }
+
+    const start = performance.now();
+    try {
+      const res = this.runFrame(t, this.limits.frameInstructionLimit);
+      const durationMs = performance.now() - start;
+
+      if (!res.ok || !res.pixels) {
+        return {
+          ok: false,
+          error: {
+            code: res.code ?? "RUNTIME_ERROR",
+            message: String(res.message ?? "Unknown error"),
+          },
+          durationMs,
+        };
+      }
+
+      const indices = new Uint8Array(PIXEL_COUNT);
+      const rgba = new Uint8ClampedArray(RGBA_BUFFER_SIZE);
+
+      for (let i = 0; i < PIXEL_COUNT; i++) {
+        const colorId = res.pixels[i] ?? 0;
+        indices[i] = colorId;
+        const rgb = PALETTE_RGB[colorId] ?? PALETTE_RGB[0];
+        const offset = i * 4;
+        rgba[offset] = rgb[0];
+        rgba[offset + 1] = rgb[1];
+        rgba[offset + 2] = rgb[2];
+        rgba[offset + 3] = 255;
+      }
+
+      return {
+        ok: true,
+        frame: {
+          indices,
+          rgba,
+          width: GRID_WIDTH,
+          height: GRID_HEIGHT,
+        },
+        durationMs,
+      };
+    } catch (err) {
+      const durationMs = performance.now() - start;
+      return {
+        ok: false,
+        error: {
+          code: err instanceof LuaTimeoutError ? "TIMEOUT" : "RUNTIME_ERROR",
+          message: err instanceof Error ? err.message : String(err),
         },
         durationMs,
       };
     }
-
-    const indices = new Uint8Array(PIXEL_COUNT);
-    const rgba = new Uint8ClampedArray(RGBA_BUFFER_SIZE);
-
-    for (let i = 0; i < PIXEL_COUNT; i++) {
-      const colorId = res.pixels[i] ?? 0;
-      indices[i] = colorId;
-      const rgb = PALETTE_RGB[colorId] ?? PALETTE_RGB[0];
-      const offset = i * 4;
-      rgba[offset] = rgb[0];
-      rgba[offset + 1] = rgb[1];
-      rgba[offset + 2] = rgb[2];
-      rgba[offset + 3] = 255;
-    }
-
-    return {
-      ok: true,
-      frame: {
-        indices,
-        rgba,
-        width: GRID_WIDTH,
-        height: GRID_HEIGHT,
-      },
-      durationMs,
-    };
   }
 }
