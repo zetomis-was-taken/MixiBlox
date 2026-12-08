@@ -13,6 +13,7 @@ import {
 } from "../constants/constants";
 import { COLORS } from "../constants/palette";
 import type {
+  InitResult,
   LuaErrorCode,
   RuntimeLimits,
   RuntimeMode,
@@ -115,5 +116,37 @@ export class MixiLuaEngine {
     }
     this.disposed = true;
     this.lua.global.close();
+  }
+
+  async load(code: string): Promise<InitResult> {
+    if (
+      new TextEncoder().encode(code).length > this.limits.maxSourceSizeBytes
+    ) {
+      return {
+        ok: false,
+        error: {
+          code: "SOURCE_TOO_LARGE",
+          message: "Source code exceeds the maximum allowed size.",
+        },
+        durationMs: 0,
+      };
+    }
+
+    const start = performance.now();
+    const res = this.runInit(code, this.limits.initInstructionLimit);
+    const durationMs = performance.now() - start;
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: {
+          code: res.code ?? "RUNTIME_ERROR",
+          message: res.message ?? "Unknown error",
+        },
+        durationMs,
+      };
+    }
+
+    return { ok: true, durationMs };
   }
 }
