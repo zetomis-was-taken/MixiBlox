@@ -10,11 +10,14 @@ import {
   LUA_MATH_SHORTCUTS,
   MAX_MEMORY_BYTES,
   MAX_SOURCE_SIZE_BYTES,
+  PIXEL_COUNT,
+  RGBA_BUFFER_SIZE,
 } from "../constants/constants";
-import { COLORS } from "../constants/palette";
+import { COLORS, PALETTE_RGB } from "../constants/palette";
 import type {
   InitResult,
   LuaErrorCode,
+  RenderResult,
   RuntimeLimits,
   RuntimeMode,
   RuntimeOptions,
@@ -148,5 +151,47 @@ export class MixiLuaEngine {
     }
 
     return { ok: true, durationMs };
+  }
+
+  async renderFrame(t: number): Promise<RenderResult> {
+    const start = performance.now();
+    const res = this.runFrame(t, this.limits.frameInstructionLimit);
+    const durationMs = performance.now() - start;
+
+    if (!res.ok || !res.pixels) {
+      return {
+        ok: false,
+        error: {
+          code: res.code ?? "RUNTIME_ERROR",
+          message: res.message ?? "Unknown error",
+        },
+        durationMs,
+      };
+    }
+
+    const indices = new Uint8Array(PIXEL_COUNT);
+    const rgba = new Uint8ClampedArray(RGBA_BUFFER_SIZE);
+
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      const colorId = res.pixels[i] ?? 0;
+      indices[i] = colorId;
+      const rgb = PALETTE_RGB[colorId] ?? PALETTE_RGB[0];
+      const offset = i * 4;
+      rgba[offset] = rgb[0];
+      rgba[offset + 1] = rgb[1];
+      rgba[offset + 2] = rgb[2];
+      rgba[offset + 3] = 255;
+    }
+
+    return {
+      ok: true,
+      frame: {
+        indices,
+        rgba,
+        width: GRID_WIDTH,
+        height: GRID_HEIGHT,
+      },
+      durationMs,
+    };
   }
 }
