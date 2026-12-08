@@ -13,11 +13,15 @@ import {
 } from "../constants/constants";
 import { COLORS } from "../constants/palette";
 import type {
+  LuaErrorCode,
   RuntimeLimits,
   RuntimeMode,
   RuntimeOptions,
 } from "../types/types";
-import { LUA_SHADER_HELPERS_SCRIPT } from "./helpers";
+import {
+  LUA_SANDBOX_RUNNER_SCRIPT,
+  LUA_SHADER_HELPERS_SCRIPT,
+} from "./helpers";
 
 export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxSourceSizeBytes: MAX_SOURCE_SIZE_BYTES,
@@ -41,6 +45,21 @@ export class MixiLuaEngine {
     this.onPrint = options?.onPrint;
     this.setupSandbox();
   }
+
+  private runInit!: (
+    code: string,
+    limit: number,
+  ) => { ok: boolean; code?: LuaErrorCode; message?: string };
+
+  private runFrame!: (
+    t: number,
+    limit: number,
+  ) => {
+    ok: boolean;
+    pixels?: number[];
+    code?: LuaErrorCode;
+    message?: string;
+  };
 
   private setupSandbox(): void {
     this.lua.global.loadLibrary(LuaLibraries.Base);
@@ -79,10 +98,15 @@ export class MixiLuaEngine {
     this.lua.doStringSync(`
       PI = math.pi
       ${mathShortcuts}
-      ${stripMath}
-      ${stripGlobals}
       ${LUA_SHADER_HELPERS_SCRIPT}
+      ${stripMath}
     `);
+
+    const runners = this.lua.doStringSync(LUA_SANDBOX_RUNNER_SCRIPT);
+    this.runInit = runners.run_init;
+    this.runFrame = runners.run_frame;
+
+    this.lua.doStringSync(stripGlobals);
   }
 
   dispose(): void {
