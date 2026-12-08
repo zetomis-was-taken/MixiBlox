@@ -12,7 +12,12 @@ import {
   MAX_SOURCE_SIZE_BYTES,
 } from "../constants/constants";
 import { COLORS } from "../constants/palette";
-import type { RuntimeLimits, RuntimeMode, RuntimeOptions } from "../types/types";
+import type {
+  RuntimeLimits,
+  RuntimeMode,
+  RuntimeOptions,
+} from "../types/types";
+import { LUA_SHADER_HELPERS_SCRIPT } from "./helpers";
 
 export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxSourceSizeBytes: MAX_SOURCE_SIZE_BYTES,
@@ -58,12 +63,16 @@ export class MixiLuaEngine {
       this.lua.global.set("print", () => {});
     }
 
-    const stripGlobals = LUA_FORBIDDEN_GLOBALS.map((name) => `${name} = nil`).join("\n");
-    const stripMath = LUA_FORBIDDEN_MATH.map((name) => `math.${name} = nil`).join("\n");
+    const stripGlobals = LUA_FORBIDDEN_GLOBALS.map(
+      (name) => `${name} = nil`,
+    ).join("\n");
+    const stripMath = LUA_FORBIDDEN_MATH.map(
+      (name) => `math.${name} = nil`,
+    ).join("\n");
     const mathShortcuts = LUA_MATH_SHORTCUTS.map((name) =>
       name === "round"
         ? "function round(x) return math.floor(x + 0.5) end"
-        : `${name} = math.${name}`
+        : `${name} = math.${name}`,
     ).join("\n");
 
     this.lua.doStringSync(`
@@ -71,6 +80,7 @@ export class MixiLuaEngine {
       ${mathShortcuts}
       ${stripMath}
       ${stripGlobals}
+      ${LUA_SHADER_HELPERS_SCRIPT}
     `);
   }
 
