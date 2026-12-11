@@ -68,12 +68,20 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
     local _type = type
     local _tostring = tostring
     local _floor = math.floor
+    local _concat = table.concat
     local LIMIT_SENTINEL = {}
+    local COLOR_CHARS = {
+        [0] = "0", [1] = "1", [2] = "2", [3] = "3",
+        [4] = "4", [5] = "5", [6] = "6", [7] = "7",
+        [8] = "8", [9] = "9", [10] = ":", [11] = ";",
+        [12] = "<", [13] = "=", [14] = ">", [15] = "?",
+    }
 
     debug = nil
     load = nil
     pcall = nil
     xpcall = nil
+    table = nil
 
     local function normalize(v)
         local tv = _type(v)
@@ -141,7 +149,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
             local idx = 1
             for y = 0, 63 do
                 for x = 0, 63 do
-                    res[idx] = normalize(mainFn(x, y, t))
+                    res[idx] = COLOR_CHARS[normalize(mainFn(x, y, t))]
                     idx = idx + 1
                 end
             end
@@ -159,7 +167,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
 
         return {
             ok = true,
-            pixels = res,
+            pixels = _concat(res),
         }
     end
 

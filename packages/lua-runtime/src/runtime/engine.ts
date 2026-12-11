@@ -62,7 +62,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
     limit: number,
   ) => {
     ok: boolean;
-    pixels?: number[];
+    pixels?: string;
     code?: LuaErrorCode;
     message?: string;
   };
@@ -70,6 +70,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   private setupSandbox(): void {
     this.lua.global.loadLibrary(LuaLibraries.Base);
     this.lua.global.loadLibrary(LuaLibraries.Math);
+    this.lua.global.loadLibrary(LuaLibraries.Table);
     this.lua.global.loadLibrary(LuaLibraries.Debug);
     this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
 
@@ -251,8 +252,9 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       const indices = new Uint8Array(PIXEL_COUNT);
       const rgba = new Uint8ClampedArray(RGBA_BUFFER_SIZE);
 
+      const pixels = res.pixels;
       for (let i = 0; i < PIXEL_COUNT; i++) {
-        const colorId = res.pixels[i] ?? 0;
+        const colorId = pixels.charCodeAt(i) - 48;
         indices[i] = colorId;
         const rgb = PALETTE_RGB[colorId] ?? PALETTE_RGB[0];
         const offset = i * 4;
