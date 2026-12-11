@@ -44,6 +44,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   private readonly lua: LuaEngine;
   private readonly onPrint?: (message: string) => void;
   private disposed = false;
+  private loaded = false;
 
   constructor(lua: LuaEngine, options?: Partial<RuntimeOptions>) {
     this.lua = lua;
@@ -148,6 +149,18 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         durationMs: 0,
       };
     }
+
+    if (this.loaded) {
+      return {
+        ok: false,
+        error: {
+          code: "RUNTIME_ERROR",
+          message: "Engine has already been loaded.",
+        },
+        durationMs: 0,
+      };
+    }
+    this.loaded = true;
 
     if (
       new TextEncoder().encode(code).length > this.limits.maxSourceSizeBytes

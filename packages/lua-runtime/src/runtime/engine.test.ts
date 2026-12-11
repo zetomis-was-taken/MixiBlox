@@ -179,21 +179,26 @@ describe("MixiLuaEngine", () => {
   });
 
   it("reports SYNTAX_ERROR and MISSING_MAIN", async () => {
-    const engine = await factory.createEngine();
+    const engine1 = await factory.createEngine();
     try {
-      const syntaxRes = await engine.load("function main( return 1 end");
+      const syntaxRes = await engine1.load("function main( return 1 end");
       assert.equal(syntaxRes.ok, false);
       if (!syntaxRes.ok) {
         assert.equal(syntaxRes.error.code, "SYNTAX_ERROR");
       }
+    } finally {
+      engine1.dispose();
+    }
 
-      const missingRes = await engine.load("local x = 42");
+    const engine2 = await factory.createEngine();
+    try {
+      const missingRes = await engine2.load("local x = 42");
       assert.equal(missingRes.ok, false);
       if (!missingRes.ok) {
         assert.equal(missingRes.error.code, "MISSING_MAIN");
       }
     } finally {
-      engine.dispose();
+      engine2.dispose();
     }
   });
 
@@ -225,19 +230,40 @@ describe("MixiLuaEngine", () => {
   });
 
   it("prevents spoofing INSTRUCTION_LIMIT and stringifies non-string errors", async () => {
-    const engine = await factory.createEngine();
+    const engine1 = await factory.createEngine();
     try {
-      const spoofRes = await engine.load('error("INSTRUCTION_LIMIT", 0)');
+      const spoofRes = await engine1.load('error("INSTRUCTION_LIMIT", 0)');
       assert.equal(spoofRes.ok, false);
       if (!spoofRes.ok) {
         assert.equal(spoofRes.error.code, "RUNTIME_ERROR");
       }
+    } finally {
+      engine1.dispose();
+    }
 
-      const tableErrRes = await engine.load("error({ a = 1 })");
+    const engine2 = await factory.createEngine();
+    try {
+      const tableErrRes = await engine2.load("error({ a = 1 })");
       assert.equal(tableErrRes.ok, false);
       if (!tableErrRes.ok) {
         assert.equal(tableErrRes.error.code, "RUNTIME_ERROR");
         assert.equal(typeof tableErrRes.error.message, "string");
+      }
+    } finally {
+      engine2.dispose();
+    }
+  });
+
+  it("rejects calling load more than once on the same engine", async () => {
+    const engine = await factory.createEngine();
+    try {
+      const first = await engine.load("function main() return 1 end");
+      assert.equal(first.ok, true);
+
+      const second = await engine.load("function main() return 2 end");
+      assert.equal(second.ok, false);
+      if (!second.ok) {
+        assert.equal(second.error.code, "RUNTIME_ERROR");
       }
     } finally {
       engine.dispose();
