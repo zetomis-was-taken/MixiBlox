@@ -2,7 +2,6 @@ export const GRID_WIDTH = 64;
 export const GRID_HEIGHT = 64;
 export const PIXEL_COUNT = GRID_WIDTH * GRID_HEIGHT;
 export const RGBA_BUFFER_SIZE = PIXEL_COUNT * 4;
-export const TARGET_FPS = 24;
 export const ENTRY_FUNCTION = "main";
 
 export const MAX_SOURCE_SIZE_BYTES = 16 * 1024;
