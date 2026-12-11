@@ -86,7 +86,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       let windowStart = performance.now();
       let printCount = 0;
 
-      this.lua.global.set("print", (...args: unknown[]) => {
+      this.lua.global.set("__emit_print", (message: string) => {
         const now = performance.now();
         if (now - windowStart >= 1000) {
           windowStart = now;
@@ -94,14 +94,31 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         }
         if (printCount < maxPrints) {
           printCount++;
-          emit(args.map(String).join("\t"));
+          emit(message);
         } else if (printCount === maxPrints) {
           printCount++;
           emit("[print limit reached]");
         }
       });
+
+      this.lua.doStringSync(`
+        local _tostring = tostring
+        local _select = select
+        local _emitPrint = __emit_print
+        __emit_print = nil
+
+        function print(...)
+          local n = _select("#", ...)
+          local out = ""
+          for i = 1, n do
+            if i > 1 then out = out .. "\\t" end
+            out = out .. _tostring((_select(i, ...)))
+          end
+          _emitPrint(out)
+        end
+      `);
     } else {
-      this.lua.global.set("print", () => {});
+      this.lua.doStringSync("function print() end");
     }
 
     const stripGlobals = LUA_FORBIDDEN_GLOBALS.map(
