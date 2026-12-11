@@ -1,9 +1,8 @@
-import { LuaLibraries, LuaTimeoutError, type LuaEngine } from "wasmoon";
+import { LuaLibraries, type LuaEngine } from "wasmoon";
 import {
   FRAME_INSTRUCTION_LIMIT,
   GRID_HEIGHT,
   GRID_WIDTH,
-  HARD_TIMEOUT_MS,
   INIT_INSTRUCTION_LIMIT,
   LUA_FORBIDDEN_GLOBALS,
   LUA_FORBIDDEN_MATH,
@@ -33,7 +32,6 @@ export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxSourceSizeBytes: MAX_SOURCE_SIZE_BYTES,
   initInstructionLimit: INIT_INSTRUCTION_LIMIT,
   frameInstructionLimit: FRAME_INSTRUCTION_LIMIT,
-  hardTimeoutMs: HARD_TIMEOUT_MS,
   maxMemoryBytes: MAX_MEMORY_BYTES,
   maxPrintsPerSecond: MAX_PRINTS_PER_SECOND,
 };
@@ -197,7 +195,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       return {
         ok: false,
         error: {
-          code: err instanceof LuaTimeoutError ? "TIMEOUT" : "RUNTIME_ERROR",
+          code: "RUNTIME_ERROR",
           message: err instanceof Error ? err.message : String(err),
         },
         durationMs,
@@ -262,7 +260,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       return {
         ok: false,
         error: {
-          code: err instanceof LuaTimeoutError ? "TIMEOUT" : "RUNTIME_ERROR",
+          code: "RUNTIME_ERROR",
           message: err instanceof Error ? err.message : String(err),
         },
         durationMs,

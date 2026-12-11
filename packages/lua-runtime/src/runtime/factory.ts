@@ -1,5 +1,4 @@
 import { LuaFactory } from "wasmoon";
-import { HARD_TIMEOUT_MS } from "../constants/constants";
 import type { RuntimeOptions } from "../types/types";
 import { MixiLuaEngine } from "./engine";
 
@@ -16,7 +15,6 @@ export class MixiLuaFactory {
       traceAllocations: true,
       injectObjects: false,
       enableProxy: false,
-      functionTimeout: options?.limits?.hardTimeoutMs ?? HARD_TIMEOUT_MS,
     });
     return new MixiLuaEngine(lua, options);
   }

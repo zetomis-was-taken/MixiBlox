@@ -24,7 +24,6 @@ export interface RuntimeLimits {
   maxSourceSizeBytes: number;
   initInstructionLimit: number;
   frameInstructionLimit: number;
-  hardTimeoutMs: number;
   maxMemoryBytes: number;
   maxPrintsPerSecond: number;
 }

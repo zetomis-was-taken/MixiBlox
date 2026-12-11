@@ -229,6 +229,49 @@ describe("MixiLuaEngine", () => {
     }
   });
 
+  it("enforces maxMemoryBytes in both init and renderFrame", async () => {
+    const engine1 = await factory.createEngine({
+      limits: { maxMemoryBytes: 512 * 1024 },
+    });
+    try {
+      const initRes = await engine1.load(`
+        local t = {}
+        for i = 1, 100000 do t[i] = { i, i, i, i } end
+        function main() return 0 end
+      `);
+      assert.equal(initRes.ok, false);
+      if (!initRes.ok) {
+        assert.equal(initRes.error.code, "RUNTIME_ERROR");
+        assert.match(initRes.error.message, /not enough memory/i);
+      }
+    } finally {
+      engine1.dispose();
+    }
+
+    const engine2 = await factory.createEngine({
+      limits: { maxMemoryBytes: 512 * 1024 },
+    });
+    try {
+      const initRes = await engine2.load(`
+        local t = {}
+        function main(x, y)
+          for i = 1, 1000 do t[#t + 1] = { x, y, i, i } end
+          return 0
+        end
+      `);
+      assert.equal(initRes.ok, true);
+
+      const frameRes = await engine2.renderFrame(0);
+      assert.equal(frameRes.ok, false);
+      if (!frameRes.ok) {
+        assert.equal(frameRes.error.code, "RUNTIME_ERROR");
+        assert.match(frameRes.error.message, /not enough memory/i);
+      }
+    } finally {
+      engine2.dispose();
+    }
+  });
+
   it("prevents spoofing INSTRUCTION_LIMIT and stringifies non-string errors", async () => {
     const engine1 = await factory.createEngine();
     try {
