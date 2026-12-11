@@ -7,24 +7,26 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
         return _floor(x + 0.5)
     end
 
-    function clamp(v, lo, hi)
+    local function _clamp(v, lo, hi)
         if v < lo then return lo end
         if v > hi then return hi end
         return v
     end
+    clamp = _clamp
 
     function mix(a, b, k)
         return a + (b - a) * k
     end
 
-    function step(edge, x)
+    local function _step(edge, x)
         if x < edge then return 0 end
         return 1
     end
+    step = _step
 
     function smoothstep(e0, e1, x)
-        if e0 == e1 then return step(e0, x) end
-        local t = clamp((x - e0) / (e1 - e0), 0, 1)
+        if e0 == e1 then return _step(e0, x) end
+        local t = _clamp((x - e0) / (e1 - e0), 0, 1)
         return t * t * (3 - 2 * t)
     end
 
@@ -55,6 +57,23 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
     function hash(x, y)
         local n = _sin(x * 12.9898 + y * 78.233) * 43758.5453
         return n - _floor(n)
+    end
+`;
+
+export const LUA_PRINT_WRAPPER_SCRIPT = `
+    local _tostring = tostring
+    local _select = select
+    local _emitPrint = __emit_print
+    __emit_print = nil
+
+    function print(...)
+        local n = _select("#", ...)
+        local out = ""
+        for i = 1, n do
+            if i > 1 then out = out .. "\\t" end
+            out = out .. _tostring((_select(i, ...)))
+        end
+        _emitPrint(out)
     end
 `;
 
@@ -98,6 +117,15 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         return 0
     end
 
+    local function format_error(runErr)
+        local isLimit = runErr == LIMIT_SENTINEL
+        return {
+            ok = false,
+            code = isLimit and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
+            message = isLimit and "Instruction limit exceeded" or _tostring(runErr),
+        }
+    end
+
     local function run_init(code, limit)
         local fn, err = lua_load(code, "shader", "t", userEnv)
         if not fn then
@@ -113,12 +141,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         sethook()
 
         if not ok then
-            local isLimit = runErr == LIMIT_SENTINEL
-            return {
-                ok = false,
-                code = isLimit and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
-                message = isLimit and "Instruction limit exceeded" or _tostring(runErr),
-            }
+            return format_error(runErr)
         end
 
         if _type(userEnv.main) ~= "function" then
@@ -157,12 +180,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         sethook()
 
         if not ok then
-            local isLimit = runErr == LIMIT_SENTINEL
-            return {
-                ok = false,
-                code = isLimit and "INSTRUCTION_LIMIT" or "RUNTIME_ERROR",
-                message = isLimit and "Instruction limit exceeded" or _tostring(runErr),
-            }
+            return format_error(runErr)
         end
 
         return {

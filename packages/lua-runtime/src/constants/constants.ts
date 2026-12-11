@@ -78,6 +78,8 @@ export const LUA_FORBIDDEN_GLOBALS = [
   "warn",
   "tostring",
   "_VERSION",
+  "pcall",
+  "xpcall",
 ] as const;
 
 export const LUA_FORBIDDEN_MATH = ["random", "randomseed"] as const;

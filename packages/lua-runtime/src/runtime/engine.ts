@@ -17,6 +17,7 @@ import { COLORS, PALETTE_RGB } from "../constants/palette.js";
 import type {
   InitResult,
   LuaErrorCode,
+  LuaRuntimeError,
   LuaShaderRuntime,
   RenderResult,
   RuntimeLimits,
@@ -24,6 +25,7 @@ import type {
   RuntimeOptions,
 } from "../types/types.js";
 import {
+  LUA_PRINT_WRAPPER_SCRIPT,
   LUA_SANDBOX_RUNNER_SCRIPT,
   LUA_SHADER_HELPERS_SCRIPT,
 } from "./helpers.js";
@@ -68,20 +70,15 @@ export class MixiLuaEngine implements LuaShaderRuntime {
     message?: string;
   };
 
-  private setupSandbox(): void {
-    this.lua.global.loadLibrary(LuaLibraries.Base);
-    this.lua.global.loadLibrary(LuaLibraries.Math);
-    this.lua.global.loadLibrary(LuaLibraries.Table);
-    this.lua.global.loadLibrary(LuaLibraries.Debug);
-    this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
+  private fail(
+    code: LuaErrorCode,
+    message: string,
+    durationMs = 0,
+  ): { ok: false; error: LuaRuntimeError; durationMs: number } {
+    return { ok: false, error: { code, message }, durationMs };
+  }
 
-    this.lua.global.set("W", GRID_WIDTH);
-    this.lua.global.set("H", GRID_HEIGHT);
-
-    for (const [name, id] of Object.entries(COLORS)) {
-      this.lua.global.set(name, id);
-    }
-
+  private setupPrint(): void {
     if (this.mode === "preview" && this.onPrint) {
       const emit = this.onPrint;
       const maxPrints = this.limits.maxPrintsPerSecond;
@@ -103,25 +100,27 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         }
       });
 
-      this.lua.doStringSync(`
-        local _tostring = tostring
-        local _select = select
-        local _emitPrint = __emit_print
-        __emit_print = nil
-
-        function print(...)
-          local n = _select("#", ...)
-          local out = ""
-          for i = 1, n do
-            if i > 1 then out = out .. "\\t" end
-            out = out .. _tostring((_select(i, ...)))
-          end
-          _emitPrint(out)
-        end
-      `);
+      this.lua.doStringSync(LUA_PRINT_WRAPPER_SCRIPT);
     } else {
       this.lua.doStringSync("function print() end");
     }
+  }
+
+  private setupSandbox(): void {
+    this.lua.global.loadLibrary(LuaLibraries.Base);
+    this.lua.global.loadLibrary(LuaLibraries.Math);
+    this.lua.global.loadLibrary(LuaLibraries.Table);
+    this.lua.global.loadLibrary(LuaLibraries.Debug);
+    this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
+
+    this.lua.global.set("W", GRID_WIDTH);
+    this.lua.global.set("H", GRID_HEIGHT);
+
+    for (const [name, id] of Object.entries(COLORS)) {
+      this.lua.global.set(name, id);
+    }
+
+    this.setupPrint();
 
     const stripGlobals = LUA_FORBIDDEN_GLOBALS.map(
       (name) => `${name} = nil`,
@@ -157,39 +156,21 @@ export class MixiLuaEngine implements LuaShaderRuntime {
 
   async load(code: string): Promise<InitResult> {
     if (this.state === "disposed") {
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: "Engine has been disposed.",
-        },
-        durationMs: 0,
-      };
+      return this.fail("RUNTIME_ERROR", "Engine has been disposed.");
     }
 
     if (this.state !== "idle") {
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: "Engine has already been loaded.",
-        },
-        durationMs: 0,
-      };
+      return this.fail("RUNTIME_ERROR", "Engine has already been loaded.");
     }
     this.state = "failed";
 
     if (
       new TextEncoder().encode(code).length > this.limits.maxSourceSizeBytes
     ) {
-      return {
-        ok: false,
-        error: {
-          code: "SOURCE_TOO_LARGE",
-          message: "Source code exceeds the maximum allowed size.",
-        },
-        durationMs: 0,
-      };
+      return this.fail(
+        "SOURCE_TOO_LARGE",
+        "Source code exceeds the maximum allowed size.",
+      );
     }
 
     const start = performance.now();
@@ -198,63 +179,35 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       const durationMs = performance.now() - start;
 
       if (!res.ok) {
-        return {
-          ok: false,
-          error: {
-            code: res.code ?? "RUNTIME_ERROR",
-            message: String(res.message ?? "Unknown error"),
-          },
+        return this.fail(
+          res.code ?? "RUNTIME_ERROR",
+          String(res.message ?? "Unknown error"),
           durationMs,
-        };
+        );
       }
 
       this.state = "ready";
       return { ok: true, durationMs };
     } catch (err) {
-      const durationMs = performance.now() - start;
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: err instanceof Error ? err.message : String(err),
-        },
-        durationMs,
-      };
+      return this.fail(
+        "RUNTIME_ERROR",
+        err instanceof Error ? err.message : String(err),
+        performance.now() - start,
+      );
     }
   }
 
   async renderFrame(t: number): Promise<RenderResult> {
     if (this.state === "disposed") {
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: "Engine has been disposed.",
-        },
-        durationMs: 0,
-      };
+      return this.fail("RUNTIME_ERROR", "Engine has been disposed.");
     }
 
     if (this.state === "idle") {
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: "Engine has not been loaded.",
-        },
-        durationMs: 0,
-      };
+      return this.fail("RUNTIME_ERROR", "Engine has not been loaded.");
     }
 
     if (this.state === "failed") {
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: "Engine failed to load.",
-        },
-        durationMs: 0,
-      };
+      return this.fail("RUNTIME_ERROR", "Engine failed to load.");
     }
 
     const start = performance.now();
@@ -263,14 +216,11 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       const durationMs = performance.now() - start;
 
       if (!res.ok || !res.pixels) {
-        return {
-          ok: false,
-          error: {
-            code: res.code ?? "RUNTIME_ERROR",
-            message: String(res.message ?? "Unknown error"),
-          },
+        return this.fail(
+          res.code ?? "RUNTIME_ERROR",
+          String(res.message ?? "Unknown error"),
           durationMs,
-        };
+        );
       }
 
       const indices = new Uint8Array(PIXEL_COUNT);
@@ -299,15 +249,11 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         durationMs,
       };
     } catch (err) {
-      const durationMs = performance.now() - start;
-      return {
-        ok: false,
-        error: {
-          code: "RUNTIME_ERROR",
-          message: err instanceof Error ? err.message : String(err),
-        },
-        durationMs,
-      };
+      return this.fail(
+        "RUNTIME_ERROR",
+        err instanceof Error ? err.message : String(err),
+        performance.now() - start,
+      );
     }
   }
 }

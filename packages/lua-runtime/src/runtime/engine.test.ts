@@ -145,9 +145,9 @@ describe("MixiLuaEngine", () => {
   it("strips forbidden globals and non-deterministic math functions", async () => {
     const engine = await factory.createEngine();
     try {
-      const globalChecks = [...LUA_FORBIDDEN_GLOBALS, "pcall", "xpcall"]
-        .map((name) => `assert(${name} == nil)`)
-        .join("\n");
+      const globalChecks = LUA_FORBIDDEN_GLOBALS.map(
+        (name) => `assert(${name} == nil)`,
+      ).join("\n");
       const mathChecks = LUA_FORBIDDEN_MATH.map(
         (name) => `assert(math.${name} == nil)`,
       ).join("\n");
