@@ -36,13 +36,14 @@ export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxPrintsPerSecond: MAX_PRINTS_PER_SECOND,
 };
 
+type EngineState = "idle" | "ready" | "failed" | "disposed";
+
 export class MixiLuaEngine implements LuaShaderRuntime {
   readonly mode: RuntimeMode;
   readonly limits: RuntimeLimits;
   private readonly lua: LuaEngine;
   private readonly onPrint?: (message: string) => void;
-  private disposed = false;
-  private loaded = false;
+  private state: EngineState = "idle";
 
   constructor(lua: LuaEngine, options?: Partial<RuntimeOptions>) {
     this.lua = lua;
@@ -147,15 +148,15 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   }
 
   dispose(): void {
-    if (this.disposed) {
+    if (this.state === "disposed") {
       return;
     }
-    this.disposed = true;
+    this.state = "disposed";
     this.lua.global.close();
   }
 
   async load(code: string): Promise<InitResult> {
-    if (this.disposed) {
+    if (this.state === "disposed") {
       return {
         ok: false,
         error: {
@@ -166,7 +167,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       };
     }
 
-    if (this.loaded) {
+    if (this.state !== "idle") {
       return {
         ok: false,
         error: {
@@ -176,7 +177,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         durationMs: 0,
       };
     }
-    this.loaded = true;
+    this.state = "failed";
 
     if (
       new TextEncoder().encode(code).length > this.limits.maxSourceSizeBytes
@@ -207,6 +208,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         };
       }
 
+      this.state = "ready";
       return { ok: true, durationMs };
     } catch (err) {
       const durationMs = performance.now() - start;
@@ -222,12 +224,34 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   }
 
   async renderFrame(t: number): Promise<RenderResult> {
-    if (this.disposed) {
+    if (this.state === "disposed") {
       return {
         ok: false,
         error: {
           code: "RUNTIME_ERROR",
           message: "Engine has been disposed.",
+        },
+        durationMs: 0,
+      };
+    }
+
+    if (this.state === "idle") {
+      return {
+        ok: false,
+        error: {
+          code: "RUNTIME_ERROR",
+          message: "Engine has not been loaded.",
+        },
+        durationMs: 0,
+      };
+    }
+
+    if (this.state === "failed") {
+      return {
+        ok: false,
+        error: {
+          code: "RUNTIME_ERROR",
+          message: "Engine failed to load.",
         },
         durationMs: 0,
       };
