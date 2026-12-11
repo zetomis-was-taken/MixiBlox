@@ -42,7 +42,9 @@ end
 | `t` | `number` | `>= 0.0` | Elapsed time in seconds (`0` for static challenges) |
 
 - **Origin:** `(0, 0)` is at the **top-left** corner; `(63, 63)` is at the **bottom-right**.
-- **Built-in Constants:** `W = 64`, `H = 64`, `PI = math.pi`.
+- **Built-in Constants:**
+  - Dimensions & Math: `W = 64`, `H = 64`, `PI = math.pi`.
+  - Palette Color IDs (`0..15`, see [PALETTE.md](./PALETTE.md)): `BLACK`, `WHITE`, `DARK_GRAY`, `GRAY`, `LIGHT_GRAY`, `PURPLE`, `RED`, `ORANGE`, `YELLOW`, `DARK_TEAL`, `GREEN`, `LIME`, `DARK_BLUE`, `BLUE`, `SKY_BLUE`, `CYAN`.
 
 ---
 

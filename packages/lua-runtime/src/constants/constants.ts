@@ -76,6 +76,9 @@ export const LUA_FORBIDDEN_GLOBALS = [
   "rawset",
   "rawequal",
   "rawlen",
+  "warn",
+  "tostring",
+  "_VERSION",
 ] as const;
 
 export const LUA_FORBIDDEN_MATH = ["random", "randomseed"] as const;
