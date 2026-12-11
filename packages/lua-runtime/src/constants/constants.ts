@@ -10,6 +10,7 @@ export const INIT_INSTRUCTION_LIMIT = 100_000;
 export const FRAME_INSTRUCTION_LIMIT = 4_000_000;
 export const HARD_TIMEOUT_MS = 2_000;
 export const MAX_MEMORY_BYTES = 16 * 1024 * 1024;
+export const MAX_PRINTS_PER_SECOND = 64;
 
 export const LUA_BUILTIN_CONSTANTS = ["W", "H", "PI"] as const;
 

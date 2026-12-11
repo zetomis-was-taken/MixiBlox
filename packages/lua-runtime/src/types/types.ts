@@ -26,6 +26,7 @@ export interface RuntimeLimits {
   frameInstructionLimit: number;
   hardTimeoutMs: number;
   maxMemoryBytes: number;
+  maxPrintsPerSecond: number;
 }
 
 export interface RuntimeOptions {

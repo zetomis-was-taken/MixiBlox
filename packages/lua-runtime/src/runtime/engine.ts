@@ -9,6 +9,7 @@ import {
   LUA_FORBIDDEN_MATH,
   LUA_MATH_SHORTCUTS,
   MAX_MEMORY_BYTES,
+  MAX_PRINTS_PER_SECOND,
   MAX_SOURCE_SIZE_BYTES,
   PIXEL_COUNT,
   RGBA_BUFFER_SIZE,
@@ -34,6 +35,7 @@ export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   frameInstructionLimit: FRAME_INSTRUCTION_LIMIT,
   hardTimeoutMs: HARD_TIMEOUT_MS,
   maxMemoryBytes: MAX_MEMORY_BYTES,
+  maxPrintsPerSecond: MAX_PRINTS_PER_SECOND,
 };
 
 export class MixiLuaEngine implements LuaShaderRuntime {
@@ -81,8 +83,23 @@ export class MixiLuaEngine implements LuaShaderRuntime {
 
     if (this.mode === "preview" && this.onPrint) {
       const emit = this.onPrint;
+      const maxPrints = this.limits.maxPrintsPerSecond;
+      let windowStart = performance.now();
+      let printCount = 0;
+
       this.lua.global.set("print", (...args: unknown[]) => {
-        emit(args.map(String).join("\t"));
+        const now = performance.now();
+        if (now - windowStart >= 1000) {
+          windowStart = now;
+          printCount = 0;
+        }
+        if (printCount < maxPrints) {
+          printCount++;
+          emit(args.map(String).join("\t"));
+        } else if (printCount === maxPrints) {
+          printCount++;
+          emit("[print limit reached]");
+        }
       });
     } else {
       this.lua.global.set("print", () => {});
