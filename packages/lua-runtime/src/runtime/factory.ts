@@ -1,6 +1,6 @@
 import { LuaFactory } from "wasmoon";
-import type { RuntimeOptions } from "../types/types";
-import { MixiLuaEngine } from "./engine";
+import type { RuntimeOptions } from "../types/types.js";
+import { MixiLuaEngine } from "./engine.js";
 
 export class MixiLuaFactory {
   private readonly factory: LuaFactory;

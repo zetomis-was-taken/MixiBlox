@@ -10,7 +10,7 @@ import {
   PIXEL_COUNT,
   RGBA_BUFFER_SIZE,
   MixiLuaFactory,
-} from "../index";
+} from "../index.js";
 
 describe("MixiLuaEngine", () => {
   let factory: MixiLuaFactory;

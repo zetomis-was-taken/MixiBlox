@@ -12,8 +12,8 @@ import {
   MAX_SOURCE_SIZE_BYTES,
   PIXEL_COUNT,
   RGBA_BUFFER_SIZE,
-} from "../constants/constants";
-import { COLORS, PALETTE_RGB } from "../constants/palette";
+} from "../constants/constants.js";
+import { COLORS, PALETTE_RGB } from "../constants/palette.js";
 import type {
   InitResult,
   LuaErrorCode,
@@ -22,11 +22,11 @@ import type {
   RuntimeLimits,
   RuntimeMode,
   RuntimeOptions,
-} from "../types/types";
+} from "../types/types.js";
 import {
   LUA_SANDBOX_RUNNER_SCRIPT,
   LUA_SHADER_HELPERS_SCRIPT,
-} from "./helpers";
+} from "./helpers.js";
 
 export const DEFAULT_RUNTIME_LIMITS: RuntimeLimits = {
   maxSourceSizeBytes: MAX_SOURCE_SIZE_BYTES,

@@ -1,4 +1,4 @@
-import type { COLORS, PALETTE_HEX } from "../constants/palette";
+import type { COLORS, PALETTE_HEX } from "../constants/palette.js";
 
 export type ColorName = keyof typeof COLORS;
 export type ColorId = (typeof COLORS)[ColorName];
