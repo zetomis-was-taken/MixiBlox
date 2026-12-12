@@ -116,6 +116,7 @@ Row Level Security (RLS) is enabled on all tables. Direct client writes to `subm
 | `grid_size` | `int` | DEFAULT `64` | Canvas width/height in pixels |
 | `is_animated` | `boolean` | DEFAULT `false` | Whether time `t` is evaluated |
 | `reference_lua` | `text` | NOT NULL | Canonical reference Lua shader |
+| `preview_frames` | `text` | NOT NULL | Base64-encoded preview frames |
 | `test_timestamps` | `jsonb` | NOT NULL | Array of keyframe timestamps (e.g., `[0, 0.5, 1.0]`) |
 | `order_index` | `int` | NOT NULL | Curriculum ordering |
 
