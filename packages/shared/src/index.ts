@@ -8,3 +8,4 @@ export * from "./schemas/api/common.js";
 export * from "./schemas/api/challenges.js";
 export * from "./schemas/api/submissions.js";
 export * from "./schemas/api/leaderboard.js";
+export * from "./schemas/queue/grade.js";
