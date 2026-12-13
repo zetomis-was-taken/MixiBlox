@@ -6,6 +6,7 @@ import {
   type SubmissionStatus,
 } from "@mixiblox/shared";
 import { USER_CODE_TIMEOUT_MS } from "../lib/constants.js";
+import { saveGradeResult } from "../lib/grade-result.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
 import { supabase } from "../lib/supabase.js";
 
@@ -132,15 +133,13 @@ gradeRoute.post("/", async (c) => {
     }
   }
 
-  const { error: updateError } = await supabase
-    .from("submissions")
-    .update({
-      status,
-      match_percent: matchPercent,
-      execution_ms: executionMs,
-      error_message: errorMessage,
-    })
-    .eq("id", submissionId);
+  const { error: updateError } = await saveGradeResult({
+    submissionId,
+    status,
+    matchPercent,
+    executionMs,
+    errorMessage,
+  });
 
   if (updateError) {
     return c.json<ApiErrorResponse>(
