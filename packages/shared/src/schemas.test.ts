@@ -33,7 +33,6 @@ import {
 
 const VALID_UUID = "550e8400-e29b-41d4-a716-446655440000";
 const VALID_ISO = "2026-01-01T00:00:00Z";
-const VALID_BASE64 = "AAECAw==";
 
 const validProfile = {
   id: VALID_UUID,
@@ -50,7 +49,6 @@ const validChallenge = {
   gridSize: 64,
   isAnimated: false,
   referenceLua: "function main(x, y, t) return (x + y) % 2 end",
-  previewFrames: VALID_BASE64,
   testTimestamps: [0],
   orderIndex: 0,
 };
@@ -112,13 +110,6 @@ describe("Entity schemas", () => {
       false,
     );
     assert.equal(
-      ChallengeSchema.safeParse({
-        ...validChallenge,
-        previewFrames: "not-base64!!!",
-      }).success,
-      false,
-    );
-    assert.equal(
       ChallengeSchema.safeParse({ ...validChallenge, orderIndex: -1 }).success,
       false,
     );
@@ -168,13 +159,11 @@ describe("API schemas", () => {
   it("parses valid challenge API payloads and omits hidden fields", () => {
     const summary = ChallengeSummarySchema.parse(validChallenge);
     assert.equal("referenceLua" in summary, false);
-    assert.equal("previewFrames" in summary, false);
     assert.equal("testTimestamps" in summary, false);
 
     const detail = ChallengeDetailSchema.parse(validChallenge);
-    assert.equal("referenceLua" in detail, false);
     assert.equal("testTimestamps" in detail, false);
-    assert.equal(detail.previewFrames, VALID_BASE64);
+    assert.equal(detail.referenceLua, validChallenge.referenceLua);
 
     assert.equal(
       ListChallengesResponseSchema.safeParse({ items: [summary] }).success,

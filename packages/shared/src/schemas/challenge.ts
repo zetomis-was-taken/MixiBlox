@@ -9,7 +9,6 @@ export const ChallengeSchema = z.object({
   gridSize: z.number().int().positive(),
   isAnimated: z.boolean(),
   referenceLua: z.string(),
-  previewFrames: z.base64(),
   testTimestamps: z.array(z.number().nonnegative()).min(1),
   orderIndex: z.number().int().nonnegative(),
 });
