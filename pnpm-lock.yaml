@@ -219,6 +219,9 @@ importers:
 
   apps/judge-worker:
     dependencies:
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.23)
       '@mixiblox/lua-runtime':
         specifier: workspace:*
         version: link:../../packages/lua-runtime
@@ -231,6 +234,9 @@ importers:
       '@upstash/qstash':
         specifier: ^2.13.0
         version: 2.13.0
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

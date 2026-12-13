@@ -10,10 +10,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@mixiblox/lua-runtime": "workspace:*",
     "@mixiblox/shared": "workspace:*",
     "@supabase/supabase-js": "^2.120.0",
-    "@upstash/qstash": "^2.13.0"
+    "@upstash/qstash": "^2.13.0",
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
