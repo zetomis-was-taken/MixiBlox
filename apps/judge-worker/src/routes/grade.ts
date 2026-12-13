@@ -9,10 +9,11 @@ import { USER_CODE_TIMEOUT_MS } from "../lib/constants.js";
 import { saveGradeResult } from "../lib/grade-result.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
 import { supabase } from "../lib/supabase.js";
+import { verifyQstashSignature } from "../middleware/verify-qstash.js";
 
 export const gradeRoute = new Hono();
 
-gradeRoute.post("/", async (c) => {
+gradeRoute.post("/", verifyQstashSignature, async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();
