@@ -206,6 +206,9 @@ importers:
       '@upstash/qstash':
         specifier: ^2.13.0
         version: 2.13.0
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
       hono:
         specifier: ^4.13.23
         version: 4.13.23
