@@ -14,6 +14,12 @@ export const MAX_PAGE_LIMIT = 10;
 
 export const SORT_ORDERS = ["asc", "desc"] as const;
 
+export const CHALLENGE_SORT_FIELDS = [
+  "orderIndex",
+  "title",
+  "difficulty",
+] as const;
+
 export const LEADERBOARD_SORT_FIELDS = [
   "codeLength",
   "executionMs",

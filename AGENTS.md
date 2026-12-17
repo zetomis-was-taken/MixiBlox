@@ -25,6 +25,9 @@ Guidelines for AI coding agents working in this repository.
 3. **Keep Documentation Index Updated**
    - Whenever a new documentation file is added to the repository, **automatically update the Documentation list below** in this file.
 
+4. **Keep Route Files Endpoint-Only**
+   - Route files in `routes/` must contain only endpoint definitions. Put all helper functions in `lib/`.
+
 ---
 
 ## Documentation

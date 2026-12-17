@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { isDevelopment } from "../lib/env.js";
 import { supabase } from "../lib/supabase.js";
 
 type DependencyCheck =
@@ -18,7 +19,7 @@ async function checkSupabase(): Promise<DependencyCheck> {
 }
 
 async function checkQstash(): Promise<DependencyCheck> {
-  if (process.env.NODE_ENV !== "production") {
+  if (isDevelopment()) {
     return { status: "skipped" };
   }
 
