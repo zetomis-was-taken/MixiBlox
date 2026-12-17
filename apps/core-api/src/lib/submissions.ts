@@ -7,6 +7,7 @@ import { isDevelopment } from "./env.js";
 import { supabase } from "./supabase.js";
 
 const DEFAULT_DEV_JUDGE_WORKER_URL = "http://localhost:4001";
+const DEV_DISPATCH_TIMEOUT_MS = 12_000;
 const textEncoder = new TextEncoder();
 
 let qstashClient: Client | null = null;
@@ -106,9 +107,22 @@ export async function dispatchGradeJob(submissionId: string): Promise<void> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    }).catch((err) => {
-      console.error("Failed to dispatch grade job in dev:", err);
-    });
+      signal: AbortSignal.timeout(DEV_DISPATCH_TIMEOUT_MS),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return markSubmissionError(
+            submissionId,
+            `Judge worker returned HTTP ${res.status}`,
+          ).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to dispatch grade job in dev:", err);
+        const message =
+          err instanceof Error ? err.message : "Failed to dispatch grade job";
+        return markSubmissionError(submissionId, message).catch(() => {});
+      });
     return;
   }
 
