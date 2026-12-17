@@ -4,6 +4,7 @@ import {
   ApiErrorResponseSchema,
   ChallengeDetailSchema,
   ChallengeSchema,
+  ChallengeSortBySchema,
   ChallengeSummarySchema,
   CreateSubmissionRequestSchema,
   CreateSubmissionResponseSchema,
@@ -15,6 +16,7 @@ import {
   LeaderboardQuerySchema,
   LeaderboardResponseSchema,
   LeaderboardSortBySchema,
+  ListChallengesQuerySchema,
   ListChallengesResponseSchema,
   ListSubmissionsQuerySchema,
   ListSubmissionsResponseSchema,
@@ -92,6 +94,7 @@ describe("Entity schemas", () => {
     assert.equal(SubmissionStatusSchema.safeParse("RUNNING").success, false);
     assert.equal(SortOrderSchema.safeParse("up").success, false);
     assert.equal(LeaderboardSortBySchema.safeParse("score").success, false);
+    assert.equal(ChallengeSortBySchema.safeParse("slug").success, false);
   });
 
   it("rejects invalid challenge edge cases", () => {
@@ -165,8 +168,21 @@ describe("API schemas", () => {
     assert.equal("testTimestamps" in detail, false);
     assert.equal(detail.referenceLua, validChallenge.referenceLua);
 
+    assert.deepEqual(ListChallengesQuerySchema.parse({}), {
+      page: 1,
+      limit: MAX_PAGE_LIMIT,
+      sortBy: "orderIndex",
+      order: "asc",
+    });
+
     assert.equal(
-      ListChallengesResponseSchema.safeParse({ items: [summary] }).success,
+      ListChallengesResponseSchema.safeParse({
+        items: [summary],
+        total: 1,
+        page: 1,
+        limit: MAX_PAGE_LIMIT,
+        totalPages: 1,
+      }).success,
       true,
     );
   });

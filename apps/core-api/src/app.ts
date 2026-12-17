@@ -1,0 +1,26 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { challengesRoute } from "./routes/challenges.js";
+import { healthRoute } from "./routes/health.js";
+import { submissionsRoute } from "./routes/submissions.js";
+
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+export const app = new Hono();
+
+app.use(
+  "*",
+  cors({
+    origin: allowedOrigins,
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  }),
+);
+
+app.route("/health", healthRoute);
+app.route("/api/challenges", challengesRoute);
+app.route("/api/submissions", submissionsRoute);

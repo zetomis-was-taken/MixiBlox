@@ -1,0 +1,22 @@
+import type { ApiErrorDetail, ApiErrorResponse } from "@mixiblox/shared";
+
+export function badRequest(
+  message: string,
+  details?: ApiErrorDetail[],
+): ApiErrorResponse {
+  return details
+    ? { code: "BAD_REQUEST", message, details }
+    : { code: "BAD_REQUEST", message };
+}
+
+export function unauthorized(message: string): ApiErrorResponse {
+  return { code: "UNAUTHORIZED", message };
+}
+
+export function notFound(message: string): ApiErrorResponse {
+  return { code: "NOT_FOUND", message };
+}
+
+export function internalError(message: string): ApiErrorResponse {
+  return { code: "INTERNAL_ERROR", message };
+}
