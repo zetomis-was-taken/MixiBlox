@@ -26,3 +26,17 @@ export const LEADERBOARD_SORT_FIELDS = [
   "achievedAt",
   "username",
 ] as const;
+
+export const USERNAME_MIN_LENGTH = 3;
+export const USERNAME_MAX_LENGTH = 24;
+export const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
+
+export const PASSWORD_MIN_LENGTH = 8;
+
+export const AVATAR_BUCKET = "avatars";
+export const AVATAR_MAX_SIZE_BYTES = 2 * 1024 * 1024;
+export const AVATAR_ALLOWED_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+] as const;
