@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { challengesRoute } from "./routes/challenges.js";
 import { healthRoute } from "./routes/health.js";
 import { leaderboardRoute } from "./routes/leaderboard.js";
+import { profilesRoute } from "./routes/profiles.js";
 import { submissionsRoute } from "./routes/submissions.js";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
@@ -25,4 +26,5 @@ app.use(
 app.route("/health", healthRoute);
 app.route("/api/challenges", challengesRoute);
 app.route("/api/leaderboard", leaderboardRoute);
+app.route("/api/profiles", profilesRoute);
 app.route("/api/submissions", submissionsRoute);
