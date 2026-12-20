@@ -27,6 +27,13 @@ export const LEADERBOARD_SORT_FIELDS = [
   "username",
 ] as const;
 
+export const SUBMISSION_SORT_FIELDS = [
+  "createdAt",
+  "codeLength",
+  "executionMs",
+  "matchPercent",
+] as const;
+
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 24;
 export const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;

@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import {
   CreateSubmissionRequestSchema,
+  ListSubmissionsQuerySchema,
+  SubmissionSchema,
   type CreateSubmissionResponse,
 } from "@mixiblox/shared";
 import { badRequest, internalError, notFound } from "../lib/errors.js";
@@ -8,11 +10,52 @@ import {
   challengeExists,
   createPendingSubmission,
   dispatchGradeJob,
+  getUserSubmissionById,
+  listUserSubmissions,
   markSubmissionError,
 } from "../lib/submissions.js";
 import { authMiddleware, type AuthVariables } from "../middleware/auth.js";
 
 export const submissionsRoute = new Hono<{ Variables: AuthVariables }>();
+
+submissionsRoute.get("/", authMiddleware, async (c) => {
+  const parsed = ListSubmissionsQuerySchema.safeParse(c.req.query());
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
+    }));
+    return c.json(badRequest("Invalid query parameters", details), 400);
+  }
+
+  const user = c.get("user");
+
+  try {
+    const result = await listUserSubmissions(user.id, parsed.data);
+    return c.json(result, 200);
+  } catch {
+    return c.json(internalError("Failed to fetch submissions"), 500);
+  }
+});
+
+submissionsRoute.get("/:id", authMiddleware, async (c) => {
+  const id = c.req.param("id");
+  if (!SubmissionSchema.shape.id.safeParse(id).success) {
+    return c.json(notFound("Submission not found"), 404);
+  }
+
+  const user = c.get("user");
+
+  try {
+    const submission = await getUserSubmissionById(user.id, id);
+    if (!submission) {
+      return c.json(notFound("Submission not found"), 404);
+    }
+    return c.json(submission, 200);
+  } catch {
+    return c.json(internalError("Failed to fetch submission"), 500);
+  }
+});
 
 submissionsRoute.post("/", authMiddleware, async (c) => {
   let body: unknown;
