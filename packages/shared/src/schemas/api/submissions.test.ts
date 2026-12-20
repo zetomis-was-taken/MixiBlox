@@ -76,8 +76,43 @@ describe("Submission API schemas", () => {
     );
   });
 
-  it("rejects invalid submission sort fields", () => {
+  it("validates list query filters and rejects invalid submission payloads", () => {
+    assert.deepEqual(
+      ListSubmissionsQuerySchema.parse({
+        page: "2",
+        limit: "5",
+        challengeId: VALID_UUID,
+        status: "PASSED",
+        sortBy: "executionMs",
+        order: "asc",
+      }),
+      {
+        page: 2,
+        limit: 5,
+        challengeId: VALID_UUID,
+        status: "PASSED",
+        sortBy: "executionMs",
+        order: "asc",
+      },
+    );
+    assert.equal(
+      ListSubmissionsQuerySchema.safeParse({ challengeId: "not-a-uuid" })
+        .success,
+      false,
+    );
+    assert.equal(
+      ListSubmissionsQuerySchema.safeParse({ status: "UNKNOWN" }).success,
+      false,
+    );
     assert.equal(SubmissionSortBySchema.safeParse("status").success, false);
+
+    const { challengeTitle: _t, ...missingTitle } = validSubmission;
+    assert.equal(SubmissionSummarySchema.safeParse(missingTitle).success, false);
+    assert.equal(SubmissionDetailSchema.safeParse(missingTitle).success, false);
+
+    const { challengeSlug: _s, ...missingSlug } = validSubmission;
+    assert.equal(SubmissionSummarySchema.safeParse(missingSlug).success, false);
+    assert.equal(SubmissionDetailSchema.safeParse(missingSlug).success, false);
   });
 
   it("validates LuaCodeSchema size and empty edge cases", () => {

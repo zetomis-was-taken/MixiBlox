@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { runLuaInWorker } from "./lua-runner.js";
+
+describe("runLuaInWorker", () => {
+  it("renders frames across multiple timestamps", async () => {
+    const res = await runLuaInWorker(
+      "function main(x, y, t) return floor(t) end",
+      [0, 3],
+      2000,
+    );
+
+    assert.equal(res.ok, true);
+    if (!res.ok) return;
+
+    assert.equal(res.frames.length, 2);
+    assert.equal(res.frames[0].length, 64 * 64);
+    assert.equal(res.frames[0][0], 0);
+    assert.equal(res.frames[1][0], 3);
+    assert.ok(res.executionMs >= 0);
+  });
+
+  it("returns non-timeout error on syntax error or missing main", async () => {
+    const syntax = await runLuaInWorker("function main( return 0 end", [0], 2000);
+    assert.equal(syntax.ok, false);
+    if (!syntax.ok) {
+      assert.equal(syntax.timedOut, false);
+      assert.ok(syntax.errorMessage.length > 0);
+    }
+
+    const missing = await runLuaInWorker("local x = 1", [0], 2000);
+    assert.equal(missing.ok, false);
+    if (!missing.ok) {
+      assert.equal(missing.timedOut, false);
+    }
+  });
+
+  it("enforces hard timeoutMs via worker termination", async () => {
+    const timestamps = Array.from({ length: 200 }, (_, i) => i);
+    const slowCode = `
+      function main(x, y, t)
+        local s = 0
+        for i = 1, 80 do s = s + sin(x + y + t + i) end
+        return floor(abs(s)) % 16
+      end
+    `;
+
+    const res = await runLuaInWorker(slowCode, timestamps, 15);
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.timedOut, true);
+      assert.match(res.errorMessage, /timed out/i);
+    }
+  });
+});
