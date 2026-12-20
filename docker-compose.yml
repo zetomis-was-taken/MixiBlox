@@ -1,0 +1,52 @@
+services:
+  judge-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter @mixiblox/judge-worker dev
+    ports:
+      - "4001:4001"
+    env_file:
+      - ./apps/judge-worker/.env
+    environment:
+      NODE_ENV: development
+      PORT: "4001"
+    volumes:
+      - ./apps/judge-worker:/app/apps/judge-worker
+      - /app/apps/judge-worker/node_modules
+
+  core-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter @mixiblox/core-api dev
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./apps/core-api/.env
+    environment:
+      NODE_ENV: development
+      PORT: "4000"
+      JUDGE_WORKER_URL: http://judge-worker:4001
+    depends_on:
+      - judge-worker
+    volumes:
+      - ./apps/core-api:/app/apps/core-api
+      - /app/apps/core-api/node_modules
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter @mixiblox/web dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./apps/web/.env
+    environment:
+      NODE_ENV: development
+    depends_on:
+      - core-api
+    volumes:
+      - ./apps/web:/app/apps/web
+      - /app/apps/web/node_modules
