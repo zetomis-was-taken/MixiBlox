@@ -1,0 +1,207 @@
+import { randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import {
+  AVATAR_BUCKET,
+  type CreateAvatarUploadUrlRequest,
+  type CreateAvatarUploadUrlResponse,
+  type Profile,
+} from "@mixiblox/shared";
+import { supabase } from "./supabase.js";
+
+const MIME_TO_EXT: Record<
+  CreateAvatarUploadUrlRequest["contentType"],
+  string
+> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
+const AVATAR_FILENAME_REGEX = /^[a-zA-Z0-9_-]+\.(png|jpg|webp)$/;
+const AVATAR_PUBLIC_PREFIX = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
+
+interface ProfileRow {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  created_at: string;
+}
+
+export class ProfileConflictError extends Error {}
+export class InvalidCurrentPasswordError extends Error {}
+export class InvalidAvatarPathError extends Error {}
+export class AvatarNotFoundError extends Error {}
+
+function mapProfile(row: ProfileRow): Profile {
+  return {
+    id: row.id,
+    username: row.username,
+    avatarUrl: row.avatar_url,
+    createdAt: row.created_at,
+  };
+}
+
+function isValidUserAvatarPath(userId: string, path: string): boolean {
+  const segments = path.split("/");
+  return (
+    segments.length === 2 &&
+    segments[0] === userId &&
+    AVATAR_FILENAME_REGEX.test(segments[1])
+  );
+}
+
+function extractAvatarStoragePath(avatarUrl: string): string | null {
+  try {
+    const url = new URL(avatarUrl);
+    const idx = url.pathname.indexOf(AVATAR_PUBLIC_PREFIX);
+    if (idx === -1) {
+      return null;
+    }
+    return decodeURIComponent(
+      url.pathname.slice(idx + AVATAR_PUBLIC_PREFIX.length),
+    );
+  } catch {
+    return null;
+  }
+}
+
+export async function getProfileById(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, username, avatar_url, created_at")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data ? mapProfile(data as ProfileRow) : null;
+}
+
+export async function updateUsername(
+  userId: string,
+  username: string,
+): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ username })
+    .eq("id", userId)
+    .select("id, username, avatar_url, created_at")
+    .maybeSingle();
+
+  if (error) {
+    if (error.code === "23505") {
+      throw new ProfileConflictError("Username is already taken");
+    }
+    throw new Error(error.message);
+  }
+
+  return data ? mapProfile(data as ProfileRow) : null;
+}
+
+export async function updatePassword(
+  userId: string,
+  email: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const authClient = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    },
+  );
+
+  const { error: signInError } = await authClient.auth.signInWithPassword({
+    email,
+    password: currentPassword,
+  });
+
+  if (signInError) {
+    throw new InvalidCurrentPasswordError("Current password is incorrect");
+  }
+
+  const { error: updateError } = await supabase.auth.admin.updateUserById(
+    userId,
+    { password: newPassword },
+  );
+
+  if (updateError) {
+    throw new Error(updateError.message);
+  }
+}
+
+export async function createAvatarUploadUrl(
+  userId: string,
+  contentType: CreateAvatarUploadUrlRequest["contentType"],
+): Promise<CreateAvatarUploadUrlResponse> {
+  const path = `${userId}/${randomUUID()}.${MIME_TO_EXT[contentType]}`;
+
+  const { data, error } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUploadUrl(path);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return {
+    uploadUrl: data.signedUrl,
+    token: data.token,
+    path: data.path,
+  };
+}
+
+export async function confirmAvatarUpload(
+  userId: string,
+  path: string,
+): Promise<Profile | null> {
+  if (!isValidUserAvatarPath(userId, path)) {
+    throw new InvalidAvatarPathError("Invalid avatar path");
+  }
+
+  const { data: exists } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .exists(path);
+
+  if (!exists) {
+    throw new AvatarNotFoundError("Avatar file not found");
+  }
+
+  const current = await getProfileById(userId);
+  if (!current) {
+    return null;
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: publicUrl })
+    .eq("id", userId)
+    .select("id, username, avatar_url, created_at")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const oldPath = current.avatarUrl
+    ? extractAvatarStoragePath(current.avatarUrl)
+    : null;
+  if (oldPath && oldPath !== path && oldPath.startsWith(`${userId}/`)) {
+    await supabase.storage
+      .from(AVATAR_BUCKET)
+      .remove([oldPath])
+      .catch(() => {});
+  }
+
+  return data ? mapProfile(data as ProfileRow) : null;
+}

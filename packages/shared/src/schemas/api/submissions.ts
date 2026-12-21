@@ -1,8 +1,14 @@
 import { z } from "zod";
-import { MAX_SOURCE_SIZE_BYTES } from "../../constants/constants.js";
+import {
+  MAX_SOURCE_SIZE_BYTES,
+  SUBMISSION_SORT_FIELDS,
+} from "../../constants/constants.js";
+import { ChallengeSchema } from "../challenge.js";
+import { SubmissionStatusSchema } from "../enums.js";
 import { SubmissionSchema } from "../submission.js";
 import {
   PaginationQuerySchema,
+  SortOrderSchema,
   createPaginatedResponseSchema,
 } from "./common.js";
 
@@ -33,13 +39,35 @@ export type CreateSubmissionResponse = z.infer<
   typeof CreateSubmissionResponseSchema
 >;
 
+export const SubmissionSortBySchema = z.enum(SUBMISSION_SORT_FIELDS);
+export type SubmissionSortBy = z.infer<typeof SubmissionSortBySchema>;
+
 export const ListSubmissionsQuerySchema = PaginationQuerySchema.extend({
   challengeId: z.uuid().optional(),
+  status: SubmissionStatusSchema.optional(),
+  sortBy: SubmissionSortBySchema.default("createdAt"),
+  order: SortOrderSchema.default("desc"),
 });
 export type ListSubmissionsQuery = z.infer<typeof ListSubmissionsQuerySchema>;
 
-export const ListSubmissionsResponseSchema =
-  createPaginatedResponseSchema(SubmissionSchema);
+const SubmissionChallengeFieldsSchema = z.object({
+  challengeTitle: ChallengeSchema.shape.title,
+  challengeSlug: ChallengeSchema.shape.slug,
+});
+
+export const SubmissionSummarySchema = SubmissionSchema.omit({
+  luaCode: true,
+}).extend(SubmissionChallengeFieldsSchema.shape);
+export type SubmissionSummary = z.infer<typeof SubmissionSummarySchema>;
+
+export const SubmissionDetailSchema = SubmissionSchema.extend(
+  SubmissionChallengeFieldsSchema.shape,
+);
+export type SubmissionDetail = z.infer<typeof SubmissionDetailSchema>;
+
+export const ListSubmissionsResponseSchema = createPaginatedResponseSchema(
+  SubmissionSummarySchema,
+);
 export type ListSubmissionsResponse = z.infer<
   typeof ListSubmissionsResponseSchema
 >;
