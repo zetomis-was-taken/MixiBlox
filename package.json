@@ -8,7 +8,12 @@
     "dev:api": "pnpm --filter @mixiblox/core-api dev",
     "dev:judge": "pnpm --filter @mixiblox/judge-worker dev",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "db:reset": "supabase db reset --remote --sql-paths seed.sql",
+    "db:push": "supabase db push --remote",
+    "db:seed": "supabase db query --remote -f supabase/seed.sql",
+    "db:migration:list": "supabase migration list --remote",
+    "db:migration:new": "supabase migration new"
   },
   "devDependencies": {
     "supabase": "^3.6.0",
