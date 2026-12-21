@@ -18,7 +18,7 @@ COPY packages/lua-runtime/tsconfig.json packages/lua-runtime/tsconfig.build.json
 COPY packages/lua-runtime/src ./packages/lua-runtime/src
 COPY packages/shared/tsconfig.json packages/shared/tsconfig.build.json ./packages/shared/
 COPY packages/shared/src ./packages/shared/src
-COPY apps/judge-worker/tsconfig.json ./apps/judge-worker/
+COPY apps/judge-worker/tsconfig.json apps/judge-worker/tsconfig.build.json ./apps/judge-worker/
 COPY apps/judge-worker/src ./apps/judge-worker/src
 
 RUN pnpm --filter @mixiblox/judge-worker... build
