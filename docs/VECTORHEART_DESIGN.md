@@ -10,8 +10,8 @@ All color tokens and typography definitions live in [THEME.md](./THEME.md).
 
 ### Origins & Core Ethos
 - **Vectorheart (late 1990s–mid 2000s):** Pioneered by **The Designers Republic (tDR)** (*Wipeout*) and **Bionic Systems**; cataloged by CARI Institute (also known as *Flatheart*). It fuses Swiss Modernism's grid rigor with Y2K Futurism's velocity and pure 2D vector precision.
-- **Neo-Vectorheart (modern UI):** Seen in competitive HUDs and technical interfaces — stark monochrome canvases, razor-sharp geometric framing, punchy flat accent blocks, and clean telemetry micro-copy.
-- **Strictly Flat & Clean:** Unlike *Metalheart* (3D chrome/gradients) or *Frutiger Aero* (gloss/glass), Vectorheart is **100% flat, hard-edged, and unblurred**. MixiBlox takes the clean vector precision and omits all grunge, noise, or distressed textures.
+- **Neo-Vectorheart × Graphic Realism (1-Bit Bitmap Hybrid):** MixiBlox selectively juxtaposes **razor-sharp, high-resolution Vectorheart grids and Swiss typography** against **chunky, 1-bit / 2-color pixel-grid graphics**. Because MixiBlox is a 64×64 pixel shader platform, crisp bitmap accents on key triggers and signage bridge the clean Vectorheart chrome with the pixel-grid shaders—without turning the app into retro 8-bit clutter.
+- **Strictly Flat & Clean:** Unlike *Metalheart* (3D chrome/gradients) or *Frutiger Aero* (gloss/glass), Vectorheart is **100% flat, hard-edged, and unblurred**. MixiBlox takes the clean vector and 1-bit pixel precision and omits all grunge, noise, CRT scanlines, or distressed textures.
 
 ### Reference Breakdown → MixiBlox Translation
 | Reference Trait | MixiBlox Web Application |
@@ -20,6 +20,7 @@ All color tokens and typography definitions live in [THEME.md](./THEME.md).
 | **High-contrast flat triad** (white + deep charcoal + punchy flat accent) | `#FFFFFF` canvas + `#0F171A` obsidian ink + **Teal** (`#007E85`) primary & **Amber** (`#F7A600`) highlight accents. |
 | **45° / 60° diagonal thrust & speed-stripes** | Corner chamfers (`clip-path`), 45° hard-stop accent stripes, angled section transitions, and decorative hairline vectors. |
 | **Technical micro-graphics** (`>>`, `↗`, `MC-202`, `A3`, `05`, circular counters, segmented meters) | Challenge index codes (`CH-01`, `A3`), directional chevrons (`>>`), circular rank badges, coordinate readouts (`x, y, t`), and frame/FPS telemetry bars. |
+| **1-bit bitmap × Swiss type contrast** (`+EMPTY_ZONE`, pixel `X`, `[←`, data-matrix barcodes, ordered dither) | Reserved **strictly** for **special buttons** (primary CTAs) and **signage / placards** (hero plaques, zone headers, featured banners). |
 | **Dense focal cluster vs. open space** | The 64×64 pixel shader canvas + Lua CodeMirror editor act as the high-contrast focal "machine" framed inside a clean, airy workspace. |
 
 ---
@@ -119,7 +120,51 @@ Standard CSS `border` gets sliced off along diagonal `clip-path` edges. When a c
 
 ---
 
-## 5. Layout, Spacing & Visual Hierarchy
+## 5. Pixel / Bitmap Hybrid Layer (Special Buttons & Signage Only)
+
+Crisp 1-bit pixel/bitmap graphics are used selectively as a **high-contrast accent layer** against smooth Vectorheart typography and grids.
+
+### Strict Scoping Rule
+- **USE ONLY ON:**
+  1. **Special Buttons:** High-priority primary action triggers (`RUN SHADER`, `SUBMIT`, `PLAY`, `CREATE`).
+  2. **Signage & Placards:** Hero plaques, zone/section markers (`+ZONE_01`, `+DAILY_CHALLENGE`, `+SANDBOX`), and featured challenge banners.
+- **DO NOT USE ON:** Regular secondary buttons, form inputs, dropdowns, checkboxes, nav links, pagination, dense data tables, modals, body copy, or code editor chrome. Those MUST stay pure, clean Vectorheart.
+- **Density Cap:** Maximum **1–2 pixel motifs** per special button or placard.
+
+### Approved 1-Bit Pixel Motifs
+1. **Stepped Pixel Cross / `X`:** 5×5 square-grid `X` (e.g., overlapping a placard corner in `--vh-ink` on `--vh-amber` or `--vh-surface`).
+2. **Pixel Directional Glyphs:** Chunky 1-bit arrows and bracket arrows (`[←`, `→`, `↗`, `▶`) on an `8×8` or `10×10` integer grid.
+3. **1-Bit Data-Matrix / Hybrid Barcodes:** Compact 2-color vertical barcode + 2D pixel-matrix strip used as industrial placard telemetry.
+4. **1-Bit Ordered Dither / Checker Strips:** Narrow `4px–12px` 2-color checker or stipple bands (for edge strips, hover/active reveals, or placard borders—never full-page backgrounds).
+5. **Stepped Pixel Corner Notches:** Orthogonal 1-step `4px` pixel cutouts as a deliberate alternative to 45° chamfers on special buttons and placards.
+6. **Pixel Index Numerals & Zone Tags:** Clean Vectorheart prefixes (`+ZONE_01`, `7AS`) paired with crisp bitmap index digits (`04`, `01`) or oversized clean `Barlow Condensed` numerals.
+
+### Crisp-Edge Web Implementation Rules
+- **Inline SVG (Preferred):** Always set `shape-rendering="crispEdges"`, use integer coordinates (`viewBox="0 0 10 10"`, `<rect width="2" height="2" />`), and render at integer pixel sizes (`16px`, `20px`, `24px`) so edges never blur.
+- **Raster / Canvas Bitmaps:** Always apply `image-rendering: pixelated;` (with `image-rendering: crisp-edges;` fallback).
+- **Pure CSS 1-Bit Checker Strip:**
+  ```css
+  .vh-px-checker {
+    background-image: repeating-conic-gradient(var(--vh-ink) 0% 25%, transparent 0% 50%);
+    background-size: 4px 4px;
+  }
+  ```
+  For 25% stipple/Bayer dots, use a `4px × 4px` inline SVG data-URI `<rect width="1" height="1"/>`—**never** `radial-gradient` (which anti-aliases into blurry dots).
+- **Stepped Pixel Corner (`clip-path`):**
+  ```css
+  /* 4px 1-step pixel notch (top-right & bottom-left) */
+  .vh-px-notch {
+    clip-path: polygon(
+      0 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+      100% 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+    );
+  }
+  ```
+- **2-Color Palette Discipline (Anti-Mud):** Every 1-bit motif must use strictly **2 existing `--vh-*` tokens** from these clean pairs: **Ink + Canvas**, **Ink + Amber**, **Canvas + Teal**, or **Ink + Surface**. **Never** alternate `--vh-teal` and `--vh-amber` pixels inside the same checker/dither pattern (creates optical olive mud).
+
+---
+
+## 6. Layout, Spacing & Visual Hierarchy
 
 - **Orthogonal Grid, Diagonal Accents:** Keep all page layouts, text columns, and interactive controls on a clean orthogonal CSS Grid (`8px` base spacing scale). Reserve 45°/60° diagonals strictly for chamfers, divider bars, accent stripes, and subtle background vectors so readability and touch targets (`≥ 40px` height) stay solid.
 - **Asymmetric Negative Space:** Preserve **40–60% open `--vh-canvas` (`#FFFFFF`) whitespace** on landing, challenge list, and leaderboard views. Let dense components (editor, 64×64 canvas, data tables) anchor against clean space.
@@ -131,14 +176,22 @@ Standard CSS `border` gets sliced off along diagonal `clip-path` edges. When a c
 
 ---
 
-## 6. Core UI Component Patterns
+## 7. Core UI Component Patterns
 
 All interactive controls must meet `≥ 40px` hit-target height (or `≥ 36px` in compact toolbars) and show a crisp `2px solid var(--vh-teal)` (or `--vh-amber` on dark surfaces) `:focus-visible` outline with `2px` offset.
 
-### Buttons
-- **Primary CTA:** Flat `--vh-teal` (`#007E85`) fill, `--vh-ink-inverse` (`#FFFFFF`) text, `Space Grotesk 700` or `Oxanium 700` uppercase, `0px` radius or `10px` top-right chamfer, optional trailing `>>` chevron. Hover: instant shift to `--vh-teal-deep` (`#005F66`).
-- **Secondary / Outline:** `--vh-canvas` (`#FFFFFF`) fill, `2px solid var(--vh-ink)`, `--vh-ink` text. Hover: flat invert to `--vh-ink` fill + `--vh-ink-inverse` text.
-- **High-Signal Accent CTA (e.g., Submit / Run):** `--vh-amber` (`#F7A600`) fill + `--vh-ink` (`#0F171A`) text + `2px solid var(--vh-ink)` border (or hard-offset `3px 3px 0 var(--vh-ink)`). Hover: shift to `--vh-ink` fill + `--vh-amber` text.
+### Buttons (Standard vs. Special Pixel-Hybrid)
+- **Standard Primary Button:** Flat `--vh-teal` (`#007E85`) fill, `--vh-ink-inverse` (`#FFFFFF`) text, `Space Grotesk 700` or `Oxanium 700` uppercase, `0px` radius or `10px` top-right chamfer, optional trailing `>>` chevron. Hover: instant shift to `--vh-teal-deep` (`#005F66`).
+- **Standard Secondary / Outline Button:** `--vh-canvas` (`#FFFFFF`) fill, `2px solid var(--vh-ink)`, `--vh-ink` text. Hover: flat invert to `--vh-ink` fill + `--vh-ink-inverse` text.
+- **Special Action Button (Pixel-Hybrid — e.g., `RUN SHADER`, `SUBMIT`, `PLAY`):**
+  - Uses `--vh-amber` (`#F7A600`) fill + `--vh-ink` (`#0F171A`) text (or `--vh-teal` + `--vh-ink-inverse`) with a `4px` stepped pixel corner notch (`.vh-px-notch`) or `10px` chamfer.
+  - Pair the `Oxanium 700` label with **1 crisp inline SVG pixel glyph** (`shape-rendering="crispEdges"`, e.g. 1-bit `▶` or `[→` arrow) and an optional `6px` 1-bit checker edge strip (`.vh-px-checker`, Ink + Amber or Canvas + Teal) that appears or inverts on hover/active.
+  - Hover: crisp flat inversion (`--vh-ink` fill + `--vh-amber` text, or `--vh-teal-deep` fill + `--vh-ink-inverse` text).
+
+### Signage & Placards (Pixel-Hybrid — Hero Plaques, Zone Headers, Featured Banners)
+- Flat high-contrast color block (`--vh-ink-surface`, `--vh-amber`, `--vh-teal`, or `--vh-surface` with `2px solid var(--vh-ink)` border) using `0px` corners, a `12px` chamfer, or a `4px` stepped pixel corner.
+- Combine **high-res Vectorheart typography** (oversized `Barlow Condensed 800` index numeral like `01` / `45` + `Oxanium 700` zone tag like `+ZONE_01` or `+SANDBOX`) with **1–2 restrained 1-bit pixel motifs** (e.g., a 5×5 stepped pixel `X`, compact 1-bit data-matrix barcode strip, or narrow ordered-dither accent band).
+- Maintain strict contrast rules from [THEME.md](./THEME.md) (e.g., `--vh-ink` only on `--vh-amber`; `--vh-ink-inverse`, `--vh-teal-bright`, or `--vh-amber` on `--vh-ink-surface`).
 
 ### Cards & Panels
 - Sharp `0px` corners or `12px` chamfered corner (using nested wrapper if bordered).
@@ -167,27 +220,29 @@ All interactive controls must meet `≥ 40px` hit-target height (or `≥ 36px` i
 
 ---
 
-## 7. Anti-Patterns (Strictly Forbidden)
+## 8. Anti-Patterns (Strictly Forbidden)
 
-- **No Generic Rounded SaaS Cards:** Never use `rounded-lg`, `rounded-xl`, or `rounded-2xl` on cards, buttons, inputs, or modals. Keep radii at `0px` (or chamfer via `clip-path`). Only small circular HUD counters/avatars use `rounded-full`.
+- **No Generic Rounded SaaS Cards:** Never use `rounded-lg`, `rounded-xl`, or `rounded-2xl` on cards, buttons, inputs, or modals. Keep radii at `0px` (or chamfer/stepped-notch via `clip-path`). Only small circular HUD counters/avatars use `rounded-full`.
 - **No Soft Drop Shadows or Glows:** Never use `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-xl`, or neon `box-shadow` glows.
 - **No Glassmorphism or Neumorphism:** Never use `backdrop-blur`, frosted translucent panels, or soft embossed surfaces.
 - **No Muddy Gradients:** Never use multi-stop gradients, background mesh gradients, or Teal-to-Amber gradients.
-- **No Unbuffered Teal + Amber Collision:** Never place solid Teal and solid Amber directly adjacent without a white (`#FFFFFF`) or obsidian (`#0F171A`) separator.
+- **No Unbuffered Teal + Amber Collision:** Never place solid Teal and solid Amber directly adjacent without a white (`#FFFFFF`) or obsidian (`#0F171A`) separator, and never alternate Teal and Amber pixels in the same 1-bit dither/checker pattern.
 - **No White Text on Amber:** Never place `#FFFFFF` text or icons on `--vh-amber` (`#F7A600`).
 - **No Low-Contrast Gray-on-Gray or Warm Beige Grays:** Stick strictly to `--vh-ink*` and cool `--vh-surface*` tokens.
+- **No Pixel/Bitmap Overuse or Blur:** Never apply pixel/bitmap styling to regular form controls, body copy, nav links, or dense tables; never blur/anti-alias pixel SVGs (`shape-rendering="crispEdges"` required) or use `radial-gradient` for stipple dots; never turn the UI into noisy 8-bit retro RPG chrome, pixel body fonts, or CRT scanlines.
 - **No Grunge, Noise, or Distressed Overlays:** Keep all edges vector-clean and mathematically sharp.
 
 ---
 
-## 8. Agent Implementation Checklist
+## 9. Agent Implementation Checklist
 
 Before finishing any UI change in `apps/web/`, verify every item:
 
 - [ ] **Tokens Only:** All colors reference `--vh-*` tokens from [THEME.md](./THEME.md) (no hardcoded ad-hoc grays, browns, or shadows).
 - [ ] **Clean Contrast:** Amber fills (`--vh-amber`) use `--vh-ink` text only; light-surface amber text uses `--vh-amber-deep`; dark surfaces use `--vh-ink-inverse`, `--vh-teal-bright`, or `--vh-amber`.
-- [ ] **No Mud:** Zero Teal–Amber gradients, zero direct Teal/Amber touching edges, zero blurred shadows, zero `backdrop-blur`.
-- [ ] **Vector Geometry:** `0px` border-radius on containers/buttons/inputs (chamfers via `clip-path` with nested wrapper or SVG if bordered); crisp `1px`/`2px` borders.
+- [ ] **No Mud:** Zero Teal–Amber gradients, zero direct Teal/Amber touching edges or mixed dithers, zero blurred shadows, zero `backdrop-blur`.
+- [ ] **Vector Geometry:** `0px` border-radius on containers/buttons/inputs (chamfers or stepped pixel notches via `clip-path`, with nested wrapper or SVG if bordered); crisp `1px`/`2px` borders.
+- [ ] **Selective Pixel Hybrid:** 1-bit pixel/bitmap motifs (`shape-rendering="crispEdges"`, `image-rendering: pixelated`, max 1–2 motifs) are used **only** on special CTA buttons and signage/placards—never on regular UI controls, tables, or body copy.
 - [ ] **Typography Match:** `Barlow Condensed` for display/ranks, `Oxanium` for HUD/badges, `Space Grotesk` for UI/body, `JetBrains Mono` (`tabular-nums`) for code/metrics, `Playfair Display` rare & editorial only.
 - [ ] **Negative Space & Ergonomics:** Generous `--vh-canvas` breathing room, orthogonal grid for readable content, `≥ 40px` touch targets, crisp `:focus-visible` outlines, snappy `80–150ms` transitions.
 - [ ] **Canvas Fidelity:** 64×64 shader `<canvas>` uses `image-rendering: pixelated` inside a clean `--vh-ink-surface` instrument frame.
