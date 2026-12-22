@@ -74,3 +74,13 @@ export interface ErrorBoundaryProps {
 export interface ErrorBoundaryState {
   error: Error | null;
 }
+
+export interface LoadingStateProps extends ComponentPropsWithoutRef<"div"> {
+  label?: string;
+}
+
+export interface ErrorStateProps extends ComponentPropsWithoutRef<"div"> {
+  title?: string;
+  message: string;
+  onRetry?: () => void;
+}
