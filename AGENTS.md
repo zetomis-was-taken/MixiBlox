@@ -30,8 +30,27 @@ Guidelines for AI coding agents working in this repository.
 
 ---
 
+## Web Rules (`apps/web/`)
+
+1. **Minimal Changes**
+   - Keep every change minimal and strictly scoped to the task.
+
+2. **No Duplicate Code**
+   - Search the codebase for existing utilities, helpers, hooks, or components before creating new ones. Reuse instead of duplicating.
+
+3. **Clean File Separation (`.tsx` vs `.ts`)**
+   - Keep `.tsx` files focused on React components and JSX only.
+   - Do not put general TypeScript helper functions or shared type declarations inside `.tsx` files—place them in dedicated `.ts` modules (e.g., `lib/`, `types/`).
+
+4. **Follow the Theme**
+   - Follow [docs/THEME.md](./docs/THEME.md) for typography and theme conventions.
+
+---
+
 ## Documentation
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, tech stack, submission/grading flow, database schema, and monorepo layout.
 - [docs/LUA_SPEC.md](./docs/LUA_SPEC.md) — Restricted Lua 5.4 dialect, execution model (`main(x, y, t)`), built-in shader helpers, and sandbox limits.
 - [docs/PALETTE.md](./docs/PALETTE.md) — Canonical 16-color Sweetie 16 palette ordering (`0..15`) and ramp slices.
+- [docs/THEME.md](./docs/THEME.md) — Web typography roles and theme tokens for `apps/web`.
+- [docs/VECTORHEART_DESIGN.md](./docs/VECTORHEART_DESIGN.md) — Vectorheart UI design system, geometry, component patterns, and agent checklist for `apps/web`.
