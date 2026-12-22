@@ -66,3 +66,11 @@ export interface DividerProps extends ComponentPropsWithoutRef<"div"> {
   variant?: DividerVariant;
   label?: string;
 }
+
+export interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+export interface ErrorBoundaryState {
+  error: Error | null;
+}
