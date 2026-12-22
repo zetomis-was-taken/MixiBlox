@@ -14,6 +14,10 @@ services:
     volumes:
       - ./apps/judge-worker:/app/apps/judge-worker
       - /app/apps/judge-worker/node_modules
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/shared/node_modules
+      - ./packages/lua-runtime:/app/packages/lua-runtime
+      - /app/packages/lua-runtime/node_modules
 
   core-api:
     build:
@@ -33,6 +37,10 @@ services:
     volumes:
       - ./apps/core-api:/app/apps/core-api
       - /app/apps/core-api/node_modules
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/shared/node_modules
+      - ./packages/lua-runtime:/app/packages/lua-runtime
+      - /app/packages/lua-runtime/node_modules
 
   web:
     build:
@@ -50,3 +58,7 @@ services:
     volumes:
       - ./apps/web:/app/apps/web
       - /app/apps/web/node_modules
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/shared/node_modules
+      - ./packages/lua-runtime:/app/packages/lua-runtime
+      - /app/packages/lua-runtime/node_modules
