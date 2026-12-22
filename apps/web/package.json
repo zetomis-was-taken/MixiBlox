@@ -8,6 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/legacy-modes": "^6.5.5",
     "@mixiblox/lua-runtime": "workspace:*",
@@ -18,9 +19,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.1"
   }
 }
