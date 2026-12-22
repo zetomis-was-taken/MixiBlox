@@ -66,6 +66,10 @@ export async function apiRequest<T = void>(
   const data = await parseJsonSafely(response);
 
   if (!response.ok) {
+    if (response.status === 401) {
+      await supabase.auth.signOut({ scope: "local" });
+    }
+
     const parsedError = ApiErrorResponseSchema.safeParse(data);
     if (parsedError.success) {
       throw new ApiError(
