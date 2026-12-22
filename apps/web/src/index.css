@@ -1,5 +1,158 @@
 @import "tailwindcss";
 
+:root {
+  /* Canvas & Surfaces */
+  --vh-canvas: #ffffff;
+  --vh-surface: #f5f8f9;
+  --vh-surface-alt: #eaf0f2;
+  --vh-ink-surface: #0f171a;
+
+  /* Ink / Text */
+  --vh-ink: #0f171a;
+  --vh-ink-secondary: #3a4b52;
+  --vh-ink-muted: #576b73;
+  --vh-ink-inverse: #ffffff;
+
+  /* Borders */
+  --vh-border: #cbd6db;
+  --vh-border-strong: #0f171a;
+
+  /* Primary Teal */
+  --vh-teal: #007e85;
+  --vh-teal-deep: #005f66;
+  --vh-teal-bright: #14c8cc;
+  --vh-teal-tint: #e6f8f8;
+
+  /* Secondary Amber */
+  --vh-amber: #f7a600;
+  --vh-amber-deep: #ae5200;
+  --vh-amber-tint: #fff7e3;
+
+  /* Semantic Status */
+  --vh-success: #0a7d4d;
+  --vh-success-tint: #e9f9f1;
+  --vh-warning: #f7a600;
+  --vh-danger: #cc1f31;
+  --vh-danger-tint: #fef0f1;
+}
+
+@theme inline {
+  /* Colors */
+  --color-vh-canvas: var(--vh-canvas);
+  --color-vh-surface: var(--vh-surface);
+  --color-vh-surface-alt: var(--vh-surface-alt);
+  --color-vh-ink-surface: var(--vh-ink-surface);
+
+  --color-vh-ink: var(--vh-ink);
+  --color-vh-ink-secondary: var(--vh-ink-secondary);
+  --color-vh-ink-muted: var(--vh-ink-muted);
+  --color-vh-ink-inverse: var(--vh-ink-inverse);
+
+  --color-vh-border: var(--vh-border);
+  --color-vh-border-strong: var(--vh-border-strong);
+
+  --color-vh-teal: var(--vh-teal);
+  --color-vh-teal-deep: var(--vh-teal-deep);
+  --color-vh-teal-bright: var(--vh-teal-bright);
+  --color-vh-teal-tint: var(--vh-teal-tint);
+
+  --color-vh-amber: var(--vh-amber);
+  --color-vh-amber-deep: var(--vh-amber-deep);
+  --color-vh-amber-tint: var(--vh-amber-tint);
+
+  --color-vh-success: var(--vh-success);
+  --color-vh-success-tint: var(--vh-success-tint);
+  --color-vh-warning: var(--vh-warning);
+  --color-vh-danger: var(--vh-danger);
+  --color-vh-danger-tint: var(--vh-danger-tint);
+
+  /* Typography */
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-hud: "Oxanium", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Hard-offset & focus shadows (0-blur) */
+  --shadow-vh-hard: 3px 3px 0 var(--vh-ink);
+  --shadow-vh-focus: 0 0 0 2px var(--vh-teal-tint);
+
+  /* Snappy mechanical easing */
+  --ease-vh: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  body {
+    background-color: var(--vh-canvas);
+    color: var(--vh-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
 #root {
   isolation: isolate;
+}
+
+/* Vectorheart Geometry Utilities */
+.vh-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.vh-chamfer-tr {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.vh-chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.vh-chamfer-frame {
+  padding: 2px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.vh-chamfer-inner {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 11px) 0,
+    100% 11px,
+    100% 100%,
+    11px 100%,
+    0 calc(100% - 11px)
+  );
+}
+
+.vh-hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--vh-ink) 0 6px,
+    var(--vh-amber) 6px 12px
+  );
 }
