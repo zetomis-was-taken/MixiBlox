@@ -1,6 +1,6 @@
 import { Component } from "react";
 import type { ErrorBoundaryProps, ErrorBoundaryState } from "../types/ui";
-import { Badge, Heading, Panel } from "./ui";
+import { Badge, Button, Heading, Panel } from "./ui";
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null };
@@ -36,6 +36,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {error.message}
               </pre>
             )}
+            <div className="pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => window.location.reload()}
+              >
+                Reload
+              </Button>
+            </div>
           </div>
         </Panel>
       </main>

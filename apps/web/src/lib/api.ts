@@ -7,13 +7,20 @@ const BASE_URL = env.VITE_API_URL.replace(/\/+$/, "");
 
 export class ApiError extends Error {
   readonly code: string;
+  readonly status?: number;
   readonly details?: ApiErrorDetail[];
 
-  constructor(code: string, message: string, details?: ApiErrorDetail[]) {
+  constructor(
+    code: string,
+    message: string,
+    details?: ApiErrorDetail[],
+    status?: number,
+  ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.details = details;
+    this.status = status;
   }
 }
 
@@ -56,12 +63,23 @@ export async function apiRequest<T = void>(
   }
 
   const url = `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    throw new ApiError(
+      "NETWORK_ERROR",
+      err instanceof Error ? err.message : "Network request failed",
+    );
+  }
 
   const data = await parseJsonSafely(response);
 
@@ -76,12 +94,15 @@ export async function apiRequest<T = void>(
         parsedError.data.code,
         parsedError.data.message,
         parsedError.data.details,
+        response.status,
       );
     }
 
     throw new ApiError(
       "UNKNOWN_ERROR",
       response.statusText || `Request failed with status ${response.status}`,
+      undefined,
+      response.status,
     );
   }
 
@@ -100,6 +121,7 @@ export async function apiRequest<T = void>(
         "INVALID_RESPONSE",
         "Response failed validation",
         details,
+        response.status,
       );
     }
     return parsed.data;
