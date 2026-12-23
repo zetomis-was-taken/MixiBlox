@@ -268,7 +268,28 @@ importers:
       '@fontsource/barlow-condensed':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/dela-gothic-one':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/dotgothic16':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-arabic':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-devanagari':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/noto-sans-kr':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/noto-sans-sc':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/noto-sans-thai':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/oxanium':
@@ -281,6 +302,12 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/space-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/syne':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/unbounded':
         specifier: ^5.3.1
         version: 5.3.1
       '@mixiblox/lua-runtime':
@@ -591,8 +618,29 @@ packages:
   '@fontsource/barlow-condensed@5.3.1':
     resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
 
+  '@fontsource/dela-gothic-one@5.3.1':
+    resolution: {integrity: sha512-jJ64Gbz6Ta946h746y+zgSHZob1IShyQXSMaggWLtWVtFO2A7sffWSgDrPOID/+fhjO/erLjcxNM+4OW1sfeMQ==}
+
+  '@fontsource/dotgothic16@5.3.2':
+    resolution: {integrity: sha512-/znrDde1YLdTGgNzNqil6l1sbMrUCPTBaNK5xCP9w+GBUDbbUvnWqviQi/Zh9iARNZvI2D3Fv+YgtzoEkGI/+g==}
+
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+
+  '@fontsource/noto-sans-arabic@5.3.1':
+    resolution: {integrity: sha512-kQoLozJlnAR0r5FUiY/oeZ1B73CDFvETdtgG4nmmDaZli8R4jWWxoBQbeq2LB/jDmf9k35/NwgnZe4xfwBITcg==}
+
+  '@fontsource/noto-sans-devanagari@5.3.2':
+    resolution: {integrity: sha512-+Xavw/t+nCMCdfY/SF0HSkObUjBK09I60fKTy4JMK8jEHKy1ihXJksO47qyiwN9ZH3JviQubvIKJCA3yfHiPHA==}
+
+  '@fontsource/noto-sans-kr@5.3.2':
+    resolution: {integrity: sha512-gCoLi2nOiym9pniPK9UQXMHZmRu8ZNJgn72DU7hfOXPtTmiz81cBUWZkxCJtbpU5zPiHXzoLmjRRsrgUXPUtCg==}
+
+  '@fontsource/noto-sans-sc@5.3.2':
+    resolution: {integrity: sha512-xtDKISO6CeW/gY7TlhAl6DGonszf4cxSqUyqeEOev+JjnKyJBVvnGq9ldXCyypcO3np86qI48Y8EYSwQ++sj2w==}
+
+  '@fontsource/noto-sans-thai@5.3.1':
+    resolution: {integrity: sha512-M+qikKwXc9QFa788AL0/ML9/4YMM9FZ5+sJw7d0N3IzhV6n4qcau+aLVuHhMb1jKl0Eyv5qDvtWoC5Pv2+iBFg==}
 
   '@fontsource/oxanium@5.3.1':
     resolution: {integrity: sha512-7//0RvfzRHXf5CS0nQ0R3Ccov1PYr3EhUyOIYBDmxlpXkFjdpnBJH+oh82TKmu3AUaGT+QUUxvJ/jJAUXvHqqg==}
@@ -605,6 +653,12 @@ packages:
 
   '@fontsource/space-grotesk@5.3.1':
     resolution: {integrity: sha512-z5zh+8Ik923J2wJy51NxiDVcGEV5PAkYCXKJ4PMle6m6A6p4nIYKdTcN+MWxxRvsQG25/8Cg3FzY7gn0V9Xsnw==}
+
+  '@fontsource/syne@5.3.1':
+    resolution: {integrity: sha512-cPhbHJ+/iyB5mf/gpiQmliBY9o+PuIfIhEo3nmTdI7Xjb54Uh+zgK4eIuRIQkWGRtAYE9QprCCAUx0WBwytd3Q==}
+
+  '@fontsource/unbounded@5.3.1':
+    resolution: {integrity: sha512-X1xvgcIEPHZ3CdsDlp/s7F8LNNg6IzuIuGKqd8QU6MHcrD9J2+AL3kcb/KO8M+4mS4aS9fEnKrEGWDt4sSK0Ew==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -1576,7 +1630,21 @@ snapshots:
 
   '@fontsource/barlow-condensed@5.3.1': {}
 
+  '@fontsource/dela-gothic-one@5.3.1': {}
+
+  '@fontsource/dotgothic16@5.3.2': {}
+
   '@fontsource/jetbrains-mono@5.3.1': {}
+
+  '@fontsource/noto-sans-arabic@5.3.1': {}
+
+  '@fontsource/noto-sans-devanagari@5.3.2': {}
+
+  '@fontsource/noto-sans-kr@5.3.2': {}
+
+  '@fontsource/noto-sans-sc@5.3.2': {}
+
+  '@fontsource/noto-sans-thai@5.3.1': {}
 
   '@fontsource/oxanium@5.3.1': {}
 
@@ -1585,6 +1653,10 @@ snapshots:
   '@fontsource/silkscreen@5.3.1': {}
 
   '@fontsource/space-grotesk@5.3.1': {}
+
+  '@fontsource/syne@5.3.1': {}
+
+  '@fontsource/unbounded@5.3.1': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:

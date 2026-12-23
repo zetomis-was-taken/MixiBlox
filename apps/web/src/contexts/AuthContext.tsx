@@ -1,9 +1,8 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-import type { AuthContextValue, AuthProviderProps } from "../types/auth";
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import type { AuthProviderProps } from "../types/auth";
+import { AuthContext } from "./auth";
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
@@ -22,13 +21,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  return <AuthContext value={{ loading, user }}>{children}</AuthContext>;
-}
+  const value = useMemo(() => ({ loading, user }), [loading, user]);
 
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+  return <AuthContext value={value}>{children}</AuthContext>;
 }

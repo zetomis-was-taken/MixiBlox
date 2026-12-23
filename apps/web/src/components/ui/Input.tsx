@@ -13,6 +13,7 @@ export function Input({
 }: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const errorId = `${inputId}-error`;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -26,6 +27,8 @@ export function Input({
       )}
       <input
         id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         className={cn(
           "w-full min-h-10 rounded-none bg-vh-canvas px-3 text-sm text-vh-ink placeholder:text-vh-ink-muted",
           "transition-colors duration-100 ease-vh",
@@ -41,7 +44,11 @@ export function Input({
         )}
         {...props}
       />
-      {error && <p className="font-mono text-xs text-vh-danger">{error}</p>}
+      {error && (
+        <p id={errorId} className="font-mono text-xs text-vh-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

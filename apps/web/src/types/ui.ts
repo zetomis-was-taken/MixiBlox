@@ -1,14 +1,43 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
-export type ButtonSize = "md" | "sm";
+export type UiTone = "light" | "dark";
 
-export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
-  variant?: ButtonVariant;
+type BorderlessButtonVariant = "primary" | "ghost" | "inverse";
+type BorderedButtonVariant = "secondary" | "accent";
+export type ButtonVariant = BorderlessButtonVariant | BorderedButtonVariant;
+export type ButtonSize = "sm" | "md" | "lg";
+
+interface ButtonStyleBase {
   size?: ButtonSize;
-  chamfer?: boolean;
+  tone?: UiTone;
+  className?: string;
+}
+
+export type ButtonStyleOptions =
+  | (ButtonStyleBase & {
+      variant?: BorderlessButtonVariant;
+      chamfer?: boolean;
+    })
+  | (ButtonStyleBase & {
+      variant: BorderedButtonVariant;
+      chamfer?: never;
+    });
+
+interface ButtonBaseProps extends ComponentPropsWithoutRef<"button"> {
+  size?: ButtonSize;
+  tone?: UiTone;
   chevron?: boolean;
 }
+
+export type ButtonProps =
+  | (ButtonBaseProps & {
+      variant?: BorderlessButtonVariant;
+      chamfer?: boolean;
+    })
+  | (ButtonBaseProps & {
+      variant: BorderedButtonVariant;
+      chamfer?: never;
+    });
 
 export type InputEmphasis = "default" | "strong";
 
@@ -21,10 +50,14 @@ export interface InputProps extends ComponentPropsWithoutRef<"input"> {
 
 export type HeadingLevel = "h1" | "h2" | "h3" | "h4";
 export type HeadingVariant = "display" | "section" | "card" | "hud" | "editorial";
+export type HeadingTone = UiTone | "inherit";
+export type HeadingSize = "default" | "lg" | "hero";
 
 export interface HeadingProps extends ComponentPropsWithoutRef<"h1"> {
   as?: HeadingLevel;
   variant?: HeadingVariant;
+  tone?: HeadingTone;
+  size?: HeadingSize;
   index?: string;
   meta?: string;
 }
@@ -58,6 +91,7 @@ export interface PanelProps extends ComponentPropsWithoutRef<"div"> {
   chamfer?: boolean;
   code?: string;
   headerRight?: ReactNode;
+  bodyClassName?: string;
 }
 
 export type DividerVariant = "hairline" | "strong" | "hazard";
@@ -77,10 +111,24 @@ export interface ErrorBoundaryState {
 
 export interface LoadingStateProps extends ComponentPropsWithoutRef<"div"> {
   label?: string;
+  tone?: UiTone;
 }
 
 export interface ErrorStateProps extends ComponentPropsWithoutRef<"div"> {
+  code?: string;
+  headingAs?: HeadingLevel;
   title?: string;
   message: string;
+  actionLabel?: string;
   onRetry?: () => void;
+}
+
+export type SvgProps = ComponentPropsWithoutRef<"svg">;
+
+export interface BrandMarkProps {
+  to?: string | null;
+  tone?: UiTone;
+  onClick?: () => void;
+  className?: string;
+  logoHeight?: number;
 }

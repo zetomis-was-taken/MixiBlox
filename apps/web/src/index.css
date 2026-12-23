@@ -73,6 +73,15 @@
   --font-editorial: "Playfair Display", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-jp-heavy: "Dela Gothic One", sans-serif;
+  --font-jp-pixel: "DotGothic16", monospace;
+  --font-syne: "Syne", sans-serif;
+  --font-unbounded: "Unbounded", sans-serif;
+  --font-sc: "Noto Sans SC", sans-serif;
+  --font-kr: "Noto Sans KR", sans-serif;
+  --font-arabic: "Noto Sans Arabic", sans-serif;
+  --font-thai: "Noto Sans Thai", sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", sans-serif;
 
   /* Hard-offset & focus shadows (0-blur) */
   --shadow-vh-hard: 3px 3px 0 var(--vh-ink);
@@ -96,17 +105,6 @@
 }
 
 /* Vectorheart Geometry Utilities */
-.vh-chamfer {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 12px) 0,
-    100% 12px,
-    100% 100%,
-    12px 100%,
-    0 calc(100% - 12px)
-  );
-}
-
 .vh-chamfer-tr {
   clip-path: polygon(
     0 0,
@@ -129,6 +127,18 @@
 
 .vh-chamfer-frame {
   padding: 2px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.vh-chamfer-frame-1 {
+  padding: 1px;
   clip-path: polygon(
     0 0,
     calc(100% - 12px) 0,

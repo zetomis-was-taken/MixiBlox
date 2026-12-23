@@ -4,6 +4,7 @@ import { Divider } from "./Divider";
 
 export function LoadingState({
   label = "Loading...",
+  tone = "light",
   className,
   ...props
 }: LoadingStateProps) {
@@ -18,7 +19,12 @@ export function LoadingState({
       {...props}
     >
       <Divider variant="hazard" className="w-32" />
-      <p className="font-hud text-xs font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
+      <p
+        className={cn(
+          "font-hud text-xs font-bold uppercase tracking-[0.12em]",
+          tone === "dark" ? "text-vh-ink-inverse" : "text-vh-ink-muted",
+        )}
+      >
         {label}
       </p>
     </div>

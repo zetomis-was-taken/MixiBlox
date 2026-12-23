@@ -9,6 +9,14 @@ const RECT_VARIANT_CLASSES: Record<PanelVariant, string> = {
   obsidian: "bg-vh-ink-surface border-2 border-vh-border-strong text-vh-ink-inverse",
 };
 
+const CHAMFER_FRAME_CLASS: Record<PanelVariant, string> = {
+  canvas: "vh-chamfer-frame-1",
+  surface: "vh-chamfer-frame-1",
+  active: "vh-chamfer-frame",
+  strong: "vh-chamfer-frame",
+  obsidian: "vh-chamfer-frame",
+};
+
 const CHAMFER_FRAME_BG: Record<PanelVariant, string> = {
   canvas: "bg-vh-border",
   surface: "bg-vh-border",
@@ -30,6 +38,7 @@ export function Panel({
   chamfer = false,
   code,
   headerRight,
+  bodyClassName,
   className,
   children,
   ...props
@@ -57,13 +66,16 @@ export function Panel({
           {headerRight}
         </div>
       )}
-      <div className="p-4">{children}</div>
+      <div className={bodyClassName ?? "p-4"}>{children}</div>
     </>
   );
 
   if (chamfer) {
     return (
-      <div className={cn("vh-chamfer-frame", CHAMFER_FRAME_BG[variant], className)} {...props}>
+      <div
+        className={cn(CHAMFER_FRAME_CLASS[variant], CHAMFER_FRAME_BG[variant], className)}
+        {...props}
+      >
         <div className={cn("vh-chamfer-inner h-full w-full", CHAMFER_INNER_BG[variant])}>
           {content}
         </div>

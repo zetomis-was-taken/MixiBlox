@@ -50,7 +50,7 @@ export async function apiRequest<T = void>(
   const { method = "GET", body, signal, schema } = options;
 
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type")) {
+  if (body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -81,11 +81,17 @@ export async function apiRequest<T = void>(
     );
   }
 
+  if (response.ok && response.status === 204) {
+    return undefined as T;
+  }
+
   const data = await parseJsonSafely(response);
 
   if (!response.ok) {
-    if (response.status === 401) {
-      await supabase.auth.signOut({ scope: "local" });
+    if (response.status === 401 && session?.access_token) {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {}
     }
 
     const parsedError = ApiErrorResponseSchema.safeParse(data);
@@ -104,10 +110,6 @@ export async function apiRequest<T = void>(
       undefined,
       response.status,
     );
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
   }
 
   if (schema) {
