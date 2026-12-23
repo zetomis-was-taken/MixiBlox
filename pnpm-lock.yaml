@@ -277,6 +277,9 @@ importers:
       '@fontsource/playfair-display':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/silkscreen':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/space-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
@@ -596,6 +599,9 @@ packages:
 
   '@fontsource/playfair-display@5.3.1':
     resolution: {integrity: sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==}
+
+  '@fontsource/silkscreen@5.3.1':
+    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
 
   '@fontsource/space-grotesk@5.3.1':
     resolution: {integrity: sha512-z5zh+8Ik923J2wJy51NxiDVcGEV5PAkYCXKJ4PMle6m6A6p4nIYKdTcN+MWxxRvsQG25/8Cg3FzY7gn0V9Xsnw==}
@@ -1575,6 +1581,8 @@ snapshots:
   '@fontsource/oxanium@5.3.1': {}
 
   '@fontsource/playfair-display@5.3.1': {}
+
+  '@fontsource/silkscreen@5.3.1': {}
 
   '@fontsource/space-grotesk@5.3.1': {}
 

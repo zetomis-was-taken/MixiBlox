@@ -72,6 +72,7 @@
   --font-hud: "Oxanium", ui-sans-serif, system-ui, sans-serif;
   --font-editorial: "Playfair Display", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
 
   /* Hard-offset & focus shadows (0-blur) */
   --shadow-vh-hard: 3px 3px 0 var(--vh-ink);

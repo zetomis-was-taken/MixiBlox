@@ -15,6 +15,7 @@ Fonts are bundled via `@fontsource/*` in `apps/web/src/main.tsx`.
 | **Oxanium** | `600`, `700` | Brand & HUD — logo/wordmark, badges, status pills, technical labels. |
 | **Playfair Display** | `500`, `600` | Editorial accent — featured callouts, flavor text, artistic subtitles. |
 | **JetBrains Mono** | `400`, `500`, `700` | Code & data — Lua editor (CodeMirror), inline code, coordinates/metrics, tabular numbers. |
+| **Silkscreen** | `400`, `700` | Pixel accent — special CTA buttons, signage/placards, pixel index tags. |
 
 ---
 
