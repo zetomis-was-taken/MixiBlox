@@ -48,7 +48,6 @@ export function ShaderCanvas({
   };
 
   const displayWidth = GRID_WIDTH * scale;
-  const displayHeight = GRID_HEIGHT * scale;
 
   return (
     <div
@@ -74,18 +73,15 @@ export function ShaderCanvas({
           )}
         </div>
       )}
-      <div
-        className="relative flex items-center justify-center bg-vh-ink-surface"
-        style={{ width: displayWidth, height: displayHeight }}
-      >
+      <div className="relative flex w-full items-center justify-center bg-vh-ink-surface">
         <canvas
           ref={canvasRef}
           width={GRID_WIDTH}
           height={GRID_HEIGHT}
-          className="block max-h-full max-w-full"
+          className="block aspect-square max-w-full"
           style={{
             width: displayWidth,
-            height: displayHeight,
+            height: "auto",
             imageRendering: "pixelated",
           }}
         />

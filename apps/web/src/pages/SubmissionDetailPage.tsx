@@ -170,7 +170,7 @@ export function SubmissionDetailPage() {
           <ShaderCanvas
             frame={state.frame}
             label="OUTPUT PREVIEW"
-            scale={4}
+            scale={5}
             showDownload
             downloadFilename={`${submission.challengeSlug}-${submission.id.slice(0, 8)}.png`}
             emptyLabel={state.error?.message ?? "No frame rendered"}
