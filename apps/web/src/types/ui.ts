@@ -7,21 +7,23 @@ type BorderedButtonVariant = "secondary" | "accent";
 export type ButtonVariant = BorderlessButtonVariant | BorderedButtonVariant;
 export type ButtonSize = "sm" | "md" | "lg";
 
+type ButtonVariantProps =
+  | {
+      variant?: BorderlessButtonVariant;
+      chamfer?: boolean;
+    }
+  | {
+      variant: BorderedButtonVariant;
+      chamfer?: never;
+    };
+
 interface ButtonStyleBase {
   size?: ButtonSize;
   tone?: UiTone;
   className?: string;
 }
 
-export type ButtonStyleOptions =
-  | (ButtonStyleBase & {
-      variant?: BorderlessButtonVariant;
-      chamfer?: boolean;
-    })
-  | (ButtonStyleBase & {
-      variant: BorderedButtonVariant;
-      chamfer?: never;
-    });
+export type ButtonStyleOptions = ButtonStyleBase & ButtonVariantProps;
 
 interface ButtonBaseProps extends ComponentPropsWithoutRef<"button"> {
   size?: ButtonSize;
@@ -29,15 +31,7 @@ interface ButtonBaseProps extends ComponentPropsWithoutRef<"button"> {
   chevron?: boolean;
 }
 
-export type ButtonProps =
-  | (ButtonBaseProps & {
-      variant?: BorderlessButtonVariant;
-      chamfer?: boolean;
-    })
-  | (ButtonBaseProps & {
-      variant: BorderedButtonVariant;
-      chamfer?: never;
-    });
+export type ButtonProps = ButtonBaseProps & ButtonVariantProps;
 
 export type InputEmphasis = "default" | "strong";
 

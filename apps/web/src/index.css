@@ -125,8 +125,8 @@
   );
 }
 
-.vh-chamfer-frame {
-  padding: 2px;
+.vh-chamfer-frame,
+.vh-chamfer-frame-1 {
   clip-path: polygon(
     0 0,
     calc(100% - 12px) 0,
@@ -137,16 +137,12 @@
   );
 }
 
+.vh-chamfer-frame {
+  padding: 2px;
+}
+
 .vh-chamfer-frame-1 {
   padding: 1px;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 12px) 0,
-    100% 12px,
-    100% 100%,
-    12px 100%,
-    0 calc(100% - 12px)
-  );
 }
 
 .vh-chamfer-inner {
