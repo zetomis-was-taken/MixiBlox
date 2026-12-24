@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { GRID_HEIGHT, GRID_WIDTH } from "@mixiblox/lua-runtime";
 import { cn } from "../../lib/cn";
 import type { ShaderCanvasProps } from "../../types/shader";
-import { Button } from "../ui";
 
 export function ShaderCanvas({
   frame,
@@ -59,21 +58,19 @@ export function ShaderCanvas({
       )}
     >
       {(label || showDownload) && (
-        <div className="flex items-center justify-between gap-2 border-b border-vh-ink-secondary px-3 py-1.5">
+        <div className="flex h-9 items-center justify-between gap-2 border-b border-vh-ink-secondary px-3">
           <span className="font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright">
             {label ?? "64×64"}
           </span>
           {showDownload && (
-            <Button
-              size="sm"
-              variant="ghost"
-              tone="dark"
+            <button
+              type="button"
               disabled={!frame}
               onClick={handleDownload}
-              className="min-h-6 px-2 text-[10px]"
+              className="inline-flex h-6 items-center justify-center rounded-none px-2 font-hud text-[10px] font-bold uppercase tracking-[0.1em] text-vh-ink-inverse transition-colors duration-100 ease-vh hover:bg-vh-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-amber disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               PNG
-            </Button>
+            </button>
           )}
         </div>
       )}

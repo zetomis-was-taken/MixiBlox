@@ -395,7 +395,7 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-start gap-3">
               <ShaderCanvas
                 frame={referenceRunner.state.frame}
                 label="REFERENCE"
