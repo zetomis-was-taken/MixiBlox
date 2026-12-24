@@ -17,6 +17,9 @@ const RegisterPage = lazy(() =>
 const HomePage = lazy(() =>
   import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
 );
+const ChallengesPage = lazy(() =>
+  import("./pages/ChallengesPage").then((m) => ({ default: m.ChallengesPage })),
+);
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
@@ -30,6 +33,9 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+          </Route>
+          <Route element={<AppLayout />}>
+            <Route path="/challenges" element={<ChallengesPage />} />
           </Route>
           <Route element={<ProtectRoute />}>
             <Route element={<AppLayout />}>

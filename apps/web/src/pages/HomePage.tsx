@@ -1,4 +1,3 @@
-import type { Difficulty } from "@mixiblox/shared";
 import { Link } from "react-router";
 import { WaveDivider } from "../components/home/WaveDivider";
 import {
@@ -10,14 +9,11 @@ import {
 } from "../components/ui";
 import { useHomeData } from "../hooks/useHomeData";
 import { buttonClassName } from "../lib/buttonStyles";
-import { formatChallengeCode } from "../lib/homeData";
-import type { BadgeVariant } from "../types/ui";
-
-const DIFFICULTY_BADGE: Record<Difficulty, BadgeVariant> = {
-  easy: "success",
-  medium: "amber-tint",
-  hard: "danger",
-};
+import {
+  DIFFICULTY_BADGE,
+  formatChallengeCode,
+  formatChallengeMode,
+} from "../lib/challengeMeta";
 
 export function HomePage() {
   const { loading, error, stats, nextChallenges, retry } = useHomeData();
@@ -153,7 +149,7 @@ export function HomePage() {
                       </Heading>
                       <p className="font-mono text-xs uppercase tracking-[0.08em] tabular-nums text-vh-ink-muted">
                         {ch.gridSize}×{ch.gridSize} ·{" "}
-                        {ch.isAnimated ? "24 FPS" : "STATIC"}
+                        {formatChallengeMode(ch.isAnimated)}
                       </p>
                     </div>
                     <Link

@@ -64,7 +64,3 @@ export function pickNextChallenges(
   const passed = challenges.filter((challenge) => passedIds.has(challenge.id));
   return [...unpassed, ...passed].slice(0, limit);
 }
-
-export function formatChallengeCode(orderIndex: number): string {
-  return `CH-${String(orderIndex).padStart(2, "0")}`;
-}
