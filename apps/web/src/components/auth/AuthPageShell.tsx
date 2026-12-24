@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { AuthPageShellProps } from "../../types/auth";
 import { Badge, BrandMark, Heading, Panel } from "../ui";
 
@@ -12,6 +12,8 @@ export function AuthPageShell({
   footerLinkTo,
   children,
 }: AuthPageShellProps) {
+  const location = useLocation();
+
   return (
     <main className="min-h-screen bg-vh-canvas flex flex-col items-center justify-center p-6 gap-6">
       <BrandMark tone="light" to="/" />
@@ -36,6 +38,7 @@ export function AuthPageShell({
           <span>{footerText}</span>
           <Link
             to={footerLinkTo}
+            state={location.state}
             className="text-vh-teal hover:text-vh-teal-deep font-semibold underline underline-offset-4 transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
           >
             {footerLinkText}

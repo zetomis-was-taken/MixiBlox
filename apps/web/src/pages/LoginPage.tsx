@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { AuthAlert } from "../components/auth/AuthAlert";
 import { AuthPageShell } from "../components/auth/AuthPageShell";
 import { Button, Input } from "../components/ui";
 import { getRedirectPath, validateLoginForm } from "../lib/authValidation";
@@ -17,6 +18,9 @@ export function LoginPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
+    setError(null);
     const errors = validateLoginForm(email, password);
     if (errors.email || errors.password) {
       setFieldErrors(errors);
@@ -24,22 +28,27 @@ export function LoginPage() {
     }
 
     setFieldErrors({});
-    setError(null);
     setSubmitting(true);
 
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    setSubmitting(false);
+      if (authError) {
+        setError(authError.message);
+        return;
+      }
 
-    if (authError) {
-      setError(authError.message);
-      return;
+      navigate(getRedirectPath(location.state), { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to sign in. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    navigate(getRedirectPath(location.state), { replace: true });
   }
 
   return (
@@ -53,14 +62,7 @@ export function LoginPage() {
       footerLinkTo="/register"
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {error && (
-          <div
-            role="alert"
-            className="border border-vh-danger bg-vh-danger-tint p-3 font-mono text-xs text-vh-danger"
-          >
-            {error}
-          </div>
-        )}
+        {error && <AuthAlert tone="danger" message={error} />}
         <Input
           label="Email"
           type="email"

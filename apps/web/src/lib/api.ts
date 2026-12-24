@@ -5,6 +5,25 @@ import { supabase } from "./supabase";
 
 const BASE_URL = env.VITE_API_URL.replace(/\/+$/, "");
 
+let pendingSignOut: Promise<void> | null = null;
+
+export function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "AbortError";
+}
+
+function signOutLocallyOnce(): Promise<void> {
+  if (!pendingSignOut) {
+    pendingSignOut = supabase.auth
+      .signOut({ scope: "local" })
+      .then(() => undefined)
+      .catch(() => undefined)
+      .finally(() => {
+        pendingSignOut = null;
+      });
+  }
+  return pendingSignOut;
+}
+
 export class ApiError extends Error {
   readonly code: string;
   readonly status?: number;
@@ -54,12 +73,21 @@ export async function apiRequest<T = void>(
     headers.set("Content-Type", "application/json");
   }
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  let accessToken: string | undefined;
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    accessToken = session?.access_token;
+  } catch (err) {
+    throw new ApiError(
+      "AUTH_ERROR",
+      err instanceof Error ? err.message : "Failed to read auth session",
+    );
+  }
 
-  if (session?.access_token) {
-    headers.set("Authorization", `Bearer ${session.access_token}`);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
   const url = `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
@@ -72,7 +100,7 @@ export async function apiRequest<T = void>(
       signal,
     });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") {
+    if (isAbortError(err)) {
       throw err;
     }
     throw new ApiError(
@@ -88,10 +116,8 @@ export async function apiRequest<T = void>(
   const data = await parseJsonSafely(response);
 
   if (!response.ok) {
-    if (response.status === 401 && session?.access_token) {
-      try {
-        await supabase.auth.signOut({ scope: "local" });
-      } catch {}
+    if (response.status === 401 && accessToken) {
+      await signOutLocallyOnce();
     }
 
     const parsedError = ApiErrorResponseSchema.safeParse(data);

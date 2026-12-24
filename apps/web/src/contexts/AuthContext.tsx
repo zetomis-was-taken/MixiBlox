@@ -12,7 +12,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      setUser((prev) => {
+        const next = session?.user ?? null;
+        if (
+          prev &&
+          next &&
+          prev.id === next.id &&
+          prev.updated_at === next.updated_at
+        ) {
+          return prev;
+        }
+        return next;
+      });
       setLoading(false);
     });
 

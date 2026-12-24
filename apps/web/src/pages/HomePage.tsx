@@ -98,9 +98,16 @@ export function HomePage() {
             </Panel>
           </section>
 
-          <section className="flex flex-col gap-4">
+          <section
+            aria-labelledby="next-challenges-heading"
+            className="flex flex-col gap-4"
+          >
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading as="h2" variant="section">
+              <Heading
+                id="next-challenges-heading"
+                as="h2"
+                variant="section"
+              >
                 NEXT CHALLENGES
               </Heading>
               <Link

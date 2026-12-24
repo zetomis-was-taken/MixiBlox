@@ -1,8 +1,4 @@
-import type {
-  ChallengeSummary,
-  Profile,
-  SubmissionSummary,
-} from "@mixiblox/shared";
+import type { ChallengeSummary } from "@mixiblox/shared";
 
 export type AppNavIconId =
   | "sandbox"
@@ -27,9 +23,7 @@ export interface HomeStats {
 export interface HomeDataState {
   loading: boolean;
   error: string | null;
-  profile: Profile | null;
   stats: HomeStats;
   nextChallenges: ChallengeSummary[];
-  recentSubmissions: SubmissionSummary[];
   retry: () => void;
 }

@@ -1,10 +1,11 @@
 import { NavLink } from "react-router";
 import { cn } from "../../lib/cn";
-import { APP_NAV_TOP_ITEMS } from "../../lib/homeData";
+import {
+  APP_NAV_TOP_ITEMS,
+  SIDEBAR_ITEM_BASE,
+  getSidebarLinkClass,
+} from "../../lib/homeData";
 import type { AppNavIconId } from "../../types/home";
-
-const ITEM_BASE =
-  "h-11 w-11 flex items-center justify-center rounded-none transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
 
 function NavIcon({ id }: { id: AppNavIconId }) {
   switch (id) {
@@ -158,14 +159,7 @@ export function AppSidebar() {
             to={item.to}
             aria-label={item.label}
             title={item.label}
-            className={({ isActive }) =>
-              cn(
-                ITEM_BASE,
-                isActive
-                  ? "bg-vh-ink text-vh-ink-inverse"
-                  : "text-vh-ink hover:bg-vh-surface-alt",
-              )
-            }
+            className={({ isActive }) => getSidebarLinkClass(isActive)}
           >
             <NavIcon id={item.id} />
           </NavLink>
@@ -175,11 +169,12 @@ export function AppSidebar() {
       <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2">
         <button
           type="button"
+          disabled
           aria-label="Theme mode"
-          title="Theme mode (light)"
+          title="Theme mode (coming soon)"
           className={cn(
-            ITEM_BASE,
-            "cursor-pointer text-vh-ink hover:bg-vh-ink hover:text-vh-ink-inverse",
+            SIDEBAR_ITEM_BASE,
+            "text-vh-ink disabled:opacity-50 disabled:cursor-not-allowed",
           )}
         >
           <MoonIcon />
@@ -189,14 +184,7 @@ export function AppSidebar() {
           to="/profile"
           aria-label="Profile"
           title="Profile"
-          className={({ isActive }) =>
-            cn(
-              ITEM_BASE,
-              isActive
-                ? "bg-vh-ink text-vh-ink-inverse"
-                : "text-vh-ink hover:bg-vh-surface-alt",
-            )
-          }
+          className={({ isActive }) => getSidebarLinkClass(isActive)}
         >
           <NavIcon id="profile" />
         </NavLink>

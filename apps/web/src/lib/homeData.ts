@@ -1,5 +1,6 @@
 import type { ChallengeSummary, SubmissionSummary } from "@mixiblox/shared";
 import type { AppNavItem, HomeStats } from "../types/home";
+import { cn } from "./cn";
 
 export const APP_NAV_TOP_ITEMS: readonly AppNavItem[] = [
   { id: "sandbox", label: "Sandbox", to: "/sandbox" },
@@ -8,8 +9,19 @@ export const APP_NAV_TOP_ITEMS: readonly AppNavItem[] = [
   { id: "history", label: "History", to: "/submissions" },
 ];
 
+export const SIDEBAR_ITEM_BASE =
+  "h-11 w-11 flex items-center justify-center rounded-none transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
+
+export function getSidebarLinkClass(isActive: boolean): string {
+  return cn(
+    SIDEBAR_ITEM_BASE,
+    isActive
+      ? "bg-vh-ink text-vh-ink-inverse"
+      : "text-vh-ink hover:bg-vh-surface-alt",
+  );
+}
+
 export function computeHomeStats(
-  allSubmissions: readonly SubmissionSummary[],
   totalSubmissions: number,
   passedSubmissions: readonly SubmissionSummary[],
   totalChallenges: number,
@@ -30,7 +42,7 @@ export function computeHomeStats(
   return {
     passedCount: passedChallengeIds.size,
     totalChallenges,
-    totalSubmissions: Math.max(totalSubmissions, allSubmissions.length),
+    totalSubmissions,
     avgPassBytes,
   };
 }
@@ -43,14 +55,13 @@ export function pickNextChallenges(
   const passedIds = new Set(
     passedSubmissions.map((submission) => submission.challengeId),
   );
-  const sorted = [...challenges].sort((a, b) => a.orderIndex - b.orderIndex);
-  const unpassed = sorted.filter((challenge) => !passedIds.has(challenge.id));
+  const unpassed = challenges.filter((challenge) => !passedIds.has(challenge.id));
 
   if (unpassed.length >= limit) {
     return unpassed.slice(0, limit);
   }
 
-  const passed = sorted.filter((challenge) => passedIds.has(challenge.id));
+  const passed = challenges.filter((challenge) => passedIds.has(challenge.id));
   return [...unpassed, ...passed].slice(0, limit);
 }
 

@@ -6,6 +6,18 @@ import type {
 } from "../types/auth";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GUEST_PATHS = new Set(["/", "/login", "/register"]);
+
+function validateEmail(email: string): string | undefined {
+  const trimmedEmail = email.trim();
+  if (!trimmedEmail) {
+    return "Email is required.";
+  }
+  if (!EMAIL_REGEX.test(trimmedEmail)) {
+    return "Enter a valid email address.";
+  }
+  return undefined;
+}
 
 export function getRedirectPath(state: unknown): string {
   if (typeof state !== "object" || state === null || !("from" in state)) {
@@ -18,7 +30,7 @@ export function getRedirectPath(state: unknown): string {
     typeof from.pathname !== "string" ||
     !from.pathname.startsWith("/") ||
     from.pathname.startsWith("//") ||
-    from.pathname === "/"
+    GUEST_PATHS.has(from.pathname)
   ) {
     return "/home";
   }
@@ -33,12 +45,10 @@ export function validateLoginForm(
   password: string,
 ): LoginFieldErrors {
   const errors: LoginFieldErrors = {};
-  const trimmedEmail = email.trim();
+  const emailError = validateEmail(email);
 
-  if (!trimmedEmail) {
-    errors.email = "Email is required.";
-  } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-    errors.email = "Enter a valid email address.";
+  if (emailError) {
+    errors.email = emailError;
   }
 
   if (!password) {
@@ -54,12 +64,10 @@ export function validateRegisterForm(
   confirmPassword: string,
 ): RegisterFieldErrors {
   const errors: RegisterFieldErrors = {};
-  const trimmedEmail = email.trim();
+  const emailError = validateEmail(email);
 
-  if (!trimmedEmail) {
-    errors.email = "Email is required.";
-  } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-    errors.email = "Enter a valid email address.";
+  if (emailError) {
+    errors.email = emailError;
   }
 
   if (!password) {

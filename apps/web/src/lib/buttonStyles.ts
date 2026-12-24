@@ -7,7 +7,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-vh-canvas text-vh-ink border-2 border-vh-border-strong hover:bg-vh-ink hover:text-vh-ink-inverse",
   accent:
     "bg-vh-amber text-vh-ink border-2 border-vh-border-strong shadow-vh-hard hover:bg-vh-ink hover:text-vh-amber",
-  ghost: "bg-transparent text-vh-ink hover:bg-vh-surface-alt",
+  ghost: "bg-transparent",
   inverse: "bg-vh-ink-inverse text-vh-ink hover:bg-vh-amber hover:text-vh-ink",
 };
 
@@ -34,6 +34,10 @@ export function buttonClassName({
       (tone === "dark"
         ? "hover:bg-vh-ink-inverse hover:text-vh-ink"
         : "hover:bg-vh-teal-deep"),
+    variant === "ghost" &&
+      (tone === "dark"
+        ? "text-vh-ink-inverse hover:bg-vh-ink-secondary"
+        : "text-vh-ink hover:bg-vh-surface-alt"),
     SIZE_CLASSES[size],
     chamfer && "vh-chamfer-tr",
     className,

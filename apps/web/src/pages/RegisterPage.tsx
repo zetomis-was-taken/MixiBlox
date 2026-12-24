@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { AuthAlert } from "../components/auth/AuthAlert";
 import { AuthPageShell } from "../components/auth/AuthPageShell";
 import { Button, Input } from "../components/ui";
 import { getRedirectPath, validateRegisterForm } from "../lib/authValidation";
@@ -19,6 +20,10 @@ export function RegisterPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
+    setError(null);
+    setConfirmationSent(false);
     const errors = validateRegisterForm(email, password, confirmPassword);
     if (errors.email || errors.password || errors.confirmPassword) {
       setFieldErrors(errors);
@@ -26,28 +31,36 @@ export function RegisterPage() {
     }
 
     setFieldErrors({});
-    setError(null);
-    setConfirmationSent(false);
     setSubmitting(true);
 
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+      });
 
-    setSubmitting(false);
+      if (authError) {
+        setError(authError.message);
+        return;
+      }
 
-    if (authError) {
-      setError(authError.message);
-      return;
+      if (data.session) {
+        navigate(getRedirectPath(location.state), { replace: true });
+        return;
+      }
+
+      setPassword("");
+      setConfirmPassword("");
+      setConfirmationSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to create account. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    if (data.session) {
-      navigate(getRedirectPath(location.state), { replace: true });
-      return;
-    }
-
-    setConfirmationSent(true);
   }
 
   return (
@@ -61,21 +74,12 @@ export function RegisterPage() {
       footerLinkTo="/login"
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {error && (
-          <div
-            role="alert"
-            className="border border-vh-danger bg-vh-danger-tint p-3 font-mono text-xs text-vh-danger"
-          >
-            {error}
-          </div>
-        )}
+        {error && <AuthAlert tone="danger" message={error} />}
         {confirmationSent && (
-          <div
-            role="status"
-            className="border border-vh-success bg-vh-success-tint p-3 font-mono text-xs text-vh-success"
-          >
-            Check your email to confirm your account.
-          </div>
+          <AuthAlert
+            tone="success"
+            message="Check your email to confirm your account."
+          />
         )}
         <Input
           label="Email"

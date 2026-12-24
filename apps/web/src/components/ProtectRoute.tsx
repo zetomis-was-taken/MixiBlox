@@ -8,7 +8,7 @@ export function ProtectRoute({ children }: ProtectRouteProps) {
   const location = useLocation();
 
   if (loading) {
-    return <LoadingState />;
+    return <LoadingState className="min-h-screen" />;
   }
 
   if (!user) {
