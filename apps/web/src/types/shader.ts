@@ -1,0 +1,122 @@
+import type { FrameBuffer, LuaRuntimeError } from "@mixiblox/lua-runtime";
+
+export type ShaderRunnerStatus = "idle" | "loading" | "ready" | "error";
+
+export interface LuaPrintEntry {
+  id: number;
+  message: string;
+  timestamp: number;
+}
+
+export interface LuaRunnerState {
+  status: ShaderRunnerStatus;
+  frame: FrameBuffer | null;
+  error: LuaRuntimeError | null;
+  lastFrameMs: number | null;
+  fps: number;
+  t: number;
+  isPlaying: boolean;
+  prints: LuaPrintEntry[];
+  codeBytes: number;
+}
+
+export type LuaWorkerRequest =
+  | { type: "load"; requestId: number; code: string }
+  | { type: "render"; requestId: number; t: number }
+  | { type: "dispose" };
+
+export type LuaWorkerResponse =
+  | { type: "loaded"; requestId: number; durationMs: number }
+  | {
+      type: "frame";
+      requestId: number;
+      t: number;
+      frame: FrameBuffer;
+      durationMs: number;
+    }
+  | {
+      type: "error";
+      requestId: number;
+      error: LuaRuntimeError;
+      durationMs: number;
+      phase: "load" | "render";
+    }
+  | { type: "print"; message: string; timestamp: number };
+
+export interface ShaderTemplate {
+  id: string;
+  label: string;
+  description: string;
+  animated: boolean;
+  code: string;
+}
+
+export interface LuaDocEntry {
+  name: string;
+  signature: string;
+  description: string;
+}
+
+export interface FrameDiffResult {
+  matchPercent: number;
+  diffCount: number;
+  diffFrame: FrameBuffer;
+}
+
+export interface UseLuaRunnerOptions {
+  initialCode?: string;
+  initialPlaying?: boolean;
+  autoLoad?: boolean;
+  staticOnly?: boolean;
+  fixedTime?: number;
+}
+
+export interface UseLuaRunnerResult {
+  state: LuaRunnerState;
+  load: (code: string) => void;
+  play: () => void;
+  pause: () => void;
+  togglePlay: () => void;
+  resetTime: () => void;
+  setTime: (t: number) => void;
+  clearPrints: () => void;
+}
+
+export interface LuaCodeEditorProps {
+  value: string;
+  onChange?: (value: string) => void;
+  readOnly?: boolean;
+  onInsertReady?: (insert: (text: string) => void) => void;
+  className?: string;
+  height?: string;
+  label?: string;
+  onRunShortcut?: () => void;
+}
+
+export interface ShaderCanvasProps {
+  frame: FrameBuffer | null;
+  label?: string;
+  scale?: number;
+  showDownload?: boolean;
+  downloadFilename?: string;
+  emptyLabel?: string;
+  className?: string;
+}
+
+export interface PlaybackControlsProps {
+  isPlaying: boolean;
+  t: number;
+  fps: number;
+  lastFrameMs: number | null;
+  isAnimated?: boolean;
+  maxTime?: number;
+  onTogglePlay: () => void;
+  onReset: () => void;
+  onSeek: (t: number) => void;
+  className?: string;
+}
+
+export interface ShaderReferenceBarProps {
+  onInsert?: (text: string) => void;
+  className?: string;
+}
