@@ -25,11 +25,11 @@ export function LandingPage() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
       />
-      <main className="h-full min-h-[60vh] lg:min-h-0 lg:overflow-hidden bg-vh-ink-surface">
+      <main className="h-full min-h-[60vh] lg:min-h-0 lg:overflow-hidden bg-vh-canvas text-vh-ink">
         {activeSection === "lets-go" && <LetsGoSection />}
         {activeSection === "what" && <WhatSection />}
         {activeSection === "why" && (
-          <Suspense fallback={<LoadingState tone="dark" className="h-full" />}>
+          <Suspense fallback={<LoadingState tone="light" className="h-full" />}>
             <WhySection />
           </Suspense>
         )}

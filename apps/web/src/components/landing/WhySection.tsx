@@ -15,10 +15,10 @@ export function WhySection() {
   return (
     <section
       aria-label="Why MixiBlox — Fun in many languages"
-      className="h-full w-full overflow-y-auto bg-vh-ink-surface"
+      className="h-full w-full overflow-y-auto bg-vh-canvas"
     >
       <h1 className="sr-only">Why MixiBlox — Fun</h1>
-      <div className="flex w-full flex-wrap items-stretch gap-1.5 bg-vh-ink-surface p-1.5">
+      <div className="flex w-full flex-wrap items-stretch gap-1.5 bg-vh-canvas p-1.5">
         {FUN_WALL_TILES.map((tile) => (
           <span
             key={tile.lang}

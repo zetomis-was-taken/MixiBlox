@@ -7,11 +7,11 @@ export function InspirationSection() {
   return (
     <section
       aria-label="Inspiration"
-      className="flex h-full w-full flex-col justify-center overflow-x-hidden overflow-y-auto bg-vh-ink-surface p-8 sm:p-14 text-vh-ink-inverse"
+      className="flex h-full w-full flex-col justify-center overflow-x-hidden overflow-y-auto bg-vh-canvas p-8 sm:p-14 text-vh-ink"
     >
       <div className="flex flex-col gap-8">
         <div className="-mr-8 sm:-mr-14 flex items-center gap-6 overflow-hidden">
-          <h1 className="shrink-0 font-pixel text-4xl sm:text-6xl font-bold tracking-tight leading-none text-vh-ink-inverse">
+          <h1 className="shrink-0 font-pixel text-4xl sm:text-6xl font-bold tracking-tight leading-none text-vh-ink">
             LOOK
           </h1>
           <div
@@ -30,7 +30,7 @@ export function InspirationSection() {
                 className={cn(
                   "flex flex-col gap-4 p-6 sm:p-8",
                   isAmber
-                    ? "bg-vh-ink-inverse text-vh-ink"
+                    ? "bg-vh-surface border-2 border-vh-border-strong text-vh-ink"
                     : "bg-vh-teal text-vh-ink-inverse",
                 )}
               >
