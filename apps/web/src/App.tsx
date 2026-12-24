@@ -20,6 +20,27 @@ const HomePage = lazy(() =>
 const ChallengesPage = lazy(() =>
   import("./pages/ChallengesPage").then((m) => ({ default: m.ChallengesPage })),
 );
+const ChallengeDetailPage = lazy(() =>
+  import("./pages/ChallengeDetailPage").then((m) => ({
+    default: m.ChallengeDetailPage,
+  })),
+);
+const SandboxPage = lazy(() =>
+  import("./pages/SandboxPage").then((m) => ({ default: m.SandboxPage })),
+);
+const SubmissionsPage = lazy(() =>
+  import("./pages/SubmissionsPage").then((m) => ({
+    default: m.SubmissionsPage,
+  })),
+);
+const SubmissionDetailPage = lazy(() =>
+  import("./pages/SubmissionDetailPage").then((m) => ({
+    default: m.SubmissionDetailPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
+);
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
@@ -35,11 +56,22 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
           <Route element={<AppLayout />}>
+            <Route path="/sandbox" element={<SandboxPage />} />
             <Route path="/challenges" element={<ChallengesPage />} />
+            <Route
+              path="/challenges/:slug"
+              element={<ChallengeDetailPage />}
+            />
           </Route>
           <Route element={<ProtectRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/home" element={<HomePage />} />
+              <Route path="/submissions" element={<SubmissionsPage />} />
+              <Route
+                path="/submissions/:id"
+                element={<SubmissionDetailPage />}
+              />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
