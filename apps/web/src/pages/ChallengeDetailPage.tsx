@@ -395,11 +395,18 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-start gap-3">
+            <div
+              className={
+                previewMode === "diff"
+                  ? "grid grid-cols-3 items-start gap-3"
+                  : "grid grid-cols-2 items-start gap-3"
+              }
+            >
               <ShaderCanvas
                 frame={referenceRunner.state.frame}
                 label="REFERENCE"
-                scale={3}
+                scale={4}
+                className="w-full"
                 emptyLabel={
                   referenceRunner.state.status === "loading"
                     ? "LOADING..."
@@ -409,7 +416,8 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
               <ShaderCanvas
                 frame={userRunner.state.frame}
                 label="YOUR OUTPUT"
-                scale={3}
+                scale={4}
+                className="w-full"
                 showDownload
                 downloadFilename={`${challenge.slug}.png`}
                 emptyLabel={
@@ -426,7 +434,8 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
                       ? `DIFF (${diffResult.diffCount} px)`
                       : "DIFF"
                   }
-                  scale={3}
+                  scale={4}
+                  className="w-full"
                   emptyLabel="NO DIFF"
                 />
               )}
