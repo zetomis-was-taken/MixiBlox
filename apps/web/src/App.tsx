@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import { GuestRoute } from "./components/GuestRoute";
+import { AppLayout } from "./components/layout/AppLayout";
 import { ProtectRoute } from "./components/ProtectRoute";
 import { HomePage } from "./pages/HomePage";
 import { LandingPage } from "./pages/LandingPage";
@@ -17,7 +18,9 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route element={<ProtectRoute />}>
-          <Route path="/home" element={<HomePage />} />
+          <Route element={<AppLayout />}>
+            <Route path="/home" element={<HomePage />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

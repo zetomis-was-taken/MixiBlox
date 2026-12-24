@@ -1,0 +1,206 @@
+import { NavLink } from "react-router";
+import { cn } from "../../lib/cn";
+import { APP_NAV_TOP_ITEMS } from "../../lib/homeData";
+import type { AppNavIconId } from "../../types/home";
+
+const ITEM_BASE =
+  "h-11 w-11 flex items-center justify-center rounded-none transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
+
+function NavIcon({ id }: { id: AppNavIconId }) {
+  switch (id) {
+    case "sandbox":
+      return (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="2.5"
+            y="2.5"
+            width="15"
+            height="15"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <polygon points="8,6.5 14,10 8,13.5" fill="currentColor" />
+        </svg>
+      );
+    case "home":
+      return (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M2.5 9.5L10 3L17.5 9.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M4.5 8.5V17H8.5V12.5H11.5V17H15.5V8.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+        </svg>
+      );
+    case "challenges":
+      return (
+        <span
+          className="font-display text-xl font-extrabold leading-none tracking-tight select-none"
+          aria-hidden="true"
+        >
+          !!!
+        </span>
+      );
+    case "history":
+      return (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 10a6 6 0 1 0 1.76-4.24L3.5 8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <polyline
+            points="3.5,4 3.5,8 7.5,8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <polyline
+            points="10,6.5 10,10 12.5,11.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
+      );
+    case "profile":
+      return (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="10"
+            cy="10"
+            r="7.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="10"
+            cy="7.8"
+            r="2.3"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M5.5 15.2a5.2 5.2 0 0 1 9 0"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          />
+        </svg>
+      );
+  }
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M15.8 12.4A6.2 6.2 0 0 1 7.6 4.2a6.2 6.2 0 1 0 8.2 8.2Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="miter"
+      />
+    </svg>
+  );
+}
+
+export function AppSidebar() {
+  return (
+    <aside className="sticky top-0 z-10 flex flex-row items-center justify-between border-b-2 border-vh-border-strong bg-vh-canvas px-2 py-2 sm:w-16 sm:h-screen sm:self-start sm:flex-col sm:justify-between sm:border-r-2 sm:border-b-0 sm:px-0 sm:py-3 shrink-0">
+      <nav
+        aria-label="Primary"
+        className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2"
+      >
+        {APP_NAV_TOP_ITEMS.map((item) => (
+          <NavLink
+            key={item.id}
+            to={item.to}
+            aria-label={item.label}
+            title={item.label}
+            className={({ isActive }) =>
+              cn(
+                ITEM_BASE,
+                isActive
+                  ? "bg-vh-ink text-vh-ink-inverse"
+                  : "text-vh-ink hover:bg-vh-surface-alt",
+              )
+            }
+          >
+            <NavIcon id={item.id} />
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2">
+        <button
+          type="button"
+          aria-label="Theme mode"
+          title="Theme mode (light)"
+          className={cn(
+            ITEM_BASE,
+            "cursor-pointer text-vh-ink hover:bg-vh-ink hover:text-vh-ink-inverse",
+          )}
+        >
+          <MoonIcon />
+        </button>
+
+        <NavLink
+          to="/profile"
+          aria-label="Profile"
+          title="Profile"
+          className={({ isActive }) =>
+            cn(
+              ITEM_BASE,
+              isActive
+                ? "bg-vh-ink text-vh-ink-inverse"
+                : "text-vh-ink hover:bg-vh-surface-alt",
+            )
+          }
+        >
+          <NavIcon id="profile" />
+        </NavLink>
+      </div>
+    </aside>
+  );
+}

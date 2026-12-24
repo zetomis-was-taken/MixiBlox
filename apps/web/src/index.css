@@ -92,6 +92,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     background-color: var(--vh-canvas);
     color: var(--vh-ink);
