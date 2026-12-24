@@ -191,7 +191,7 @@ export function SandboxPage() {
 
         <div className="flex flex-col gap-4 min-w-0">
           <Panel
-            code="PREVIEW // 64x64"
+            code="PREVIEW"
             headerRight={
               <span
                 className={

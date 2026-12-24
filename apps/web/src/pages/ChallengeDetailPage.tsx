@@ -230,9 +230,6 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
               {challenge.difficulty}
             </Badge>
             <Badge variant="neutral">{modeLabel}</Badge>
-            <Badge variant="neutral">
-              {challenge.gridSize}×{challenge.gridSize}
-            </Badge>
           </div>
         </div>
 

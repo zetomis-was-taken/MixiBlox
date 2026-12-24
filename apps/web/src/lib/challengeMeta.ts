@@ -30,7 +30,7 @@ export function formatChallengeCode(orderIndex: number): string {
 }
 
 export function formatChallengeMode(isAnimated: boolean): string {
-  return isAnimated ? "24 FPS" : "STATIC";
+  return isAnimated ? "ANIMATED" : "STATIC";
 }
 
 export async function fetchPassedSubmissions(

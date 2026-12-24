@@ -148,7 +148,6 @@ export function HomePage() {
                         {ch.title}
                       </Heading>
                       <p className="font-mono text-xs uppercase tracking-[0.08em] tabular-nums text-vh-ink-muted">
-                        {ch.gridSize}×{ch.gridSize} ·{" "}
                         {formatChallengeMode(ch.isAnimated)}
                       </p>
                     </div>

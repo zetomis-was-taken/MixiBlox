@@ -45,7 +45,7 @@ export const MODE_FILTER_OPTIONS: readonly ChallengeFilterOption<ChallengeModeFi
   [
     { value: "all", label: "ALL" },
     { value: "static", label: "STATIC" },
-    { value: "animated", label: "24 FPS" },
+    { value: "animated", label: "ANIMATED" },
   ];
 
 export const STATUS_FILTER_OPTIONS: readonly ChallengeFilterOption<ChallengeStatusFilter>[] =

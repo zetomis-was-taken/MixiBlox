@@ -59,7 +59,7 @@ export function ShaderCanvas({
       {(label || showDownload) && (
         <div className="flex h-9 items-center justify-between gap-2 border-b border-vh-ink-secondary px-3">
           <span className="truncate font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright">
-            {label ?? "64×64"}
+            {label ?? "PREVIEW"}
           </span>
           {showDownload && (
             <button

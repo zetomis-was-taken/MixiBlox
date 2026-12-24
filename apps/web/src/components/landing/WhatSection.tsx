@@ -19,7 +19,7 @@ export function WhatSection() {
             </strong>{" "}
             thinking through{" "}
             <strong className="font-bold underline decoration-vh-ink decoration-2 underline-offset-4">
-              64×64 pixel art
+              pixel art
             </strong>{" "}
             written in Lua.
           </p>
@@ -30,8 +30,8 @@ export function WhatSection() {
           <code className="bg-vh-ink-surface px-2 py-0.5 font-mono text-sm font-bold text-vh-ink-inverse">
             main(x, y, t)
           </code>{" "}
-          evaluated for every pixel on the grid. Paint static frames or 24 FPS
-          animations with the 16-color Sweetie 16 palette, preview live in the
+          evaluated for every pixel on the grid. Paint static or animated frames
+          with the 16-color Sweetie 16 palette, preview live in the
           browser via Lua WASM, and chase cleaner solutions on every challenge.
         </p>
       </div>
