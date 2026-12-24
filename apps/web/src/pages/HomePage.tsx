@@ -19,7 +19,7 @@ export function HomePage() {
   const { loading, error, stats, nextChallenges, retry } = useHomeData();
 
   return (
-    <div className="w-full max-w-5xl px-6 py-8 sm:px-12 sm:py-12 flex flex-col gap-10">
+    <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
         <span className="font-mono text-xs uppercase tracking-[0.14em] text-vh-ink-muted">
           You are in

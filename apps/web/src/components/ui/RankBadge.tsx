@@ -16,7 +16,7 @@ export function RankBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-full bg-vh-ink font-display font-extrabold leading-none tabular-nums",
+        "inline-flex items-center justify-center rounded-full border border-vh-ink-surface-border bg-vh-ink-surface font-display font-extrabold leading-none tabular-nums",
         highlight ? "text-vh-amber" : "text-vh-ink-inverse",
         SIZE_CLASSES[size],
         className,

@@ -155,7 +155,7 @@ const FUN_TONES = [
   "bg-vh-ink-surface text-vh-ink-inverse",
   "bg-vh-teal text-vh-ink-inverse",
   "bg-vh-ink-surface text-vh-amber",
-  "bg-vh-amber text-vh-ink",
+  "bg-vh-amber text-vh-on-amber",
   "bg-vh-surface-alt text-vh-ink",
   "bg-vh-ink-surface text-vh-teal-bright",
   "bg-vh-teal-deep text-vh-ink-inverse",

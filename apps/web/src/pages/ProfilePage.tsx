@@ -33,28 +33,22 @@ export function ProfilePage() {
   }
 
   if (loading) {
-    return (
-      <div className="w-full max-w-4xl px-5 py-6 sm:px-10 sm:py-10">
-        <LoadingState label="Loading profile..." />
-      </div>
-    );
+    return <LoadingState label="Loading profile..." />;
   }
 
   if (error || !profile) {
     return (
-      <div className="w-full max-w-4xl px-5 py-6 sm:px-10 sm:py-10">
-        <ErrorState
-          code="SYS // PROFILE"
-          message={error ?? "Profile not found."}
-          onRetry={retry}
-          className="mx-0"
-        />
-      </div>
+      <ErrorState
+        code="SYS // PROFILE"
+        message={error ?? "Profile not found."}
+        onRetry={retry}
+        className="mx-0"
+      />
     );
   }
 
   return (
-    <div className="w-full max-w-4xl px-5 py-6 sm:px-10 sm:py-10 flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Panel
         variant="strong"
         code="SYS // PROFILE"

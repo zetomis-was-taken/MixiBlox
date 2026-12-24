@@ -35,19 +35,15 @@ export function SubmissionDetailPage() {
   }, [luaCode, load]);
 
   if (loading) {
-    return (
-      <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-10">
-        <LoadingState label="Loading submission..." />
-      </div>
-    );
+    return <LoadingState label="Loading submission..." />;
   }
 
   if (error || !submission) {
     return (
-      <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-10 flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <Link
           to="/submissions"
-          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal"
+          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
         >
           &lt;&lt; Back to History
         </Link>
@@ -62,11 +58,11 @@ export function SubmissionDetailPage() {
   }
 
   return (
-    <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-10 flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/submissions"
-          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal"
+          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
         >
           &lt;&lt; Back to History
         </Link>
@@ -96,7 +92,7 @@ export function SubmissionDetailPage() {
           <Heading as="h1" variant="section" meta={submission.id.slice(0, 8)}>
             <Link
               to={`/challenges/${submission.challengeSlug}`}
-              className="hover:text-vh-teal"
+              className="hover:text-vh-teal-text"
             >
               {submission.challengeTitle}
             </Link>

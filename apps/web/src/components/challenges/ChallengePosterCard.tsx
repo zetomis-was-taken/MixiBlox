@@ -27,7 +27,7 @@ export function ChallengePosterCard({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
       )}
     >
-      <div className="flex items-center justify-between gap-2 bg-vh-ink-surface px-2.5 py-1.5 border-b border-vh-ink-secondary">
+      <div className="flex items-center justify-between gap-2 bg-vh-ink-surface px-2.5 py-1.5 border-b border-vh-ink-surface-border">
         <span className="font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright tabular-nums">
           {code}
         </span>
@@ -55,7 +55,7 @@ export function ChallengePosterCard({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-2 bg-vh-ink-surface px-3 pt-2.5 pb-3 border-t-2 border-vh-ink-secondary">
+      <div className="flex flex-1 flex-col justify-between gap-2 bg-vh-ink-surface px-3 pt-2.5 pb-3 border-t-2 border-vh-ink-surface-border">
         <h2 className="font-display text-2xl sm:text-[1.65rem] font-extrabold uppercase leading-[0.92] tracking-[-0.01em] text-vh-ink-inverse line-clamp-2">
           {challenge.title}
         </h2>

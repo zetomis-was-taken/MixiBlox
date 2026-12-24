@@ -86,7 +86,7 @@ export function LuaCodeEditor({
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-vh-ink-secondary px-3 py-1.5">
+      <div className="flex items-center justify-between gap-2 border-b border-vh-ink-surface-border px-3 py-1.5">
         <div className="flex items-center gap-2">
           <span className="font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright">
             {label}

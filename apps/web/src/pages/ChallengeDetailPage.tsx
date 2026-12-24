@@ -214,7 +214,7 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
   const modeLabel = formatChallengeMode(challenge.isAnimated);
 
   return (
-    <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-8 flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 border-b-2 border-vh-border-strong pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -488,22 +488,21 @@ export function ChallengeDetailPage() {
 
   if (error || !challenge) {
     return (
-      <div className="w-full max-w-7xl px-5 py-10 sm:px-10">
-        <ErrorState
-          code="SYS // CHALLENGE"
-          message={error ?? "Challenge not found."}
-          onRetry={retry}
-        >
-          <div>
-            <Link
-              to="/challenges"
-              className="font-hud text-xs font-bold uppercase tracking-[0.1em] text-vh-teal hover:underline"
-            >
-              &lt;&lt; Back to challenges
-            </Link>
-          </div>
-        </ErrorState>
-      </div>
+      <ErrorState
+        code="SYS // CHALLENGE"
+        message={error ?? "Challenge not found."}
+        onRetry={retry}
+        className="mx-0"
+      >
+        <div>
+          <Link
+            to="/challenges"
+            className="font-hud text-xs font-bold uppercase tracking-[0.1em] text-vh-teal-text hover:underline"
+          >
+            &lt;&lt; Back to challenges
+          </Link>
+        </div>
+      </ErrorState>
     );
   }
 

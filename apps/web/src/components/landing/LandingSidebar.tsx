@@ -36,9 +36,9 @@ export function LandingSidebar({
                     ? "mt-2 items-center gap-3"
                     : "flex-col items-start gap-1",
                   isActive
-                    ? "bg-vh-ink-inverse text-vh-ink"
+                    ? "bg-vh-ink-inverse text-vh-on-amber"
                     : item.featured
-                      ? "bg-vh-amber text-vh-ink hover:bg-vh-ink-inverse hover:text-vh-ink"
+                      ? "bg-vh-amber text-vh-on-amber hover:bg-vh-ink-inverse hover:text-vh-on-amber"
                       : "bg-transparent text-vh-ink-inverse hover:bg-vh-teal hover:text-vh-ink-inverse",
                 )}
               >
@@ -60,7 +60,7 @@ export function LandingSidebar({
                           "text-xs leading-snug",
                           item.subheadingFontClass,
                           isActive
-                            ? "text-vh-ink-secondary"
+                            ? "text-vh-on-amber opacity-80"
                             : "text-vh-ink-inverse",
                         )}
                       >

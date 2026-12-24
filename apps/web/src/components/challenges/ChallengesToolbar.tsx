@@ -47,7 +47,7 @@ function SegmentedFilter<T extends string>({
                 "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
                 idx > 0 && "border-l border-vh-border-strong",
                 isActive
-                  ? "bg-vh-ink text-vh-ink-inverse"
+                  ? "bg-vh-ink text-vh-on-ink"
                   : "bg-vh-canvas text-vh-ink hover:bg-vh-surface-alt",
               )}
             >

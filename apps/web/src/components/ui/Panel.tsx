@@ -62,7 +62,7 @@ export function Panel({
         <div
           className={cn(
             "flex items-center justify-between gap-2 px-4 py-2 border-b",
-            isDark ? "border-vh-ink-secondary" : "border-vh-border",
+            isDark ? "border-vh-ink-surface-border" : "border-vh-border",
           )}
         >
           <span

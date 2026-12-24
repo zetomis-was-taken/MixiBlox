@@ -30,7 +30,7 @@ export function PlaybackControls({
             className={cn(
               "inline-flex h-9 w-[82px] shrink-0 items-center justify-center rounded-none border-2 border-vh-border-strong font-hud text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-100 ease-vh cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
               isPlaying
-                ? "bg-vh-amber text-vh-ink hover:bg-vh-ink hover:text-vh-amber"
+                ? "bg-vh-amber text-vh-on-amber hover:bg-vh-ink-surface hover:text-vh-amber"
                 : "bg-vh-teal text-vh-ink-inverse hover:bg-vh-teal-deep",
             )}
           >

@@ -50,7 +50,7 @@ export function SubmissionsPage() {
   }, [setSearchParams]);
 
   return (
-    <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-10 flex flex-col gap-6 sm:gap-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
       <header className="flex flex-col gap-2 border-b-2 border-vh-border-strong pb-4">
         <Heading as="h1" variant="section" index="01" meta="SUBMISSIONS">
           Submission History

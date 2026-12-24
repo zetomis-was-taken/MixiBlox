@@ -39,7 +39,7 @@ export function AuthPageShell({
           <Link
             to={footerLinkTo}
             state={location.state}
-            className="text-vh-teal hover:text-vh-teal-deep font-semibold underline underline-offset-4 transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
+            className="text-vh-teal-text hover:opacity-80 font-semibold underline underline-offset-4 transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
           >
             {footerLinkText}
           </Link>

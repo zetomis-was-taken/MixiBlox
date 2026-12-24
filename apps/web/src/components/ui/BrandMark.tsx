@@ -20,7 +20,7 @@ export function BrandMark({
     "transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2",
     tone === "dark"
       ? "hover:text-vh-amber focus-visible:outline-vh-amber"
-      : "hover:text-vh-teal focus-visible:outline-vh-teal",
+      : "hover:text-vh-teal-text focus-visible:outline-vh-teal",
   );
   const content = (
     <>

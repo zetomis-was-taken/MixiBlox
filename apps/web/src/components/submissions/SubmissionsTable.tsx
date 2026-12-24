@@ -36,7 +36,7 @@ export function SubmissionsTable({ items }: SubmissionsTableProps) {
               <td className="px-4 py-3">
                 <Link
                   to={`/challenges/${item.challengeSlug}`}
-                  className="font-hud text-xs font-bold uppercase tracking-[0.06em] text-vh-ink hover:text-vh-teal underline-offset-4 hover:underline"
+                  className="font-hud text-xs font-bold uppercase tracking-[0.06em] text-vh-ink hover:text-vh-teal-text underline-offset-4 hover:underline"
                 >
                   {item.challengeTitle}
                 </Link>

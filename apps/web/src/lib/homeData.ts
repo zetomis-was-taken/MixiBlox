@@ -16,7 +16,7 @@ export function getSidebarLinkClass(isActive: boolean): string {
   return cn(
     SIDEBAR_ITEM_BASE,
     isActive
-      ? "bg-vh-ink text-vh-ink-inverse"
+      ? "bg-vh-ink text-vh-on-ink"
       : "text-vh-ink hover:bg-vh-surface-alt",
   );
 }

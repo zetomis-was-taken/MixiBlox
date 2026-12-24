@@ -126,7 +126,7 @@ export function SandboxPage() {
           : "neutral";
 
   return (
-    <div className="w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-8 flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b-2 border-vh-border-strong pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

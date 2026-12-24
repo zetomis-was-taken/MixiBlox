@@ -73,7 +73,7 @@ export function createLuaEditorExtensions({
       ".cm-gutters": {
         backgroundColor: "var(--vh-ink-surface)",
         color: "var(--vh-ink-muted)",
-        borderRight: "1px solid var(--vh-ink-secondary)",
+        borderRight: "1px solid var(--vh-ink-surface-border)",
       },
       ".cm-activeLine": {
         backgroundColor: "rgba(255, 255, 255, 0.04)",
@@ -97,7 +97,7 @@ export function createLuaEditorExtensions({
       ".cm-panels": {
         backgroundColor: "var(--vh-ink-surface)",
         color: "var(--vh-ink-inverse)",
-        borderColor: "var(--vh-ink-secondary)",
+        borderColor: "var(--vh-ink-surface-border)",
       },
     },
     { dark: true },

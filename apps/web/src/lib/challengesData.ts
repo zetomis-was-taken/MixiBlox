@@ -234,8 +234,8 @@ const POSTER_FALLBACK_STYLES: readonly PosterFallbackStyle[] = [
   },
   {
     bgClass: "bg-vh-amber",
-    accentClass: "bg-vh-ink",
-    textClass: "text-vh-ink",
+    accentClass: "bg-vh-on-amber",
+    textClass: "text-vh-on-amber",
   },
 ];
 

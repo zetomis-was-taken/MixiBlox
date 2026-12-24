@@ -12,6 +12,9 @@
   --vh-ink-secondary: #3a4b52;
   --vh-ink-muted: #576b73;
   --vh-ink-inverse: #ffffff;
+  --vh-on-ink: #ffffff;
+  --vh-on-amber: #0f171a;
+  --vh-ink-surface-border: #3a4b52;
 
   /* Borders */
   --vh-border: #cbd6db;
@@ -20,6 +23,7 @@
   /* Primary Teal */
   --vh-teal: #007e85;
   --vh-teal-deep: #005f66;
+  --vh-teal-text: #005f66;
   --vh-teal-bright: #14c8cc;
   --vh-teal-tint: #e6f8f8;
 
@@ -34,6 +38,50 @@
   --vh-warning: #f7a600;
   --vh-danger: #cc1f31;
   --vh-danger-tint: #fef0f1;
+
+  --vh-hard-shadow: #0f171a;
+}
+
+:root[data-theme="dark"] {
+  /* Canvas & Surfaces */
+  --vh-canvas: #0d1316;
+  --vh-surface: #141d21;
+  --vh-surface-alt: #1c282e;
+  --vh-ink-surface: #080c0e;
+
+  /* Ink / Text */
+  --vh-ink: #eef4f6;
+  --vh-ink-secondary: #b6c7ce;
+  --vh-ink-muted: #8ba0a8;
+  --vh-ink-inverse: #ffffff;
+  --vh-on-ink: #0d1316;
+  --vh-on-amber: #0f171a;
+  --vh-ink-surface-border: #2a3b42;
+
+  /* Borders */
+  --vh-border: #2a3b42;
+  --vh-border-strong: #c5d4da;
+
+  /* Primary Teal */
+  --vh-teal: #007e85;
+  --vh-teal-deep: #005f66;
+  --vh-teal-text: #14c8cc;
+  --vh-teal-bright: #14c8cc;
+  --vh-teal-tint: #0d2a2e;
+
+  /* Secondary Amber */
+  --vh-amber: #f7a600;
+  --vh-amber-deep: #f7b733;
+  --vh-amber-tint: #2b2009;
+
+  /* Semantic Status */
+  --vh-success: #2bb673;
+  --vh-success-tint: #0e261c;
+  --vh-warning: #f7a600;
+  --vh-danger: #f05c6c;
+  --vh-danger-tint: #2e1216;
+
+  --vh-hard-shadow: #000000;
 }
 
 @theme inline {
@@ -47,12 +95,16 @@
   --color-vh-ink-secondary: var(--vh-ink-secondary);
   --color-vh-ink-muted: var(--vh-ink-muted);
   --color-vh-ink-inverse: var(--vh-ink-inverse);
+  --color-vh-on-ink: var(--vh-on-ink);
+  --color-vh-on-amber: var(--vh-on-amber);
+  --color-vh-ink-surface-border: var(--vh-ink-surface-border);
 
   --color-vh-border: var(--vh-border);
   --color-vh-border-strong: var(--vh-border-strong);
 
   --color-vh-teal: var(--vh-teal);
   --color-vh-teal-deep: var(--vh-teal-deep);
+  --color-vh-teal-text: var(--vh-teal-text);
   --color-vh-teal-bright: var(--vh-teal-bright);
   --color-vh-teal-tint: var(--vh-teal-tint);
 
@@ -84,7 +136,7 @@
   --font-devanagari: "Noto Sans Devanagari", sans-serif;
 
   /* Hard-offset & focus shadows (0-blur) */
-  --shadow-vh-hard: 3px 3px 0 var(--vh-ink);
+  --shadow-vh-hard: 3px 3px 0 var(--vh-hard-shadow);
   --shadow-vh-focus: 0 0 0 2px var(--vh-teal-tint);
 
   /* Snappy mechanical easing */

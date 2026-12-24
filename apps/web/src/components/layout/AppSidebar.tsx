@@ -1,4 +1,5 @@
 import { NavLink } from "react-router";
+import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
 import {
   APP_NAV_TOP_ITEMS,
@@ -146,7 +147,30 @@ function MoonIcon() {
   );
 }
 
+function SunIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
 export function AppSidebar() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
   return (
     <aside className="sticky top-0 z-10 flex flex-row items-center justify-between border-b-2 border-vh-border-strong bg-vh-canvas px-2 py-2 sm:w-16 sm:h-screen sm:self-start sm:flex-col sm:justify-between sm:border-r-2 sm:border-b-0 sm:px-0 sm:py-3 shrink-0">
       <nav
@@ -169,15 +193,15 @@ export function AppSidebar() {
       <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2">
         <button
           type="button"
-          disabled
-          aria-label="Theme mode"
-          title="Theme mode (coming soon)"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          title={isDark ? "Light mode" : "Dark mode"}
           className={cn(
             SIDEBAR_ITEM_BASE,
-            "text-vh-ink disabled:opacity-50 disabled:cursor-not-allowed",
+            "text-vh-ink hover:bg-vh-surface-alt cursor-pointer",
           )}
         >
-          <MoonIcon />
+          {isDark ? <SunIcon /> : <MoonIcon />}
         </button>
 
         <NavLink

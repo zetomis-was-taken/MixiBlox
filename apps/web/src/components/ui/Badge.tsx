@@ -2,8 +2,8 @@ import { cn } from "../../lib/cn";
 import type { BadgeProps, BadgeVariant } from "../../types/ui";
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  teal: "bg-vh-teal-tint text-vh-teal-deep",
-  amber: "bg-vh-amber text-vh-ink",
+  teal: "bg-vh-teal-tint text-vh-teal-text",
+  amber: "bg-vh-amber text-vh-on-amber",
   "amber-tint": "bg-vh-amber-tint text-vh-amber-deep",
   success: "bg-vh-success-tint text-vh-success",
   danger: "bg-vh-danger-tint text-vh-danger",
