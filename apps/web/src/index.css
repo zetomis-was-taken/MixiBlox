@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="light"] {
   /* Canvas & Surfaces */
   --vh-canvas: #ffffff;
   --vh-surface: #f5f8f9;
@@ -218,4 +219,69 @@
     var(--vh-ink) 0 6px,
     var(--vh-amber) 6px 12px
   );
+}
+
+@keyframes vh-why-word-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vh-wipe-ltr {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes vh-wipe-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes vh-wipe-ttb {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes vh-wipe-btt {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.vh-why-word-in {
+  animation: vh-why-word-in 150ms var(--ease-vh) both;
+}
+
+.vh-wipe-ltr {
+  animation: vh-wipe-ltr 320ms var(--ease-vh) both;
+}
+
+.vh-wipe-rtl {
+  animation: vh-wipe-rtl 320ms var(--ease-vh) both;
+}
+
+.vh-wipe-ttb {
+  animation: vh-wipe-ttb 320ms var(--ease-vh) both;
+}
+
+.vh-wipe-btt {
+  animation: vh-wipe-btt 320ms var(--ease-vh) both;
 }

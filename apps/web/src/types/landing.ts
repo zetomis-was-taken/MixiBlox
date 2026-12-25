@@ -33,3 +33,21 @@ export interface LandingSidebarProps {
   activeSection: LandingSectionId;
   onSelectSection: (section: LandingSectionId) => void;
 }
+
+export type WipeDirection = "ltr" | "rtl" | "ttb" | "btt";
+
+export interface WhyTileMotion {
+  delayMs: number;
+  direction: WipeDirection;
+}
+
+export interface WhySectionProps {
+  hasPlayed: boolean;
+  onAnimationComplete: () => void;
+}
+
+export interface WhyFunWallProps {
+  hasPlayed: boolean;
+  canStart: boolean;
+  onAnimationComplete: () => void;
+}

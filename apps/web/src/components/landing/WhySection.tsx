@@ -1,39 +1,72 @@
-import "@fontsource/dela-gothic-one/400.css";
-import "@fontsource/noto-sans-arabic/700.css";
-import "@fontsource/noto-sans-devanagari/700.css";
-import "@fontsource/noto-sans-kr/700.css";
-import "@fontsource/noto-sans-sc/700.css";
-import "@fontsource/noto-sans-thai/700.css";
-import "@fontsource/playfair-display/700-italic.css";
-import "@fontsource/syne/700.css";
-import "@fontsource/syne/800.css";
-import "@fontsource/unbounded/700.css";
-import { FUN_WALL_TILES } from "../../lib/landingData";
+import { lazy, Suspense, useEffect, useState } from "react";
+import {
+  WHY_INTRO_INITIAL_DELAY_MS,
+  WHY_INTRO_STEP_MS,
+  WHY_INTRO_WORDS,
+  WHY_TILES_START_MS,
+} from "../../lib/landingData";
 import { cn } from "../../lib/cn";
+import type { WhySectionProps } from "../../types/landing";
 
-export function WhySection() {
+const WhyFunWall = lazy(() =>
+  import("./WhyFunWall").then((m) => ({
+    default: m.WhyFunWall,
+  })),
+);
+
+export function WhySection({
+  hasPlayed,
+  onAnimationComplete,
+}: WhySectionProps) {
+  const [introDone, setIntroDone] = useState(hasPlayed);
+
+  useEffect(() => {
+    if (hasPlayed || introDone) return;
+    const timer = window.setTimeout(
+      () => setIntroDone(true),
+      WHY_TILES_START_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [hasPlayed, introDone]);
+
   return (
     <section
       aria-label="Why MixiBlox — Fun in many languages"
-      className="h-full w-full overflow-y-auto bg-vh-canvas"
+      className="relative h-full w-full overflow-hidden bg-vh-canvas"
     >
       <h1 className="sr-only">Why MixiBlox — Fun</h1>
-      <div className="flex w-full flex-wrap items-stretch gap-1.5 bg-vh-canvas p-1.5">
-        {FUN_WALL_TILES.map((tile) => (
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-1 px-4 text-center select-none"
+      >
+        {WHY_INTRO_WORDS.map((word, index) => (
           <span
-            key={tile.lang}
-            lang={tile.lang}
+            key={word}
             className={cn(
-              "inline-flex flex-auto items-center justify-center leading-none select-none",
-              tile.fontClass,
-              tile.sizeClass,
-              tile.toneClass,
+              "font-display font-extrabold uppercase leading-[0.88] tracking-tight text-vh-ink text-[clamp(4.5rem,14vw,11rem)]",
+              !hasPlayed && "vh-why-word-in",
             )}
+            style={
+              hasPlayed
+                ? undefined
+                : {
+                    animationDelay: `${WHY_INTRO_INITIAL_DELAY_MS + index * WHY_INTRO_STEP_MS}ms`,
+                  }
+            }
           >
-            {tile.text}
+            {word}
           </span>
         ))}
       </div>
+
+      <Suspense fallback={null}>
+        <WhyFunWall
+          hasPlayed={hasPlayed}
+          canStart={introDone}
+          onAnimationComplete={onAnimationComplete}
+        />
+      </Suspense>
     </section>
   );
 }

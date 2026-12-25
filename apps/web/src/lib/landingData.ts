@@ -3,6 +3,8 @@ import type {
   FunWordTile,
   InspirationItem,
   LandingNavItem,
+  WhyTileMotion,
+  WipeDirection,
 } from "../types/landing";
 
 export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
@@ -164,3 +166,23 @@ export const FUN_WALL_TILES: readonly FunWordTile[] = FUN_WORD_SEEDS.map(
     toneClass: FUN_TONES[(index * 3 + 2) % FUN_TONES.length],
   }),
 );
+
+export const WHY_INTRO_WORDS = ["LIFE", "SHOULD", "BE"] as const;
+export const WHY_INTRO_INITIAL_DELAY_MS = 200;
+export const WHY_INTRO_STEP_MS = 380;
+export const WHY_TILES_START_MS =
+  WHY_INTRO_INITIAL_DELAY_MS +
+  (WHY_INTRO_WORDS.length - 1) * WHY_INTRO_STEP_MS +
+  420;
+export const WHY_TILES_SPREAD_MS = 1800;
+export const WHY_TILE_WIPE_DURATION_MS = 320;
+
+const WIPE_DIRECTIONS: readonly WipeDirection[] = ["ltr", "rtl", "ttb", "btt"];
+
+export function createWhyTileMotions(count: number): WhyTileMotion[] {
+  return Array.from({ length: count }, () => ({
+    delayMs: Math.floor(Math.random() * WHY_TILES_SPREAD_MS),
+    direction:
+      WIPE_DIRECTIONS[Math.floor(Math.random() * WIPE_DIRECTIONS.length)],
+  }));
+}
