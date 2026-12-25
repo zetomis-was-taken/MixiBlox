@@ -23,10 +23,12 @@ export function LuaCodeEditor({
   const onRunShortcutRef = useRef(onRunShortcut);
   const onInsertReadyRef = useRef(onInsertReady);
 
-  valueRef.current = value;
-  onChangeRef.current = onChange;
-  onRunShortcutRef.current = onRunShortcut;
-  onInsertReadyRef.current = onInsertReady;
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+    onRunShortcutRef.current = onRunShortcut;
+    onInsertReadyRef.current = onInsertReady;
+  });
 
   useEffect(() => {
     const container = containerRef.current;

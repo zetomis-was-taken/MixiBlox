@@ -35,7 +35,7 @@ const obsidianHighlightStyle = HighlightStyle.define(
 
 const luaLanguage = StreamLanguage.define(lua);
 
-export interface LuaEditorExtensionOptions {
+interface LuaEditorExtensionOptions {
   readOnly: boolean;
   height: string;
   onChange?: (value: string) => void;

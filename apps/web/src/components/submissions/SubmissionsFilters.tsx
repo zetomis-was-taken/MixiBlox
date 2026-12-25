@@ -1,12 +1,11 @@
 import type { SubmissionSortBy } from "@mixiblox/shared";
 import { getNextSortOrder } from "../../lib/challengesData";
-import { cn } from "../../lib/cn";
 import {
   SUBMISSION_SORT_FIELD_OPTIONS,
   SUBMISSION_STATUS_FILTER_OPTIONS,
 } from "../../lib/submissionMeta";
 import type { SubmissionsFiltersProps } from "../../types/submission";
-import { Button } from "../ui";
+import { Button, SegmentedFilter } from "../ui";
 
 export function SubmissionsFilters({
   filters,
@@ -21,38 +20,12 @@ export function SubmissionsFilters({
       className="flex flex-col gap-4 border-2 border-vh-border-strong bg-vh-surface p-4"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <span className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-            STATUS
-          </span>
-          <div
-            role="group"
-            aria-label="Status"
-            className="inline-flex flex-wrap border border-vh-border-strong bg-vh-canvas"
-          >
-            {SUBMISSION_STATUS_FILTER_OPTIONS.map((opt, idx) => {
-              const isActive = opt.value === filters.status;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => onUpdate({ status: opt.value, page: 1 })}
-                  className={cn(
-                    "min-h-10 px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
-                    "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
-                    idx > 0 && "border-l border-vh-border-strong",
-                    isActive
-                      ? "bg-vh-ink text-vh-on-ink"
-                      : "bg-vh-canvas text-vh-ink hover:bg-vh-surface-alt",
-                  )}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <SegmentedFilter
+          label="STATUS"
+          options={SUBMISSION_STATUS_FILTER_OPTIONS}
+          value={filters.status}
+          onChange={(status) => onUpdate({ status, page: 1 })}
+        />
 
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">

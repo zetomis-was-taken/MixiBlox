@@ -6,59 +6,8 @@ import {
   getNextSortOrder,
 } from "../../lib/challengesData";
 import { cn } from "../../lib/cn";
-import type {
-  ChallengeFilterOption,
-  ChallengesToolbarProps,
-  ChallengeViewMode,
-} from "../../types/challenge";
-import { Button, Input } from "../ui";
-
-function SegmentedFilter<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly ChallengeFilterOption<T>[];
-  value: T;
-  onChange: (next: T) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-        {label}
-      </span>
-      <div
-        role="group"
-        aria-label={label}
-        className="inline-flex border border-vh-border-strong bg-vh-canvas"
-      >
-        {options.map((opt, idx) => {
-          const isActive = opt.value === value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onChange(opt.value)}
-              className={cn(
-                "min-h-10 px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
-                "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
-                idx > 0 && "border-l border-vh-border-strong",
-                isActive
-                  ? "bg-vh-ink text-vh-on-ink"
-                  : "bg-vh-canvas text-vh-ink hover:bg-vh-surface-alt",
-              )}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+import type { ChallengesToolbarProps } from "../../types/challenge";
+import { Button, Input, SegmentedFilter } from "../ui";
 
 function GridViewIcon() {
   return (
@@ -101,10 +50,6 @@ export function ChallengesToolbar({
   onUpdate,
   onReset,
 }: ChallengesToolbarProps) {
-  const handleViewChange = (view: ChallengeViewMode) => {
-    onUpdate({ view });
-  };
-
   return (
     <section
       aria-label="Catalog controls"
@@ -159,7 +104,7 @@ export function ChallengesToolbar({
                 type="button"
                 aria-pressed={filters.view === "grid"}
                 aria-label="Poster grid view"
-                onClick={() => handleViewChange("grid")}
+                onClick={() => onUpdate({ view: "grid" })}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
@@ -175,7 +120,7 @@ export function ChallengesToolbar({
                 type="button"
                 aria-pressed={filters.view === "list"}
                 aria-label="Index list view"
-                onClick={() => handleViewChange("list")}
+                onClick={() => onUpdate({ view: "list" })}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 border-l-2 border-vh-border-strong px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",

@@ -1,4 +1,5 @@
 import type { FrameBuffer, LuaRuntimeError } from "@mixiblox/lua-runtime";
+import type { PanelVariant, UiTone } from "./ui";
 
 export type ShaderRunnerStatus = "idle" | "loading" | "ready" | "error";
 
@@ -118,5 +119,15 @@ export interface PlaybackControlsProps {
 
 export interface ShaderReferenceBarProps {
   onInsert?: (text: string) => void;
+  className?: string;
+}
+
+export interface PrintConsoleProps {
+  prints: readonly LuaPrintEntry[];
+  onClear: () => void;
+  variant?: PanelVariant;
+  emptyMessage?: string;
+  clearTone?: UiTone;
+  clearLabel?: string;
   className?: string;
 }

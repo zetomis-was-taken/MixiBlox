@@ -2,6 +2,7 @@ import type {
   ChallengeDetail,
   LeaderboardResponse,
   LeaderboardSortBy,
+  ListSubmissionsResponse,
   SortOrder,
   SubmissionStatus,
 } from "@mixiblox/shared";
@@ -55,4 +56,17 @@ export interface GradingBannerSubmission {
 
 export interface GradingStatusBannerProps {
   submission: GradingBannerSubmission;
+}
+
+export interface ChallengeWorkspaceProps {
+  challenge: ChallengeDetail;
+}
+
+export interface ChallengeSubmissionsState {
+  loading: boolean;
+  error: string | null;
+  data: ListSubmissionsResponse | null;
+  page: number;
+  setPage: (page: number) => void;
+  retry: () => void;
 }

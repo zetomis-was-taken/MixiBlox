@@ -157,9 +157,6 @@ export function useLuaRunner(
 
       if (msg.type === "error") {
         if (msg.requestId < activeLoadIdRef.current) return;
-        if (msg.phase === "load" && msg.requestId !== activeLoadIdRef.current) {
-          return;
-        }
         inFlightRenderRef.current = false;
         lastFrameTimeRef.current = null;
         setState((prev) => ({

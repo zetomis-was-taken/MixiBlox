@@ -1,13 +1,15 @@
 import {
-  ListSubmissionsResponseSchema,
+  ChallengeDetailSchema,
   MAX_PAGE_LIMIT,
+  type ChallengeDetail,
   type Difficulty,
   type SubmissionSummary,
 } from "@mixiblox/shared";
 import type { BadgeVariant } from "../types/ui";
 import { api } from "./api";
+import { listSubmissions } from "./submissionMeta";
 
-export const MAX_PASSED_PAGES = 10;
+const MAX_PASSED_PAGES = 10;
 
 export const DIFFICULTY_BADGE: Record<Difficulty, BadgeVariant> = {
   easy: "success",
@@ -33,15 +35,22 @@ export function formatChallengeMode(isAnimated: boolean): string {
   return isAnimated ? "ANIMATED" : "STATIC";
 }
 
+export function fetchChallengeDetail(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<ChallengeDetail> {
+  return api.get(`/api/challenges/${encodeURIComponent(slug)}`, {
+    schema: ChallengeDetailSchema,
+    signal,
+  });
+}
+
 export async function fetchPassedSubmissions(
   signal: AbortSignal,
 ): Promise<SubmissionSummary[]> {
-  const firstPage = await api.get(
-    `/api/submissions?limit=${MAX_PAGE_LIMIT}&page=1&status=PASSED`,
-    {
-      schema: ListSubmissionsResponseSchema,
-      signal,
-    },
+  const firstPage = await listSubmissions(
+    { limit: MAX_PAGE_LIMIT, page: 1, status: "PASSED" },
+    signal,
   );
 
   if (firstPage.total <= firstPage.items.length) {
@@ -52,13 +61,7 @@ export async function fetchPassedSubmissions(
   const extraRequests = [];
   for (let page = 2; page <= lastPage; page++) {
     extraRequests.push(
-      api.get(
-        `/api/submissions?limit=${MAX_PAGE_LIMIT}&page=${page}&status=PASSED`,
-        {
-          schema: ListSubmissionsResponseSchema,
-          signal,
-        },
-      ),
+      listSubmissions({ limit: MAX_PAGE_LIMIT, page, status: "PASSED" }, signal),
     );
   }
 

@@ -1,15 +1,16 @@
 import { MixiLuaFactory } from "@mixiblox/lua-runtime";
-import { ChallengeDetailSchema } from "@mixiblox/shared";
-import { api } from "./api";
+import wasmUri from "../../../../packages/lua-runtime/node_modules/wasmoon/dist/glue.wasm?url";
+import { fetchChallengeDetail } from "./challengeMeta";
 
 const PREVIEW_ANIMATED_TIMESTAMP = 0.8;
 const artworkCache = new Map<string, string>();
+const inFlightListeners = new Map<string, Set<(slug: string, url: string) => void>>();
 let sharedFactory: MixiLuaFactory | null = null;
 let renderQueue: Promise<void> = Promise.resolve();
 
 function getFactory(): MixiLuaFactory {
   if (!sharedFactory) {
-    sharedFactory = new MixiLuaFactory();
+    sharedFactory = new MixiLuaFactory(wasmUri);
   }
   return sharedFactory;
 }
@@ -43,16 +44,28 @@ export function queueShaderArtwork(
     return;
   }
 
+  const existing = inFlightListeners.get(slug);
+  if (existing) {
+    existing.add(onReady);
+    return;
+  }
+
+  const listeners = new Set([onReady]);
+  inFlightListeners.set(slug, listeners);
+
   renderQueue = renderQueue.then(async () => {
-    if (artworkCache.has(slug)) {
+    const cached = artworkCache.get(slug);
+    if (cached) {
+      inFlightListeners.delete(slug);
+      for (const listener of listeners) {
+        listener(slug, cached);
+      }
       return;
     }
 
     let engine = null;
     try {
-      const detail = await api.get(`/api/challenges/${encodeURIComponent(slug)}`, {
-        schema: ChallengeDetailSchema,
-      });
+      const detail = await fetchChallengeDetail(slug);
 
       engine = await getFactory().createEngine({ mode: "preview" });
       const initResult = await engine.load(detail.referenceLua);
@@ -70,10 +83,13 @@ export function queueShaderArtwork(
       if (!url) return;
 
       artworkCache.set(slug, url);
-      onReady(slug, url);
+      for (const listener of listeners) {
+        listener(slug, url);
+      }
     } catch {
       // Fallback cover remains visible if preview rendering is unavailable.
     } finally {
+      inFlightListeners.delete(slug);
       engine?.dispose();
     }
   });

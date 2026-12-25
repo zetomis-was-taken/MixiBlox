@@ -5,7 +5,7 @@ import {
   type LeaderboardResponse,
   type LeaderboardSortBy,
 } from "@mixiblox/shared";
-import type { LeaderboardSortOption } from "../types/workspace";
+import type { LeaderboardSortOption, WorkspaceTab } from "../types/workspace";
 import { api } from "./api";
 
 const LEADERBOARD_SORT_LABELS: Record<LeaderboardSortBy, string> = {
@@ -14,6 +14,12 @@ const LEADERBOARD_SORT_LABELS: Record<LeaderboardSortBy, string> = {
   achievedAt: "ACHIEVED",
   username: "USER",
 };
+
+export const WORKSPACE_TABS: readonly { id: WorkspaceTab; label: string }[] = [
+  { id: "preview", label: "Workspace" },
+  { id: "leaderboard", label: "Leaderboard" },
+  { id: "submissions", label: "My Submissions" },
+];
 
 export const LEADERBOARD_SORT_OPTIONS: readonly LeaderboardSortOption[] =
   LEADERBOARD_SORT_FIELDS.map((value) => ({
@@ -56,7 +62,7 @@ end
 
 const DRAFT_KEY_PREFIX = "mixiblox:draft:";
 
-export function getDraftStorageKey(slug: string): string {
+function getDraftStorageKey(slug: string): string {
   return `${DRAFT_KEY_PREFIX}${slug}`;
 }
 

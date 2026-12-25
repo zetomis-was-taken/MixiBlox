@@ -7,7 +7,14 @@ import {
   formatSubmissionDate,
 } from "../../lib/submissionMeta";
 import type { ChallengeLeaderboardProps } from "../../types/workspace";
-import { Button, ErrorState, LoadingState, Panel, RankBadge } from "../ui";
+import {
+  Button,
+  ErrorState,
+  LoadingState,
+  Pagination,
+  Panel,
+  RankBadge,
+} from "../ui";
 
 export function ChallengeLeaderboard({
   slug,
@@ -128,33 +135,12 @@ export function ChallengeLeaderboard({
             </table>
           </div>
 
-          {data.totalPages > 1 && (
-            <nav
-              aria-label="Leaderboard pagination"
-              className="flex items-center justify-between gap-4 border-t-2 border-vh-border-strong pt-4"
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                &lt;&lt; PREV
-              </Button>
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] tabular-nums text-vh-ink">
-                PAGE {String(page).padStart(2, "0")} /{" "}
-                {String(data.totalPages).padStart(2, "0")}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= data.totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                NEXT &gt;&gt;
-              </Button>
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            totalPages={data.totalPages}
+            onPageChange={setPage}
+            ariaLabel="Leaderboard pagination"
+          />
         </>
       )}
     </div>

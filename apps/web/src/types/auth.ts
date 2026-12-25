@@ -47,3 +47,8 @@ export interface RegisterFieldErrors {
   password?: string;
   confirmPassword?: string;
 }
+
+export interface AuthAlertProps {
+  tone: "danger" | "success";
+  message: string;
+}

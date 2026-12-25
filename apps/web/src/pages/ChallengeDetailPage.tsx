@@ -1,9 +1,11 @@
-import type { ChallengeDetail, Submission } from "@mixiblox/shared";
+import type { Submission } from "@mixiblox/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { AuthAlert } from "../components/auth/AuthAlert";
 import {
   LuaCodeEditor,
   PlaybackControls,
+  PrintConsole,
   ShaderCanvas,
   ShaderReferenceBar,
 } from "../components/shader";
@@ -29,6 +31,7 @@ import {
   formatChallengeMode,
 } from "../lib/challengeMeta";
 import {
+  WORKSPACE_TABS,
   clearChallengeDraft,
   getDefaultChallengeStarterCode,
   loadChallengeDraft,
@@ -38,18 +41,13 @@ import { isSourceTooLarge } from "../lib/luaWorkerProtocol";
 import { computeFrameDiff } from "../lib/pixelDiff";
 import { createSubmission } from "../lib/submissionMeta";
 import type {
+  ChallengeWorkspaceProps,
   GradingBannerSubmission,
   PreviewViewMode,
   WorkspaceTab,
 } from "../types/workspace";
 
-const WORKSPACE_TABS: readonly { id: WorkspaceTab; label: string }[] = [
-  { id: "preview", label: "Workspace" },
-  { id: "leaderboard", label: "Leaderboard" },
-  { id: "submissions", label: "My Submissions" },
-];
-
-function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
+function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -181,8 +179,11 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
     }
   }, [userRunner.resetTime, referenceRunner.resetTime, challenge.isAnimated]);
 
+  const codeTooLarge = useMemo(() => isSourceTooLarge(code), [code]);
+  const codeEmpty = code.trim().length === 0;
+
   const handleSubmit = useCallback(async () => {
-    if (!user || submitting || code.trim().length === 0 || isSourceTooLarge(code)) {
+    if (!user || submitting || codeEmpty || codeTooLarge) {
       return;
     }
 
@@ -206,10 +207,8 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
     } finally {
       setSubmitting(false);
     }
-  }, [user, submitting, code, challenge.id]);
+  }, [user, submitting, code, codeEmpty, codeTooLarge, challenge.id]);
 
-  const codeTooLarge = isSourceTooLarge(code);
-  const codeEmpty = code.trim().length === 0;
   const challengeCode = formatChallengeCode(challenge.orderIndex);
   const modeLabel = formatChallengeMode(challenge.isAnimated);
 
@@ -313,14 +312,7 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
               </div>
             </div>
 
-            {submitError && (
-              <div
-                role="alert"
-                className="border-2 border-vh-danger bg-vh-danger-tint px-3 py-2 font-mono text-xs text-vh-danger"
-              >
-                {submitError}
-              </div>
-            )}
+            {submitError && <AuthAlert tone="danger" message={submitError} />}
 
             {activeSubmission && (
               <GradingStatusBanner submission={activeSubmission} />
@@ -340,30 +332,13 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
             )}
 
             {userRunner.state.prints.length > 0 && (
-              <Panel
+              <PrintConsole
+                prints={userRunner.state.prints}
+                onClear={userRunner.clearPrints}
                 variant="obsidian"
-                code="CONSOLE // PRINT"
-                headerRight={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    tone="dark"
-                    onClick={userRunner.clearPrints}
-                    className="min-h-6 px-2 text-[10px]"
-                  >
-                    CLEAR
-                  </Button>
-                }
-                bodyClassName="p-3 max-h-40 overflow-y-auto"
-              >
-                <div className="flex flex-col gap-1 font-mono text-xs text-vh-ink-inverse">
-                  {userRunner.state.prints.map((entry) => (
-                    <div key={entry.id} className="whitespace-pre-wrap">
-                      {entry.message}
-                    </div>
-                  ))}
-                </div>
-              </Panel>
+                clearTone="dark"
+                clearLabel="CLEAR"
+              />
             )}
           </div>
 
@@ -439,12 +414,10 @@ function ChallengeWorkspace({ challenge }: { challenge: ChallengeDetail }) {
             </div>
 
             {referenceRunner.state.error && (
-              <div
-                role="alert"
-                className="border border-vh-danger bg-vh-danger-tint px-3 py-2 font-mono text-xs text-vh-danger"
-              >
-                Reference render error: {referenceRunner.state.error.message}
-              </div>
+              <AuthAlert
+                tone="danger"
+                message={`Reference render error: ${referenceRunner.state.error.message}`}
+              />
             )}
 
             <PlaybackControls

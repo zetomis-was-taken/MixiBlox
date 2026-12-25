@@ -24,7 +24,7 @@ function signOutLocallyOnce(): Promise<void> {
   return pendingSignOut;
 }
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly code: string;
   readonly status?: number;
   readonly details?: ApiErrorDetail[];
@@ -43,7 +43,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface ApiRequestOptions<T> {
+interface ApiRequestOptions<T> {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   headers?: HeadersInit;
@@ -62,7 +62,7 @@ async function parseJsonSafely(response: Response): Promise<unknown> {
   }
 }
 
-export async function apiRequest<T = void>(
+async function apiRequest<T = void>(
   path: string,
   options: ApiRequestOptions<T> = {},
 ): Promise<T> {

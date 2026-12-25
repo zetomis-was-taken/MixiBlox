@@ -1,12 +1,12 @@
 import {
   ListChallengesResponseSchema,
-  ListSubmissionsResponseSchema,
   type ChallengeSummary,
 } from "@mixiblox/shared";
 import { useCallback, useEffect, useState } from "react";
 import { api, isAbortError } from "../lib/api";
 import { fetchPassedSubmissions } from "../lib/challengeMeta";
 import { computeHomeStats, pickNextChallenges } from "../lib/homeData";
+import { listSubmissions } from "../lib/submissionMeta";
 import type { HomeDataState, HomeStats } from "../types/home";
 
 const INITIAL_STATS: HomeStats = {
@@ -41,10 +41,10 @@ export function useHomeData(): HomeDataState {
             schema: ListChallengesResponseSchema,
             signal,
           }),
-          api.get("/api/submissions?limit=1&sortBy=createdAt&order=desc", {
-            schema: ListSubmissionsResponseSchema,
+          listSubmissions(
+            { limit: 1, sortBy: "createdAt", order: "desc" },
             signal,
-          }),
+          ),
           fetchPassedSubmissions(signal),
         ]);
 

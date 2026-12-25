@@ -1,9 +1,7 @@
-import {
-  ChallengeDetailSchema,
-  type ChallengeDetail,
-} from "@mixiblox/shared";
+import type { ChallengeDetail } from "@mixiblox/shared";
 import { useCallback, useEffect, useState } from "react";
-import { api, isAbortError } from "../lib/api";
+import { isAbortError } from "../lib/api";
+import { fetchChallengeDetail } from "../lib/challengeMeta";
 import type { ChallengeDetailState } from "../types/workspace";
 
 export function useChallengeDetail(slug: string | undefined): ChallengeDetailState {
@@ -30,13 +28,7 @@ export function useChallengeDetail(slug: string | undefined): ChallengeDetailSta
       setLoading(true);
       setError(null);
       try {
-        const result = await api.get(
-          `/api/challenges/${encodeURIComponent(slug!)}`,
-          {
-            schema: ChallengeDetailSchema,
-            signal: controller.signal,
-          },
-        );
+        const result = await fetchChallengeDetail(slug!, controller.signal);
         if (controller.signal.aborted) return;
         setChallenge(result);
         setLoading(false);

@@ -8,6 +8,7 @@ import {
   Button,
   ErrorState,
   LoadingState,
+  Pagination,
   Panel,
 } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
@@ -148,33 +149,12 @@ export function ChallengesPage() {
             </section>
           )}
 
-          {totalPages > 1 && (
-            <nav
-              aria-label="Pagination"
-              className="flex items-center justify-between gap-4 border-t-2 border-vh-border-strong pt-4"
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => updateFilters({ page: page - 1 })}
-              >
-                &lt;&lt; PREV
-              </Button>
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] tabular-nums text-vh-ink">
-                PAGE {String(page).padStart(2, "0")} /{" "}
-                {String(totalPages).padStart(2, "0")}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => updateFilters({ page: page + 1 })}
-              >
-                NEXT &gt;&gt;
-              </Button>
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(nextPage) => updateFilters({ page: nextPage })}
+            ariaLabel="Pagination"
+          />
         </>
       )}
     </div>

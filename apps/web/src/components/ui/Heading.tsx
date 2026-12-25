@@ -1,39 +1,11 @@
 import { cn } from "../../lib/cn";
-import type {
-  HeadingLevel,
-  HeadingProps,
-  HeadingTone,
-  HeadingVariant,
-} from "../../types/ui";
-
-const VARIANT_CLASSES: Record<HeadingVariant, string> = {
-  display: "font-display font-extrabold uppercase tracking-[-0.02em]",
-  section: "font-display font-bold uppercase tracking-[-0.01em]",
-  card: "font-sans font-bold tracking-tight",
-  hud: "font-hud font-bold uppercase tracking-[0.12em]",
-  editorial: "font-editorial font-medium",
-};
-
-const VARIANT_DEFAULT_LEADING: Record<HeadingVariant, string> = {
-  display: "leading-[0.95]",
-  section: "leading-none",
-  card: "leading-snug",
-  hud: "leading-tight",
-  editorial: "leading-snug",
-};
-
-const LEVEL_SIZES: Record<HeadingLevel, string> = {
-  h1: "text-4xl sm:text-5xl",
-  h2: "text-2xl sm:text-3xl",
-  h3: "text-xl",
-  h4: "text-base",
-};
-
-const TONE_CLASSES: Record<HeadingTone, string | undefined> = {
-  light: "text-vh-ink",
-  dark: "text-vh-ink-inverse",
-  inherit: undefined,
-};
+import {
+  HEADING_DEFAULT_LEADING,
+  HEADING_LEVEL_SIZES,
+  HEADING_TONE_CLASSES,
+  HEADING_VARIANT_CLASSES,
+} from "../../lib/uiStyles";
+import type { HeadingProps } from "../../types/ui";
 
 export function Heading({
   as = "h2",
@@ -53,13 +25,13 @@ export function Heading({
       ? "text-6xl sm:text-8xl leading-[0.9]"
       : size === "lg"
         ? "text-4xl sm:text-5xl leading-none"
-        : cn(variant === "hud" ? "text-xs" : LEVEL_SIZES[as], VARIANT_DEFAULT_LEADING[variant]);
+        : cn(variant === "hud" ? "text-xs" : HEADING_LEVEL_SIZES[as], HEADING_DEFAULT_LEADING[variant]);
 
   const headingElement = (
     <Tag
       className={cn(
-        VARIANT_CLASSES[variant],
-        TONE_CLASSES[tone],
+        HEADING_VARIANT_CLASSES[variant],
+        HEADING_TONE_CLASSES[tone],
         sizeClass,
         className,
       )}

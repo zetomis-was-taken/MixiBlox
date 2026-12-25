@@ -1,46 +1,6 @@
 import { cn } from "../../lib/cn";
-import type { PanelProps, PanelVariant } from "../../types/ui";
-
-const VARIANT_STYLES: Record<
-  PanelVariant,
-  {
-    surface: string;
-    rectBorder: string;
-    chamferFrame: string;
-    chamferBg: string;
-  }
-> = {
-  canvas: {
-    surface: "bg-vh-canvas text-vh-ink",
-    rectBorder: "border border-vh-border",
-    chamferFrame: "vh-chamfer-frame-1",
-    chamferBg: "bg-vh-border",
-  },
-  surface: {
-    surface: "bg-vh-surface text-vh-ink",
-    rectBorder: "border border-vh-border",
-    chamferFrame: "vh-chamfer-frame-1",
-    chamferBg: "bg-vh-border",
-  },
-  active: {
-    surface: "bg-vh-canvas text-vh-ink",
-    rectBorder: "border-2 border-vh-teal",
-    chamferFrame: "vh-chamfer-frame",
-    chamferBg: "bg-vh-teal",
-  },
-  strong: {
-    surface: "bg-vh-canvas text-vh-ink",
-    rectBorder: "border-2 border-vh-border-strong",
-    chamferFrame: "vh-chamfer-frame",
-    chamferBg: "bg-vh-border-strong",
-  },
-  obsidian: {
-    surface: "bg-vh-ink-surface text-vh-ink-inverse",
-    rectBorder: "border-2 border-vh-border-strong",
-    chamferFrame: "vh-chamfer-frame",
-    chamferBg: "bg-vh-border-strong",
-  },
-};
+import { PANEL_VARIANT_STYLES } from "../../lib/uiStyles";
+import type { PanelProps } from "../../types/ui";
 
 export function Panel({
   variant = "canvas",
@@ -54,7 +14,7 @@ export function Panel({
 }: PanelProps) {
   const isDark = variant === "obsidian";
   const hasHeader = Boolean(code || headerRight);
-  const styles = VARIANT_STYLES[variant];
+  const styles = PANEL_VARIANT_STYLES[variant];
 
   const content = (
     <>

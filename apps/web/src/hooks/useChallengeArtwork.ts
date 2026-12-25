@@ -19,13 +19,14 @@ export function useChallengeArtwork(
 
   useEffect(() => {
     let active = true;
+    const cachedUpdates: Record<string, string> = {};
+    let hasCachedUpdates = false;
 
     for (const ch of challenges) {
       const cached = getCachedShaderArtwork(ch.slug);
       if (cached) {
-        setArtworkMap((prev) =>
-          prev[ch.slug] === cached ? prev : { ...prev, [ch.slug]: cached },
-        );
+        cachedUpdates[ch.slug] = cached;
+        hasCachedUpdates = true;
         continue;
       }
 
@@ -34,6 +35,19 @@ export function useChallengeArtwork(
         setArtworkMap((prev) =>
           prev[slug] === url ? prev : { ...prev, [slug]: url },
         );
+      });
+    }
+
+    if (hasCachedUpdates) {
+      setArtworkMap((prev) => {
+        let changed = false;
+        for (const slug in cachedUpdates) {
+          if (prev[slug] !== cachedUpdates[slug]) {
+            changed = true;
+            break;
+          }
+        }
+        return changed ? { ...prev, ...cachedUpdates } : prev;
       });
     }
 

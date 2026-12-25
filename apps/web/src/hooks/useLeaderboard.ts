@@ -6,6 +6,7 @@ import {
 } from "@mixiblox/shared";
 import { useCallback, useEffect, useState } from "react";
 import { isAbortError } from "../lib/api";
+import { getNextSortOrder } from "../lib/challengesData";
 import { fetchChallengeLeaderboard } from "../lib/leaderboardData";
 import type { LeaderboardState } from "../types/workspace";
 
@@ -15,29 +16,37 @@ export function useLeaderboard(
 ): LeaderboardState {
   const [sortBy, setSortByState] = useState<LeaderboardSortBy>("codeLength");
   const [order, setOrder] = useState<SortOrder>("asc");
-  const [page, setPage] = useState(1);
+  const [pageState, setPageState] = useState({ slug, page: 1 });
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [requestId, setRequestId] = useState(0);
 
-  const setSortBy = useCallback((nextSortBy: LeaderboardSortBy) => {
-    setSortByState(nextSortBy);
-    setPage(1);
-  }, []);
+  const page = pageState.slug === slug ? pageState.page : 1;
+
+  const setPage = useCallback(
+    (nextPage: number) => {
+      setPageState({ slug, page: nextPage });
+    },
+    [slug],
+  );
+
+  const setSortBy = useCallback(
+    (nextSortBy: LeaderboardSortBy) => {
+      setSortByState(nextSortBy);
+      setPageState({ slug, page: 1 });
+    },
+    [slug],
+  );
 
   const toggleOrder = useCallback(() => {
-    setOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-    setPage(1);
-  }, []);
+    setOrder((prev) => getNextSortOrder(prev));
+    setPageState({ slug, page: 1 });
+  }, [slug]);
 
   const retry = useCallback(() => {
     setRequestId((prev) => prev + 1);
   }, []);
-
-  useEffect(() => {
-    setPage(1);
-  }, [slug]);
 
   useEffect(() => {
     const controller = new AbortController();

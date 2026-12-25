@@ -1,37 +1,30 @@
 import { MAX_SOURCE_SIZE_BYTES } from "@mixiblox/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { AuthAlert } from "../components/auth/AuthAlert";
 import {
   LuaCodeEditor,
   PlaybackControls,
+  PrintConsole,
   ShaderCanvas,
   ShaderReferenceBar,
 } from "../components/shader";
 import { Badge, Button, Heading, Panel } from "../components/ui";
 import { useLuaRunner } from "../hooks/useLuaRunner";
 import {
+  RUNNER_STATUS_BADGE,
   SANDBOX_TEMPLATES,
   STARTER_LUA_CODE,
   countUtf8Bytes,
-  isSourceTooLarge,
+  parseSandboxRouteState,
+  toShaderFilename,
 } from "../lib/luaWorkerProtocol";
 
 export function SandboxPage() {
   const location = useLocation();
-  const routeState =
-    typeof location.state === "object" && location.state !== null
-      ? (location.state as Record<string, unknown>)
-      : null;
-
-  const incomingCode =
-    typeof routeState?.luaCode === "string" && routeState.luaCode.length > 0
-      ? routeState.luaCode
-      : null;
-  const incomingTitle =
-    typeof routeState?.title === "string" && routeState.title.trim().length > 0
-      ? routeState.title.trim()
-      : null;
+  const { incomingCode, incomingTitle } = parseSandboxRouteState(
+    location.state,
+  );
 
   const initialCode = incomingCode ?? STARTER_LUA_CODE;
   const title = incomingTitle ?? "LUA SANDBOX";
@@ -114,16 +107,9 @@ export function SandboxPage() {
     insertRef.current?.(text);
   }, []);
 
-  const byteCount = countUtf8Bytes(code);
-  const tooLarge = isSourceTooLarge(code);
-  const statusVariant =
-    state.status === "error"
-      ? "danger"
-      : state.status === "ready"
-        ? "success"
-        : state.status === "loading"
-          ? "amber-tint"
-          : "neutral";
+  const byteCount = useMemo(() => countUtf8Bytes(code), [code]);
+  const tooLarge = byteCount > MAX_SOURCE_SIZE_BYTES;
+  const statusVariant = RUNNER_STATUS_BADGE[state.status];
 
   return (
     <div className="flex flex-col gap-6">
@@ -210,7 +196,7 @@ export function SandboxPage() {
               label="OUTPUT"
               scale={5}
               showDownload
-              downloadFilename={`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "shader"}.png`}
+              downloadFilename={toShaderFilename(title)}
               emptyLabel={state.status === "loading" ? "LOADING..." : "NO FRAME"}
             />
 
@@ -241,33 +227,11 @@ export function SandboxPage() {
             />
           )}
 
-          <Panel
-            code="CONSOLE // PRINT"
-            headerRight={
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={state.prints.length === 0}
-                onClick={clearPrints}
-                className="min-h-6 px-2 text-[10px]"
-              >
-                Clear
-              </Button>
-            }
-            bodyClassName="p-3 bg-vh-ink-surface text-vh-ink-inverse font-mono text-xs max-h-48 overflow-y-auto"
-          >
-            {state.prints.length === 0 ? (
-              <p className="text-vh-ink-muted">No print output.</p>
-            ) : (
-              <ul className="flex flex-col gap-1">
-                {state.prints.map((entry) => (
-                  <li key={entry.id} className="whitespace-pre-wrap break-words">
-                    {entry.message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+          <PrintConsole
+            prints={state.prints}
+            onClear={clearPrints}
+            emptyMessage="No print output."
+          />
         </div>
       </div>
     </div>

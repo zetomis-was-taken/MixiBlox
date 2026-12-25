@@ -33,7 +33,7 @@ interface ButtonBaseProps extends ComponentPropsWithoutRef<"button"> {
 
 export type ButtonProps = ButtonBaseProps & ButtonVariantProps;
 
-export type InputEmphasis = "default" | "strong";
+type InputEmphasis = "default" | "strong";
 
 export interface InputProps extends ComponentPropsWithoutRef<"input"> {
   label?: string;
@@ -45,7 +45,7 @@ export interface InputProps extends ComponentPropsWithoutRef<"input"> {
 export type HeadingLevel = "h1" | "h2" | "h3" | "h4";
 export type HeadingVariant = "display" | "section" | "card" | "hud" | "editorial";
 export type HeadingTone = UiTone | "inherit";
-export type HeadingSize = "default" | "lg" | "hero";
+type HeadingSize = "default" | "lg" | "hero";
 
 export interface HeadingProps extends ComponentPropsWithoutRef<"h1"> {
   as?: HeadingLevel;
@@ -88,7 +88,7 @@ export interface PanelProps extends ComponentPropsWithoutRef<"div"> {
   bodyClassName?: string;
 }
 
-export type DividerVariant = "hairline" | "strong" | "hazard";
+type DividerVariant = "hairline" | "strong" | "hazard";
 
 export interface DividerProps extends ComponentPropsWithoutRef<"div"> {
   variant?: DividerVariant;
@@ -125,4 +125,25 @@ export interface BrandMarkProps {
   onClick?: () => void;
   className?: string;
   logoHeight?: number;
+}
+
+export interface PaginationProps {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  ariaLabel: string;
+  className?: string;
+}
+
+export interface SegmentedFilterOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export interface SegmentedFilterProps<T extends string> {
+  label: string;
+  options: readonly SegmentedFilterOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  className?: string;
 }

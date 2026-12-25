@@ -6,6 +6,7 @@ export { ErrorState } from "./ErrorState";
 export { Heading } from "./Heading";
 export { Input } from "./Input";
 export { LoadingState } from "./LoadingState";
-export { Logo } from "./Logo";
+export { Pagination } from "./Pagination";
 export { Panel } from "./Panel";
 export { RankBadge } from "./RankBadge";
+export { SegmentedFilter } from "./SegmentedFilter";

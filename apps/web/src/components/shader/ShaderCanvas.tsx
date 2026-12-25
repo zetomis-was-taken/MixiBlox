@@ -26,11 +26,7 @@ export function ShaderCanvas({
       return;
     }
 
-    if (
-      !imageDataRef.current ||
-      imageDataRef.current.width !== GRID_WIDTH ||
-      imageDataRef.current.height !== GRID_HEIGHT
-    ) {
+    if (!imageDataRef.current) {
       imageDataRef.current = ctx.createImageData(GRID_WIDTH, GRID_HEIGHT);
     }
 

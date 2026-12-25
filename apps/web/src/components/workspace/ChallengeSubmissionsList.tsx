@@ -1,20 +1,16 @@
-import type { ListSubmissionsResponse, Submission } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
-import { useSubmissionRealtime } from "../../hooks/useSubmissionRealtime";
-import { isAbortError } from "../../lib/api";
+import { useChallengeSubmissions } from "../../hooks/useChallengeSubmissions";
 import { buttonClassName } from "../../lib/buttonStyles";
 import {
   formatCodeBytes,
   formatExecutionMs,
   formatMatchPercent,
   formatSubmissionDate,
-  listSubmissions,
 } from "../../lib/submissionMeta";
 import type { ChallengeSubmissionsListProps } from "../../types/workspace";
 import { SubmissionStatusBadge } from "../submissions/SubmissionStatusBadge";
-import { Button, ErrorState, LoadingState, Panel } from "../ui";
+import { ErrorState, LoadingState, Pagination, Panel } from "../ui";
 
 export function ChallengeSubmissionsList({
   challengeId,
@@ -22,71 +18,8 @@ export function ChallengeSubmissionsList({
 }: ChallengeSubmissionsListProps) {
   const { user } = useAuth();
   const location = useLocation();
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<ListSubmissionsResponse | null>(null);
-  const [loading, setLoading] = useState(Boolean(user));
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
-
-  const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
-
-  const handleRealtimeUpdate = useCallback(
-    (submission: Submission) => {
-      if (submission.challengeId === challengeId) {
-        setRequestId((prev) => prev + 1);
-      }
-    },
-    [challengeId],
-  );
-
-  useSubmissionRealtime({
-    userId: user?.id,
-    enabled: Boolean(user),
-    onUpdate: handleRealtimeUpdate,
-  });
-
-  useEffect(() => {
-    setPage(1);
-  }, [challengeId]);
-
-  useEffect(() => {
-    if (!user) {
-      setData(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await listSubmissions(
-          { challengeId, limit: 10, page },
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
-        setData(result);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load submissions",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [user, challengeId, page, refreshKey, requestId]);
+  const { loading, error, data, page, setPage, retry } =
+    useChallengeSubmissions(challengeId, user?.id, refreshKey);
 
   if (!user) {
     return (
@@ -183,33 +116,12 @@ export function ChallengeSubmissionsList({
         </table>
       </div>
 
-      {data.totalPages > 1 && (
-        <nav
-          aria-label="Submissions pagination"
-          className="flex items-center justify-between gap-4 border-t-2 border-vh-border-strong pt-4"
-        >
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            &lt;&lt; PREV
-          </Button>
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] tabular-nums text-vh-ink">
-            PAGE {String(page).padStart(2, "0")} /{" "}
-            {String(data.totalPages).padStart(2, "0")}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page >= data.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            NEXT &gt;&gt;
-          </Button>
-        </nav>
-      )}
+      <Pagination
+        page={page}
+        totalPages={data.totalPages}
+        onPageChange={setPage}
+        ariaLabel="Submissions pagination"
+      />
     </div>
   );
 }

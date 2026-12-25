@@ -3,7 +3,12 @@ import {
   LUA_MATH_SHORTCUTS,
   MAX_SOURCE_SIZE_BYTES,
 } from "@mixiblox/lua-runtime";
-import type { LuaDocEntry, ShaderTemplate } from "../types/shader";
+import type {
+  LuaDocEntry,
+  ShaderRunnerStatus,
+  ShaderTemplate,
+} from "../types/shader";
+import type { BadgeVariant } from "../types/ui";
 
 const utf8Encoder = new TextEncoder();
 
@@ -155,6 +160,38 @@ export function countUtf8Bytes(text: string): number {
 
 export function formatFrameTime(t: number): string {
   return `${t.toFixed(2)}s`;
+}
+
+export const RUNNER_STATUS_BADGE: Record<ShaderRunnerStatus, BadgeVariant> = {
+  idle: "neutral",
+  loading: "amber-tint",
+  ready: "success",
+  error: "danger",
+};
+
+export function parseSandboxRouteState(state: unknown): {
+  incomingCode: string | null;
+  incomingTitle: string | null;
+} {
+  const routeState =
+    typeof state === "object" && state !== null
+      ? (state as Record<string, unknown>)
+      : null;
+
+  const incomingCode =
+    typeof routeState?.luaCode === "string" && routeState.luaCode.length > 0
+      ? routeState.luaCode
+      : null;
+  const incomingTitle =
+    typeof routeState?.title === "string" && routeState.title.trim().length > 0
+      ? routeState.title.trim()
+      : null;
+
+  return { incomingCode, incomingTitle };
+}
+
+export function toShaderFilename(title: string): string {
+  return `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "shader"}.png`;
 }
 
 export function isSourceTooLarge(code: string): boolean {

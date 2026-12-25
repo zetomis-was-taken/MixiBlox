@@ -7,12 +7,14 @@ import {
   ErrorState,
   Heading,
   LoadingState,
+  Pagination,
   Panel,
 } from "../components/ui";
 import { useSubmissionsData } from "../hooks/useSubmissionsData";
 import { buttonClassName } from "../lib/buttonStyles";
 import {
   DEFAULT_SUBMISSION_FILTERS,
+  hasSubmissionFilters,
   parseSubmissionFilters,
   serializeSubmissionFilters,
 } from "../lib/submissionMeta";
@@ -26,11 +28,7 @@ export function SubmissionsPage() {
     [searchParams],
   );
 
-  const hasActiveFilters =
-    filters.status !== DEFAULT_SUBMISSION_FILTERS.status ||
-    filters.challengeId.trim().length > 0 ||
-    filters.sortBy !== DEFAULT_SUBMISSION_FILTERS.sortBy ||
-    filters.order !== DEFAULT_SUBMISSION_FILTERS.order;
+  const hasActiveFilters = hasSubmissionFilters(filters);
 
   const { loading, error, items, total, totalPages, page, retry } =
     useSubmissionsData(filters);
@@ -102,33 +100,12 @@ export function SubmissionsPage() {
         <>
           <SubmissionsTable items={items} />
 
-          {totalPages > 1 && (
-            <nav
-              aria-label="Pagination"
-              className="flex items-center justify-between gap-4 border-t-2 border-vh-border-strong pt-4"
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => updateFilters({ page: page - 1 })}
-              >
-                &lt;&lt; PREV
-              </Button>
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] tabular-nums text-vh-ink">
-                PAGE {String(page).padStart(2, "0")} /{" "}
-                {String(totalPages).padStart(2, "0")}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => updateFilters({ page: page + 1 })}
-              >
-                NEXT &gt;&gt;
-              </Button>
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(nextPage) => updateFilters({ page: nextPage })}
+            ariaLabel="Pagination"
+          />
         </>
       )}
     </div>

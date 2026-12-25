@@ -20,6 +20,7 @@ import type {
 } from "../types/submission";
 import type { BadgeVariant } from "../types/ui";
 import { api } from "./api";
+import { isOneOf } from "./challengesData";
 
 export const SUBMISSION_STATUS_BADGE: Record<SubmissionStatus, BadgeVariant> = {
   PENDING: "amber-tint",
@@ -61,11 +62,13 @@ const VALID_STATUS_FILTERS: readonly SubmissionStatusFilter[] = [
   ...SUBMISSION_STATUSES,
 ];
 
-function isOneOf<T extends string>(
-  values: readonly T[],
-  raw: string | null,
-): raw is T {
-  return raw !== null && values.includes(raw as T);
+export function hasSubmissionFilters(filters: SubmissionFilters): boolean {
+  return (
+    filters.status !== DEFAULT_SUBMISSION_FILTERS.status ||
+    filters.challengeId.trim().length > 0 ||
+    filters.sortBy !== DEFAULT_SUBMISSION_FILTERS.sortBy ||
+    filters.order !== DEFAULT_SUBMISSION_FILTERS.order
+  );
 }
 
 export function parseSubmissionFilters(

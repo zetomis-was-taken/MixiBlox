@@ -6,9 +6,9 @@ import {
   SIDEBAR_ITEM_BASE,
   getSidebarLinkClass,
 } from "../../lib/homeData";
-import type { AppNavIconId } from "../../types/home";
+import type { AppNavIconProps } from "../../types/home";
 
-function NavIcon({ id }: { id: AppNavIconId }) {
+function NavIcon({ id }: AppNavIconProps) {
   switch (id) {
     case "sandbox":
       return (

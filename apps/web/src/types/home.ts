@@ -13,6 +13,10 @@ export interface AppNavItem {
   to: string;
 }
 
+export interface AppNavIconProps {
+  id: AppNavIconId;
+}
+
 export interface HomeStats {
   passedCount: number;
   totalChallenges: number;

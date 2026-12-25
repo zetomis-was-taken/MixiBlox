@@ -2,7 +2,7 @@ import {
   ListChallengesResponseSchema,
   type ChallengeSummary,
 } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, isAbortError } from "../lib/api";
 import { fetchPassedSubmissions } from "../lib/challengeMeta";
 import {
@@ -60,6 +60,12 @@ export function useChallengesData(
   const [totalPages, setTotalPages] = useState(0);
   const [passedIds, setPassedIds] = useState<ReadonlySet<string>>(EMPTY_SET);
   const [requestId, setRequestId] = useState(0);
+  const catalogCacheRef = useRef<{
+    key: string;
+    items: ChallengeSummary[];
+    total: number;
+    passedIds: ReadonlySet<string>;
+  } | null>(null);
 
   const retry = useCallback(() => {
     setRequestId((prev) => prev + 1);
@@ -72,6 +78,32 @@ export function useChallengesData(
     const { signal } = controller;
 
     async function load() {
+      const cacheKey = `${isAuthenticated}:${requestId}:${filters.sortBy}:${filters.order}`;
+
+      if (filtering && catalogCacheRef.current?.key === cacheKey) {
+        const cached = catalogCacheRef.current;
+        const filtered = filterAndSortChallenges(
+          cached.items,
+          filters,
+          cached.passedIds,
+        );
+        const nextTotalPages = Math.ceil(
+          filtered.length / CHALLENGE_PAGE_LIMIT,
+        );
+        const clampedPage =
+          nextTotalPages > 0 ? Math.min(filters.page, nextTotalPages) : 1;
+        const start = (clampedPage - 1) * CHALLENGE_PAGE_LIMIT;
+
+        setPassedIds(cached.passedIds);
+        setTotalCatalogCount(cached.total);
+        setTotal(filtered.length);
+        setTotalPages(nextTotalPages);
+        setItems(filtered.slice(start, start + CHALLENGE_PAGE_LIMIT));
+        setError(null);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       setError(null);
 
@@ -88,6 +120,12 @@ export function useChallengesData(
           if (signal.aborted) return;
 
           const nextPassedIds = new Set(passedSubs.map((sub) => sub.challengeId));
+          catalogCacheRef.current = {
+            key: cacheKey,
+            items: catalog.items,
+            total: catalog.total,
+            passedIds: nextPassedIds,
+          };
           const filtered = filterAndSortChallenges(
             catalog.items,
             filters,

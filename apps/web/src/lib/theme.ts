@@ -1,8 +1,8 @@
 import type { ThemeMode } from "../types/theme";
 
-export const THEME_STORAGE_KEY = "mixiblox:theme";
+const THEME_STORAGE_KEY = "mixiblox:theme";
 
-export function readStoredTheme(): ThemeMode | null {
+function readStoredTheme(): ThemeMode | null {
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     return raw === "light" || raw === "dark" ? raw : null;

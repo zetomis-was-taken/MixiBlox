@@ -1,12 +1,7 @@
 import { cn } from "../../lib/cn";
+import type { AuthAlertProps } from "../../types/auth";
 
-export function AuthAlert({
-  tone,
-  message,
-}: {
-  tone: "danger" | "success";
-  message: string;
-}) {
+export function AuthAlert({ tone, message }: AuthAlertProps) {
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}

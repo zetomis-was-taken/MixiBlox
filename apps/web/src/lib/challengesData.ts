@@ -26,7 +26,7 @@ const DIFFICULTY_RANK: Record<Difficulty, number> = {
   hard: 2,
 };
 
-export const SORT_FIELD_LABELS: Record<ChallengeSortBy, string> = {
+const SORT_FIELD_LABELS: Record<ChallengeSortBy, string> = {
   orderIndex: "CATALOG",
   title: "TITLE",
   difficulty: "RATING",
@@ -72,7 +72,7 @@ export const DEFAULT_CHALLENGE_FILTERS: ChallengeFilters = {
   view: "grid",
 };
 
-function isOneOf<T extends string>(
+export function isOneOf<T extends string>(
   values: readonly T[],
   raw: string | null,
 ): raw is T {
@@ -210,7 +210,7 @@ export function filterAndSortChallenges(
   });
 }
 
-export interface PosterFallbackStyle {
+interface PosterFallbackStyle {
   bgClass: string;
   accentClass: string;
   textClass: string;

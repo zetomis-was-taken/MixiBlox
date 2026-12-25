@@ -44,12 +44,6 @@ export function AvatarUploadSection({
   async function handleUpload() {
     if (!selectedFile) return;
 
-    const validationError = validateAvatarFile(selectedFile);
-    if (validationError) {
-      setFeedback({ type: "error", message: validationError });
-      return;
-    }
-
     setUploading(true);
     setFeedback(null);
     try {
