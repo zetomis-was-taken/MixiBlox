@@ -1,10 +1,8 @@
 import { Link, useLocation } from "react-router";
 import type { AuthPageShellProps } from "../../types/auth";
-import { Badge, BrandMark, Heading, Panel } from "../ui";
+import { BrandMark, Heading, Panel } from "../ui";
 
 export function AuthPageShell({
-  code,
-  badge,
   title,
   subtitle,
   footerText,
@@ -20,8 +18,6 @@ export function AuthPageShell({
 
       <Panel
         variant="strong"
-        code={code}
-        headerRight={<Badge variant="teal">{badge}</Badge>}
         className="w-full max-w-md"
         bodyClassName="p-6 flex flex-col gap-5"
       >

@@ -53,8 +53,6 @@ export function LoginPage() {
 
   return (
     <AuthPageShell
-      code="AUTH // LOGIN"
-      badge="SIGN IN"
       title="LOGIN"
       subtitle="Sign in with your email and password."
       footerText="No account yet?"

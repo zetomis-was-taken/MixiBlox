@@ -65,8 +65,6 @@ export function RegisterPage() {
 
   return (
     <AuthPageShell
-      code="AUTH // REGISTER"
-      badge="NEW USER"
       title="REGISTER"
       subtitle="Create an account with your email and password."
       footerText="Already have an account?"

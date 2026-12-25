@@ -27,8 +27,6 @@ export interface AuthRedirectState {
 }
 
 export interface AuthPageShellProps {
-  code: string;
-  badge: string;
   title: string;
   subtitle: string;
   footerText: string;
