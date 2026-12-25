@@ -3,7 +3,6 @@ import type {
   FunWordTile,
   InspirationItem,
   LandingNavItem,
-  WhatWordmarkLetter,
   WhyTileMotion,
   WipeDirection,
 } from "../types/landing";
@@ -26,17 +25,6 @@ export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
     label: "inspiraTION",
     featured: true,
   },
-];
-
-export const WHAT_WORDMARK_LETTERS: readonly WhatWordmarkLetter[] = [
-  { char: "M", className: "font-display font-extrabold" },
-  { char: "i", className: "font-editorial font-medium italic text-[0.9em]" },
-  { char: "X", className: "font-pixel font-bold text-[0.72em]" },
-  { char: "I", className: "font-hud font-bold text-[0.88em]" },
-  { char: "B", className: "font-editorial font-bold text-[0.88em]" },
-  { char: "L", className: "font-mono font-bold text-[0.84em]" },
-  { char: "ロ", className: "font-jp-pixel font-normal text-[0.86em]" },
-  { char: "X", className: "font-display font-extrabold" },
 ];
 
 export const WHAT_TAGLINE_LINES = [

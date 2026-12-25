@@ -57,11 +57,6 @@ export interface LandingIntroOverlayProps {
   onFinish: () => void;
 }
 
-export interface WhatWordmarkLetter {
-  char: string;
-  className: string;
-}
-
 export interface LandingOutletContext {
   landingIntroDone: boolean;
 }

@@ -11,7 +11,6 @@ import {
   WHAT_TAGLINE_LINES,
   WHAT_TAGLINE_STEP_MS,
   WHAT_WANT_START_MS,
-  WHAT_WORDMARK_LETTERS,
   WHAT_WORDMARK_START_MS,
   createWhatPaletteDelays,
 } from "../../lib/landingData";
@@ -63,9 +62,8 @@ export function WhatSection({
         <div className="flex w-full max-w-[38rem] flex-col gap-6 sm:gap-8 lg:ml-auto">
           <div className="flex flex-col gap-3 sm:gap-4">
             <h1
-              aria-label="MIXIBLOX"
               className={cn(
-                "flex flex-wrap items-baseline gap-x-[0.03em] text-[clamp(3.75rem,9vw,7.25rem)] leading-[0.85] text-vh-ink lg:justify-end",
+                "font-editorial text-[clamp(3.25rem,8vw,6.25rem)] font-bold uppercase leading-[0.9] tracking-[0.02em] text-vh-ink lg:text-right",
                 isHidden && "opacity-0",
                 shouldAnimate && "vh-what-wordmark-wipe",
               )}
@@ -75,15 +73,7 @@ export function WhatSection({
                   : undefined
               }
             >
-              {WHAT_WORDMARK_LETTERS.map((letter, index) => (
-                <span
-                  key={index}
-                  aria-hidden="true"
-                  className={letter.className}
-                >
-                  {letter.char}
-                </span>
-              ))}
+              MIXIBLOX
             </h1>
 
             <div
