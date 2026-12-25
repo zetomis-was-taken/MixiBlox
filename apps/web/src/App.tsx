@@ -4,10 +4,7 @@ import { GuestRoute } from "./components/GuestRoute";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ProtectRoute } from "./components/ProtectRoute";
 import { LoadingState } from "./components/ui";
-
-const LandingPage = lazy(() =>
-  import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })),
-);
+import { LandingPage } from "./pages/LandingPage";
 const LoginPage = lazy(() =>
   import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );

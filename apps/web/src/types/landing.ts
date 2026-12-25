@@ -51,3 +51,18 @@ export interface WhyFunWallProps {
   canStart: boolean;
   onAnimationComplete: () => void;
 }
+
+export interface LandingIntroOverlayProps {
+  ready: boolean;
+  onFinish: () => void;
+}
+
+export interface LandingOutletContext {
+  landingIntroDone: boolean;
+}
+
+export interface WhatSectionProps {
+  canStart: boolean;
+  hasPlayed: boolean;
+  onAnimationComplete: () => void;
+}

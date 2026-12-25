@@ -167,6 +167,14 @@ export const FUN_WALL_TILES: readonly FunWordTile[] = FUN_WORD_SEEDS.map(
   }),
 );
 
+export const LANDING_INTRO_HOLD_MS = 1500;
+export const LANDING_INTRO_FADE_OUT_MS = 600;
+
+export const WHAT_REVEAL_STEP_MS = 140;
+export const WHAT_REVEAL_DURATION_MS = 450;
+export const WHAT_REVEAL_TOTAL_MS =
+  WHAT_REVEAL_STEP_MS * 2 + WHAT_REVEAL_DURATION_MS;
+
 export const WHY_INTRO_WORDS = ["LIFE", "SHOULD", "BE"] as const;
 export const WHY_INTRO_INITIAL_DELAY_MS = 200;
 export const WHY_INTRO_STEP_MS = 380;
