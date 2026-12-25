@@ -14,7 +14,7 @@ export function LandingSidebar({
   return (
     <aside className="flex flex-col justify-between bg-vh-ink-surface text-vh-ink-inverse border-b-2 lg:border-b-0 lg:border-r-2 border-vh-ink-inverse lg:h-screen lg:overflow-y-auto">
       <div>
-        <div className="border-b-2 border-vh-ink-inverse px-6 py-5">
+        <div className="px-6 py-5">
           <BrandMark
             tone="dark"
             to={null}
@@ -77,7 +77,7 @@ export function LandingSidebar({
         </nav>
       </div>
 
-      <div className="border-t-2 border-vh-ink-inverse px-4 py-5 flex flex-col gap-3">
+      <div className="px-4 py-5 flex flex-col gap-3">
         <Link
           to="/login"
           className={buttonClassName({
