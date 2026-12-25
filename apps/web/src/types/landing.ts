@@ -1,11 +1,10 @@
-export type LandingSectionId = "what" | "why" | "inspiration";
+export type LandingSectionId = "what" | "why";
 
 export interface LandingNavItem {
   id: LandingSectionId;
   label: string;
   subheading?: string;
   subheadingFontClass?: string;
-  featured?: boolean;
 }
 
 export interface FunWordSeed {
@@ -20,13 +19,6 @@ export interface FunWordTile {
   fontClass: string;
   sizeClass: string;
   toneClass: string;
-}
-
-export interface InspirationItem {
-  tag: string;
-  title: string;
-  summary: string;
-  accent: "amber" | "teal";
 }
 
 export interface LandingSidebarProps {

@@ -1,7 +1,6 @@
 import type {
   FunWordSeed,
   FunWordTile,
-  InspirationItem,
   LandingNavItem,
   WhyTileMotion,
   WipeDirection,
@@ -20,11 +19,6 @@ export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
     subheading: "なぜ？楽しい",
     subheadingFontClass: "font-jp-pixel",
   },
-  {
-    id: "inspiration",
-    label: "inspiraTION",
-    featured: true,
-  },
 ];
 
 export const WHAT_TAGLINE_LINES = [
@@ -37,23 +31,6 @@ export const WHAT_PARAGRAPH_WORDS =
   "There is a canvas of 64 by 64 pixels. Paint for yourself, or paint with others. Either way, the choice is ultimately yours for what you want to paint.".split(
     " ",
   );
-
-export const INSPIRATION_ITEMS: readonly InspirationItem[] = [
-  {
-    tag: "FANTASY CONSOLE",
-    title: "PICO-8",
-    summary:
-      "Proved that strict, playful constraints—a tiny pixel screen, a fixed 16-color palette, and lightweight Lua scripting—unlock endless visual creativity.",
-    accent: "amber",
-  },
-  {
-    tag: "INTERACTIVE SHADERS",
-    title: "SHADER ACADEMY",
-    summary:
-      "Turned fragment shader mathematics into bite-sized visual puzzles where thinking per-pixel with (x, y, t) builds real intuition frame by frame.",
-    accent: "teal",
-  },
-];
 
 const FUN_WORD_SEEDS: readonly FunWordSeed[] = [
   { text: "FUN", lang: "en", fontClass: "font-display font-extrabold" },

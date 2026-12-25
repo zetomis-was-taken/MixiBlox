@@ -2,7 +2,6 @@ import "@fontsource/dotgothic16/400.css";
 import { useCallback, useState } from "react";
 import { useOutletContext } from "react-router";
 import {
-  InspirationSection,
   LandingSidebar,
   WhatSection,
   WhySection,
@@ -47,7 +46,6 @@ export function LandingPage() {
             onAnimationComplete={handleWhyAnimationComplete}
           />
         )}
-        {activeSection === "inspiration" && <InspirationSection />}
       </main>
     </div>
   );
