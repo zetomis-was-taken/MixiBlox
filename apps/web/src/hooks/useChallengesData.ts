@@ -50,8 +50,9 @@ async function fetchAllChallenges(
 
 export function useChallengesData(
   filters: ChallengeFilters,
-  isAuthenticated: boolean,
+  userId: string | undefined,
 ): ChallengesDataState {
+  const isAuthenticated = Boolean(userId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<ChallengeSummary[]>([]);
@@ -78,7 +79,7 @@ export function useChallengesData(
     const { signal } = controller;
 
     async function load() {
-      const cacheKey = `${isAuthenticated}:${requestId}:${filters.sortBy}:${filters.order}`;
+      const cacheKey = `${userId ?? "anon"}:${requestId}:${filters.sortBy}:${filters.order}`;
 
       if (filtering && catalogCacheRef.current?.key === cacheKey) {
         const cached = catalogCacheRef.current;
@@ -190,6 +191,7 @@ export function useChallengesData(
     filters.status,
     isAuthenticated,
     requestId,
+    userId,
   ]);
 
   const effectivePage = totalPages > 0 ? Math.min(filters.page, totalPages) : 1;

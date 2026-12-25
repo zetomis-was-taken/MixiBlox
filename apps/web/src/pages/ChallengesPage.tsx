@@ -45,7 +45,7 @@ export function ChallengesPage() {
     page,
     passedIds,
     retry,
-  } = useChallengesData(filters, isAuthenticated);
+  } = useChallengesData(filters, user?.id);
 
   const artworkMap = useChallengeArtwork(items);
 

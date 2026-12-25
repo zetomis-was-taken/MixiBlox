@@ -62,4 +62,5 @@ export interface SubmissionsFiltersProps {
 
 export interface SubmissionsTableProps {
   items: SubmissionSummary[];
+  showChallenge?: boolean;
 }
