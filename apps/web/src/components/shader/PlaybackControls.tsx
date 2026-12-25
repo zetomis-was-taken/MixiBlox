@@ -1,3 +1,5 @@
+import { Button as BaseButton } from "@base-ui/react/button";
+import { Slider } from "@base-ui/react/slider";
 import { cn } from "../../lib/cn";
 import { formatFrameTime } from "../../lib/luaWorkerProtocol";
 import type { PlaybackControlsProps } from "../../types/shader";
@@ -24,7 +26,7 @@ export function PlaybackControls({
     >
       {isAnimated && (
         <div className="flex items-center gap-2">
-          <button
+          <BaseButton
             type="button"
             onClick={onTogglePlay}
             className={cn(
@@ -35,7 +37,7 @@ export function PlaybackControls({
             )}
           >
             {isPlaying ? "PAUSE" : "PLAY"}
-          </button>
+          </BaseButton>
           <Button
             size="sm"
             variant="secondary"
@@ -44,16 +46,24 @@ export function PlaybackControls({
           >
             RESET
           </Button>
-          <input
-            type="range"
+          <Slider.Root
             min={0}
             max={maxTime}
             step={0.04}
             value={Math.min(maxTime, Math.max(0, t))}
-            onChange={(event) => onSeek(Number(event.target.value))}
-            aria-label="Shader time"
-            className="h-1.5 min-w-0 flex-1 cursor-pointer accent-vh-teal"
-          />
+            onValueChange={(value) => onSeek(value)}
+            className="flex min-w-0 flex-1 items-center"
+          >
+            <Slider.Control className="flex w-full cursor-pointer touch-none items-center py-2 select-none">
+              <Slider.Track className="relative box-content h-1 w-full rounded-none border border-vh-border-strong bg-vh-canvas">
+                <Slider.Indicator className="rounded-none bg-vh-teal" />
+                <Slider.Thumb
+                  aria-label="Shader time"
+                  className="h-3.5 w-2.5 rounded-none border-2 border-vh-border-strong bg-vh-teal has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vh-teal"
+                />
+              </Slider.Track>
+            </Slider.Control>
+          </Slider.Root>
         </div>
       )}
 

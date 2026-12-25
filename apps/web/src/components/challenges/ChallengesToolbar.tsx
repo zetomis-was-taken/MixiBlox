@@ -1,3 +1,5 @@
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import {
   DIFFICULTY_FILTER_OPTIONS,
   MODE_FILTER_OPTIONS,
@@ -95,16 +97,18 @@ export function ChallengesToolbar({
             <span className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
               VIEW
             </span>
-            <div
-              role="group"
+            <ToggleGroup
+              multiple={false}
               aria-label="View mode"
+              value={[filters.view]}
+              onValueChange={(next) => {
+                if (next[0]) onUpdate({ view: next[0] });
+              }}
               className="inline-flex border-2 border-vh-border-strong bg-vh-canvas"
             >
-              <button
-                type="button"
-                aria-pressed={filters.view === "grid"}
+              <Toggle
+                value="grid"
                 aria-label="Poster grid view"
-                onClick={() => onUpdate({ view: "grid" })}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
@@ -115,12 +119,10 @@ export function ChallengesToolbar({
               >
                 <GridViewIcon />
                 <span>POSTERS</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={filters.view === "list"}
+              </Toggle>
+              <Toggle
+                value="list"
                 aria-label="Index list view"
-                onClick={() => onUpdate({ view: "list" })}
                 className={cn(
                   "inline-flex min-h-10 items-center gap-1.5 border-l-2 border-vh-border-strong px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
@@ -131,8 +133,8 @@ export function ChallengesToolbar({
               >
                 <ListViewIcon />
                 <span>INDEX</span>
-              </button>
-            </div>
+              </Toggle>
+            </ToggleGroup>
           </div>
         </div>
       </div>

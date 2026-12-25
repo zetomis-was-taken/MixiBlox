@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
+import { Avatar } from "@base-ui/react/avatar";
 import {
   AVATAR_ACCEPT,
   getProfileInitials,
@@ -67,19 +68,18 @@ export function AvatarUploadSection({
   return (
     <Panel code="PROFILE // AVATAR" bodyClassName="p-4 sm:p-5 flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-        <div className="h-16 w-16 shrink-0 border-2 border-vh-border-strong bg-vh-ink-surface text-vh-ink-inverse flex items-center justify-center overflow-hidden">
-          {profile.avatarUrl ? (
-            <img
+        <Avatar.Root className="h-16 w-16 shrink-0 border-2 border-vh-border-strong bg-vh-ink-surface text-vh-ink-inverse flex items-center justify-center overflow-hidden">
+          {profile.avatarUrl && (
+            <Avatar.Image
               src={profile.avatarUrl}
               alt={`${profile.username} avatar`}
               className="h-full w-full object-cover"
             />
-          ) : (
-            <span className="font-display text-2xl font-extrabold">
-              {getProfileInitials(profile.username)}
-            </span>
           )}
-        </div>
+          <Avatar.Fallback className="font-display text-2xl font-extrabold">
+            {getProfileInitials(profile.username)}
+          </Avatar.Fallback>
+        </Avatar.Root>
 
         <div className="flex flex-col gap-2 flex-1 min-w-0">
           <input

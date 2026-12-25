@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { useState } from "react";
 import { COLOR_NAMES, PALETTE_HEX } from "@mixiblox/lua-runtime";
 import { cn } from "../../lib/cn";
@@ -39,7 +40,7 @@ export function ShaderReferenceBar({
         {COLOR_NAMES.map((name, index) => {
           const hex = PALETTE_HEX[index];
           return (
-            <button
+            <BaseButton
               key={name}
               type="button"
               disabled={!onInsert}
@@ -59,7 +60,7 @@ export function ShaderReferenceBar({
               <span className="font-mono text-[9px] leading-tight tabular-nums text-vh-ink-secondary">
                 {index}
               </span>
-            </button>
+            </BaseButton>
           );
         })}
       </div>
@@ -72,7 +73,7 @@ export function ShaderReferenceBar({
             </div>
             <div className="flex flex-wrap gap-1">
               {LUA_HELPER_DOCS.map((doc) => (
-                <button
+                <BaseButton
                   key={doc.name}
                   type="button"
                   disabled={!onInsert}
@@ -86,7 +87,7 @@ export function ShaderReferenceBar({
                   )}
                 >
                   {doc.signature}
-                </button>
+                </BaseButton>
               ))}
             </div>
           </div>
@@ -97,7 +98,7 @@ export function ShaderReferenceBar({
             </div>
             <div className="flex flex-wrap gap-1">
               {LUA_CONSTANT_DOCS.map((doc) => (
-                <button
+                <BaseButton
                   key={doc.name}
                   type="button"
                   disabled={!onInsert}
@@ -111,7 +112,7 @@ export function ShaderReferenceBar({
                   )}
                 >
                   {doc.name}
-                </button>
+                </BaseButton>
               ))}
             </div>
           </div>

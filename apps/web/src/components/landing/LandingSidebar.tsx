@@ -1,3 +1,4 @@
+import { Button } from "@base-ui/react/button";
 import { LANDING_NAV_ITEMS } from "../../lib/landingData";
 import { cn } from "../../lib/cn";
 import type { LandingSidebarProps } from "../../types/landing";
@@ -24,7 +25,7 @@ export function LandingSidebar({
           {LANDING_NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
-              <button
+              <Button
                 key={item.id}
                 type="button"
                 aria-current={isActive ? "page" : undefined}
@@ -69,7 +70,7 @@ export function LandingSidebar({
                     )}
                   </>
                 )}
-              </button>
+              </Button>
             );
           })}
         </nav>

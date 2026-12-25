@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { buttonClassName } from "../../lib/buttonStyles";
 import type { ButtonProps, ButtonStyleOptions } from "../../types/ui";
 
@@ -18,13 +19,13 @@ export function Button({
       : { variant, size, tone, chamfer, className };
 
   return (
-    <button
+    <BaseButton
       type={type}
       className={buttonClassName(styleOptions)}
       {...props}
     >
       {children}
       {chevron && <span aria-hidden="true">&gt;&gt;</span>}
-    </button>
+    </BaseButton>
   );
 }

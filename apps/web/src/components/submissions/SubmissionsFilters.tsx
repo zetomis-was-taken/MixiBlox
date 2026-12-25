@@ -1,4 +1,4 @@
-import type { SubmissionSortBy } from "@mixiblox/shared";
+import { Select } from "@base-ui/react/select";
 import { getNextSortOrder } from "../../lib/challengesData";
 import {
   SUBMISSION_SORT_FIELD_OPTIONS,
@@ -28,27 +28,53 @@ export function SubmissionsFilters({
         />
 
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-              SORT BY
-            </span>
-            <select
+          <div className="flex flex-col gap-1">
+            <Select.Root
+              items={SUBMISSION_SORT_FIELD_OPTIONS}
               value={filters.sortBy}
-              onChange={(event) =>
-                onUpdate({
-                  sortBy: event.target.value as SubmissionSortBy,
-                  page: 1,
-                })
-              }
-              className="min-h-10 border border-vh-border-strong bg-vh-canvas px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] text-vh-ink rounded-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal"
+              onValueChange={(value) => {
+                if (value) onUpdate({ sortBy: value, page: 1 });
+              }}
             >
-              {SUBMISSION_SORT_FIELD_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <Select.Label className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
+                SORT BY
+              </Select.Label>
+              <Select.Trigger className="inline-flex min-h-10 min-w-[7rem] cursor-pointer items-center justify-between gap-2 rounded-none border border-vh-border-strong bg-vh-canvas px-3 font-hud text-[11px] font-bold uppercase tracking-[0.08em] text-vh-ink transition-colors duration-100 ease-vh hover:bg-vh-surface-alt focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal data-[popup-open]:bg-vh-surface-alt">
+                <Select.Value />
+                <Select.Icon
+                  aria-hidden="true"
+                  className="text-[10px] leading-none text-vh-ink-muted"
+                >
+                  ▾
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  sideOffset={2}
+                  align="start"
+                  alignItemWithTrigger={false}
+                  className="z-50"
+                >
+                  <Select.Popup className="min-w-[var(--anchor-width)] rounded-none border-2 border-vh-border-strong bg-vh-canvas text-vh-ink">
+                    <Select.List className="flex flex-col">
+                      {SUBMISSION_SORT_FIELD_OPTIONS.map((opt) => (
+                        <Select.Item
+                          key={opt.value}
+                          value={opt.value}
+                          className="flex cursor-pointer items-center justify-between gap-3 rounded-none px-3 py-2 font-hud text-[11px] font-bold uppercase tracking-[0.08em] text-vh-ink outline-none data-[highlighted]:bg-vh-surface-alt data-[selected]:bg-vh-teal data-[selected]:text-vh-ink-inverse data-[selected]:data-[highlighted]:bg-vh-teal-deep"
+                        >
+                          <Select.ItemText>{opt.label}</Select.ItemText>
+                          <Select.ItemIndicator className="text-[10px] leading-none">
+                            ✓
+                          </Select.ItemIndicator>
+                        </Select.Item>
+                      ))}
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </div>
 
           <div className="flex flex-col gap-1">
             <span className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">

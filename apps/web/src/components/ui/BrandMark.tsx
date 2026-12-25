@@ -1,3 +1,4 @@
+import { Button } from "@base-ui/react/button";
 import { Link } from "react-router";
 import { cn } from "../../lib/cn";
 import type { BrandMarkProps } from "../../types/ui";
@@ -39,13 +40,13 @@ export function BrandMark({
 
   if (onClick) {
     return (
-      <button
+      <Button
         type="button"
         onClick={onClick}
         className={cn(interactiveClassName, "cursor-pointer", className)}
       >
         {content}
-      </button>
+      </Button>
     );
   }
 

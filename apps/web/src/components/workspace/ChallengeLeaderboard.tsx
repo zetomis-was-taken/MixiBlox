@@ -1,4 +1,5 @@
-import type { LeaderboardSortBy } from "@mixiblox/shared";
+import { Avatar } from "@base-ui/react/avatar";
+import { Select } from "@base-ui/react/select";
 import { useLeaderboard } from "../../hooks/useLeaderboard";
 import { LEADERBOARD_SORT_OPTIONS } from "../../lib/leaderboardData";
 import {
@@ -40,24 +41,52 @@ export function ChallengeLeaderboard({
           SYS // LEADERBOARD
         </span>
         <div className="flex items-center gap-2">
-          <label
-            htmlFor="leaderboard-sort"
-            className="font-hud text-[11px] font-bold uppercase tracking-[0.1em] text-vh-ink-muted"
-          >
-            SORT
-          </label>
-          <select
+          <Select.Root
             id="leaderboard-sort"
+            items={LEADERBOARD_SORT_OPTIONS}
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as LeaderboardSortBy)}
-            className="h-9 rounded-none border-2 border-vh-border-strong bg-vh-canvas px-2 font-mono text-xs uppercase text-vh-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
+            onValueChange={(value) => {
+              if (value) setSortBy(value);
+            }}
           >
-            {LEADERBOARD_SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            <Select.Label className="font-hud text-[11px] font-bold uppercase tracking-[0.1em] text-vh-ink-muted">
+              SORT
+            </Select.Label>
+            <Select.Trigger className="inline-flex h-9 min-w-[7.5rem] cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-vh-border-strong bg-vh-canvas px-2 font-mono text-xs uppercase text-vh-ink transition-colors duration-100 ease-vh hover:bg-vh-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal data-[popup-open]:bg-vh-surface-alt">
+              <Select.Value />
+              <Select.Icon
+                aria-hidden="true"
+                className="text-[10px] leading-none text-vh-ink-muted"
+              >
+                ▾
+              </Select.Icon>
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner
+                sideOffset={2}
+                align="start"
+                alignItemWithTrigger={false}
+                className="z-50"
+              >
+                <Select.Popup className="min-w-[var(--anchor-width)] rounded-none border-2 border-vh-border-strong bg-vh-canvas text-vh-ink">
+                  <Select.List className="flex flex-col">
+                    {LEADERBOARD_SORT_OPTIONS.map((opt) => (
+                      <Select.Item
+                        key={opt.value}
+                        value={opt.value}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-none px-2.5 py-2 font-mono text-xs uppercase text-vh-ink outline-none data-[highlighted]:bg-vh-surface-alt data-[selected]:bg-vh-teal data-[selected]:text-vh-ink-inverse data-[selected]:data-[highlighted]:bg-vh-teal-deep"
+                      >
+                        <Select.ItemText>{opt.label}</Select.ItemText>
+                        <Select.ItemIndicator className="text-[10px] leading-none">
+                          ✓
+                        </Select.ItemIndicator>
+                      </Select.Item>
+                    ))}
+                  </Select.List>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
           <Button variant="secondary" size="sm" onClick={toggleOrder}>
             {order.toUpperCase()}
           </Button>
@@ -103,20 +132,21 @@ export function ChallengeLeaderboard({
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2">
-                        {entry.avatarUrl ? (
-                          <img
-                            src={entry.avatarUrl}
-                            alt=""
-                            className="h-6 w-6 rounded-none border border-vh-border-strong object-cover"
-                          />
-                        ) : (
-                          <span
+                        <Avatar.Root className="inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-none border border-vh-border-strong bg-vh-surface-alt">
+                          {entry.avatarUrl && (
+                            <Avatar.Image
+                              src={entry.avatarUrl}
+                              alt=""
+                              className="h-full w-full rounded-none object-cover"
+                            />
+                          )}
+                          <Avatar.Fallback
                             aria-hidden="true"
-                            className="inline-flex h-6 w-6 items-center justify-center border border-vh-border-strong bg-vh-surface-alt font-hud text-[10px] font-bold uppercase text-vh-ink"
+                            className="inline-flex h-full w-full items-center justify-center font-hud text-[10px] font-bold uppercase text-vh-ink"
                           >
                             {entry.username.slice(0, 1)}
-                          </span>
-                        )}
+                          </Avatar.Fallback>
+                        </Avatar.Root>
                         <span className="font-bold">{entry.username}</span>
                       </div>
                     </td>

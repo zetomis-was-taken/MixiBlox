@@ -1,3 +1,6 @@
+import { Tabs } from "@base-ui/react/tabs";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import type { Submission } from "@mixiblox/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -213,7 +216,11 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const modeLabel = formatChallengeMode(challenge.isAnimated);
 
   return (
-    <div className="flex flex-col gap-6">
+    <Tabs.Root
+      value={activeTab}
+      onValueChange={(value) => setActiveTab(value as WorkspaceTab)}
+      className="flex flex-col gap-6"
+    >
       <header className="flex flex-col gap-4 border-b-2 border-vh-border-strong pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -237,28 +244,29 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
             {challenge.title}
           </Heading>
 
-          <div
-            role="tablist"
+          <Tabs.List
             aria-label="Challenge views"
             className="flex items-center gap-1.5"
           >
             {WORKSPACE_TABS.map((tab) => (
-              <Button
+              <Tabs.Tab
                 key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                size="sm"
-                variant={activeTab === tab.id ? "primary" : "secondary"}
-                onClick={() => setActiveTab(tab.id)}
+                value={tab.id}
+                className={({ active }) =>
+                  buttonClassName({
+                    size: "sm",
+                    variant: active ? "primary" : "secondary",
+                  })
+                }
               >
                 {tab.label}
-              </Button>
+              </Tabs.Tab>
             ))}
-          </div>
+          </Tabs.List>
         </div>
       </header>
 
-      {activeTab === "preview" && (
+      <Tabs.Panel value="preview">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 flex flex-col gap-4">
             <LuaCodeEditor
@@ -344,22 +352,38 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
           <div className="lg:col-span-5 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-vh-border-strong bg-vh-canvas px-3 py-2">
-              <div className="flex items-center gap-1.5">
-                <Button
-                  size="sm"
-                  variant={previewMode === "side-by-side" ? "primary" : "secondary"}
-                  onClick={() => setPreviewMode("side-by-side")}
+              <ToggleGroup
+                multiple={false}
+                value={[previewMode]}
+                onValueChange={(next) => {
+                  if (next[0]) setPreviewMode(next[0]);
+                }}
+                aria-label="Preview mode"
+                className="flex items-center gap-1.5"
+              >
+                <Toggle
+                  value="side-by-side"
+                  className={({ pressed }) =>
+                    buttonClassName({
+                      size: "sm",
+                      variant: pressed ? "primary" : "secondary",
+                    })
+                  }
                 >
                   SIDE-BY-SIDE
-                </Button>
-                <Button
-                  size="sm"
-                  variant={previewMode === "diff" ? "primary" : "secondary"}
-                  onClick={() => setPreviewMode("diff")}
+                </Toggle>
+                <Toggle
+                  value="diff"
+                  className={({ pressed }) =>
+                    buttonClassName({
+                      size: "sm",
+                      variant: pressed ? "primary" : "secondary",
+                    })
+                  }
                 >
                   DIFF
-                </Button>
-              </div>
+                </Toggle>
+              </ToggleGroup>
 
               <span className="font-mono text-xs font-bold uppercase tabular-nums text-vh-ink">
                 MATCH:{" "}
@@ -432,22 +456,22 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
             />
           </div>
         </div>
-      )}
+      </Tabs.Panel>
 
-      {activeTab === "leaderboard" && (
+      <Tabs.Panel value="leaderboard">
         <ChallengeLeaderboard
           slug={challenge.slug}
           refreshKey={leaderboardRefreshKey}
         />
-      )}
+      </Tabs.Panel>
 
-      {activeTab === "submissions" && (
+      <Tabs.Panel value="submissions">
         <ChallengeSubmissionsList
           challengeId={challenge.id}
           refreshKey={submissionsRefreshKey}
         />
-      )}
-    </div>
+      </Tabs.Panel>
+    </Tabs.Root>
   );
 }
 

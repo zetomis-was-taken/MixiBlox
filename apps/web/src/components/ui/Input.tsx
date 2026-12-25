@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { Field } from "@base-ui/react/field";
+import { Input as BaseInput } from "@base-ui/react/input";
 import { cn } from "../../lib/cn";
 import type { InputProps } from "../../types/ui";
 
@@ -11,24 +12,15 @@ export function Input({
   className,
   ...props
 }: InputProps) {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const errorId = `${inputId}-error`;
-
   return (
-    <div className="flex flex-col gap-1.5">
+    <Field.Root invalid={error ? true : undefined} className="flex flex-col gap-1.5">
       {label && (
-        <label
-          htmlFor={inputId}
-          className="font-hud text-xs font-semibold uppercase tracking-[0.1em] text-vh-ink-secondary"
-        >
+        <Field.Label className="font-hud text-xs font-semibold uppercase tracking-[0.1em] text-vh-ink-secondary">
           {label}
-        </label>
+        </Field.Label>
       )}
-      <input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+      <BaseInput
+        id={id}
         className={cn(
           "w-full min-h-10 rounded-none bg-vh-canvas px-3 text-sm text-vh-ink placeholder:text-vh-ink-muted",
           "transition-colors duration-100 ease-vh",
@@ -45,10 +37,10 @@ export function Input({
         {...props}
       />
       {error && (
-        <p id={errorId} className="font-mono text-xs text-vh-danger">
+        <Field.Error match className="font-mono text-xs text-vh-danger">
           {error}
-        </p>
+        </Field.Error>
       )}
-    </div>
+    </Field.Root>
   );
 }

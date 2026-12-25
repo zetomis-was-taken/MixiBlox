@@ -1,3 +1,4 @@
+import { Toggle } from "@base-ui/react/toggle";
 import { NavLink } from "react-router";
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
@@ -191,9 +192,10 @@ export function AppSidebar() {
       </nav>
 
       <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2">
-        <button
+        <Toggle
           type="button"
-          onClick={toggleTheme}
+          pressed={isDark}
+          onPressedChange={() => toggleTheme()}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           title={isDark ? "Light mode" : "Dark mode"}
           className={cn(
@@ -202,7 +204,7 @@ export function AppSidebar() {
           )}
         >
           {isDark ? <SunIcon /> : <MoonIcon />}
-        </button>
+        </Toggle>
 
         <NavLink
           to="/profile"
