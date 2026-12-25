@@ -3,6 +3,7 @@ import type {
   FunWordTile,
   InspirationItem,
   LandingNavItem,
+  WhatWordmarkLetter,
   WhyTileMotion,
   WipeDirection,
 } from "../types/landing";
@@ -11,7 +12,7 @@ export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   {
     id: "what",
     label: "WHAT?",
-    subheading: "everything means nothing",
+    subheading: "it start's with a desire",
     subheadingFontClass: "font-editorial font-medium italic",
   },
   {
@@ -26,6 +27,28 @@ export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
     featured: true,
   },
 ];
+
+export const WHAT_WORDMARK_LETTERS: readonly WhatWordmarkLetter[] = [
+  { char: "M", className: "font-display font-extrabold" },
+  { char: "i", className: "font-editorial font-medium italic text-[0.9em]" },
+  { char: "X", className: "font-pixel font-bold text-[0.72em]" },
+  { char: "I", className: "font-hud font-bold text-[0.88em]" },
+  { char: "B", className: "font-editorial font-bold text-[0.88em]" },
+  { char: "L", className: "font-mono font-bold text-[0.84em]" },
+  { char: "ロ", className: "font-jp-pixel font-normal text-[0.86em]" },
+  { char: "X", className: "font-display font-extrabold" },
+];
+
+export const WHAT_TAGLINE_LINES = [
+  { verb: "imagine", rest: "what you" },
+  { verb: "paint", rest: "what you" },
+  { verb: "get", rest: "what you" },
+] as const;
+
+export const WHAT_PARAGRAPH_WORDS =
+  "There is a canvas of 64 by 64 pixels. Paint for yourself, or paint with others. Either way, the choice is ultimately yours for what you want to paint.".split(
+    " ",
+  );
 
 export const INSPIRATION_ITEMS: readonly InspirationItem[] = [
   {
@@ -105,7 +128,11 @@ const FUN_WORD_SEEDS: readonly FunWordSeed[] = [
   { text: "QIZIQARLI", lang: "uz", fontClass: "font-hud font-bold" },
   { text: "КЫЗЫКТУУ", lang: "ky", fontClass: "font-unbounded font-bold" },
   { text: "DIBERTIGARRIA", lang: "eu", fontClass: "font-display font-bold" },
-  { text: "DIVERSIÓN", lang: "gl", fontClass: "font-editorial font-bold italic" },
+  {
+    text: "DIVERSIÓN",
+    lang: "gl",
+    fontClass: "font-editorial font-bold italic",
+  },
   { text: "SPÒRS", lang: "gd", fontClass: "font-syne font-bold" },
   { text: "PJAĊIR", lang: "mt", fontClass: "font-hud font-bold" },
   { text: "SPAASS", lang: "lb", fontClass: "font-pixel font-bold" },
@@ -118,7 +145,11 @@ const FUN_WORD_SEEDS: readonly FunWordSeed[] = [
   { text: "ደስታ", lang: "am", fontClass: "font-sans font-bold" },
   { text: "MAHAFINARITRA", lang: "mg", fontClass: "font-mono font-bold" },
   { text: "NGĀHAU", lang: "mi", fontClass: "font-syne font-bold" },
-  { text: "LEʻALEʻA", lang: "haw", fontClass: "font-editorial font-bold italic" },
+  {
+    text: "LEʻALEʻA",
+    lang: "haw",
+    fontClass: "font-editorial font-bold italic",
+  },
   { text: "MALIE", lang: "sm", fontClass: "font-unbounded font-bold" },
   { text: "సరదా", lang: "te", fontClass: "font-sans font-bold" },
   { text: "मजा", lang: "mr", fontClass: "font-devanagari font-bold" },
@@ -170,10 +201,29 @@ export const FUN_WALL_TILES: readonly FunWordTile[] = FUN_WORD_SEEDS.map(
 export const LANDING_INTRO_HOLD_MS = 1500;
 export const LANDING_INTRO_FADE_OUT_MS = 600;
 
-export const WHAT_REVEAL_STEP_MS = 140;
-export const WHAT_REVEAL_DURATION_MS = 450;
-export const WHAT_REVEAL_TOTAL_MS =
-  WHAT_REVEAL_STEP_MS * 2 + WHAT_REVEAL_DURATION_MS;
+export const WHAT_PALETTE_START_MS = 200;
+const WHAT_PALETTE_STEP_MS = 35;
+export const WHAT_WANT_START_MS = 860;
+export const WHAT_TAGLINES_START_MS = 1140;
+export const WHAT_TAGLINE_STEP_MS = 120;
+export const WHAT_PARAGRAPH_START_MS = 1650;
+export const WHAT_PARAGRAPH_WORD_STEP_MS = 35;
+export const WHAT_WORDMARK_START_MS =
+  WHAT_PARAGRAPH_START_MS +
+  WHAT_PARAGRAPH_WORDS.length * WHAT_PARAGRAPH_WORD_STEP_MS +
+  120;
+export const WHAT_WORDMARK_DURATION_MS = 520;
+export const WHAT_ANIMATION_TOTAL_MS =
+  WHAT_WORDMARK_START_MS + WHAT_WORDMARK_DURATION_MS;
+
+export function createWhatPaletteDelays(count: number): number[] {
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order.map((rank) => WHAT_PALETTE_START_MS + 20 + rank * WHAT_PALETTE_STEP_MS);
+}
 
 export const WHY_INTRO_WORDS = ["LIFE", "SHOULD", "BE"] as const;
 export const WHY_INTRO_INITIAL_DELAY_MS = 200;

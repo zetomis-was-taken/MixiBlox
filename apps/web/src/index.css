@@ -304,3 +304,7 @@
 .vh-what-in {
   animation: vh-what-in 450ms var(--ease-vh) both;
 }
+
+.vh-what-wordmark-wipe {
+  animation: vh-wipe-ltr 520ms var(--ease-vh) both;
+}
