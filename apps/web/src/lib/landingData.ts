@@ -7,12 +7,6 @@ import type {
 
 export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   {
-    id: "lets-go",
-    label: "LET'S GO!",
-    subheading: "escape will make me god",
-    subheadingFontClass: "font-editorial font-medium italic",
-  },
-  {
     id: "what",
     label: "WHAT?",
     subheading: "everything means nothing",

@@ -1,9 +1,10 @@
 import { Button } from "@base-ui/react/button";
+import { Link } from "react-router";
+import { buttonClassName } from "../../lib/buttonStyles";
 import { LANDING_NAV_ITEMS } from "../../lib/landingData";
 import { cn } from "../../lib/cn";
 import type { LandingSidebarProps } from "../../types/landing";
 import { BrandMark } from "../ui";
-import { CrossedWordmarkArt } from "./art/CrossedWordmarkArt";
 import { PixelSpark } from "./art/PixelSpark";
 
 export function LandingSidebar({
@@ -17,7 +18,7 @@ export function LandingSidebar({
           <BrandMark
             tone="dark"
             to={null}
-            onClick={() => onSelectSection("lets-go")}
+            onClick={() => onSelectSection("what")}
           />
         </div>
 
@@ -76,8 +77,29 @@ export function LandingSidebar({
         </nav>
       </div>
 
-      <div className="border-t-2 border-vh-ink-inverse px-6 py-4 flex items-center justify-center">
-        <CrossedWordmarkArt className="w-44 h-44 lg:w-48 lg:h-48 text-vh-ink-inverse" />
+      <div className="border-t-2 border-vh-ink-inverse px-4 py-5 flex flex-col gap-3">
+        <Link
+          to="/login"
+          className={buttonClassName({
+            variant: "inverse",
+            size: "md",
+            tone: "dark",
+            className: "w-full",
+          })}
+        >
+          Login
+        </Link>
+        <Link
+          to="/register"
+          className={buttonClassName({
+            variant: "primary",
+            size: "md",
+            tone: "dark",
+            className: "w-full",
+          })}
+        >
+          Register
+        </Link>
       </div>
     </aside>
   );

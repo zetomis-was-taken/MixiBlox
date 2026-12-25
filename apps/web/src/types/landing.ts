@@ -1,4 +1,4 @@
-export type LandingSectionId = "lets-go" | "what" | "why" | "inspiration";
+export type LandingSectionId = "what" | "why" | "inspiration";
 
 export interface LandingNavItem {
   id: LandingSectionId;
@@ -32,12 +32,4 @@ export interface InspirationItem {
 export interface LandingSidebarProps {
   activeSection: LandingSectionId;
   onSelectSection: (section: LandingSectionId) => void;
-}
-
-export interface WordmarkGlyph {
-  key: string;
-  char: string;
-  x: number;
-  y: number;
-  rotate?: boolean;
 }

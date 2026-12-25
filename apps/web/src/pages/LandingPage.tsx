@@ -3,7 +3,6 @@ import { lazy, Suspense, useState } from "react";
 import {
   InspirationSection,
   LandingSidebar,
-  LetsGoSection,
   WhatSection,
 } from "../components/landing";
 import { LoadingState } from "../components/ui";
@@ -16,8 +15,7 @@ const WhySection = lazy(() =>
 );
 
 export function LandingPage() {
-  const [activeSection, setActiveSection] =
-    useState<LandingSectionId>("lets-go");
+  const [activeSection, setActiveSection] = useState<LandingSectionId>("what");
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden grid grid-cols-1 lg:grid-cols-[340px_1fr] bg-vh-ink-surface text-vh-ink-inverse">
@@ -26,7 +24,6 @@ export function LandingPage() {
         onSelectSection={setActiveSection}
       />
       <main className="h-full min-h-[60vh] lg:min-h-0 lg:overflow-hidden bg-vh-canvas text-vh-ink">
-        {activeSection === "lets-go" && <LetsGoSection />}
         {activeSection === "what" && <WhatSection />}
         {activeSection === "why" && (
           <Suspense fallback={<LoadingState tone="light" className="h-full" />}>
