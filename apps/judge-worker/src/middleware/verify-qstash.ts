@@ -17,9 +17,16 @@ export const verifyQstashSignature = createMiddleware(async (c, next) => {
     );
   }
 
+  const publicUrl = process.env.JUDGE_PUBLIC_URL?.trim();
+  if (!publicUrl) {
+    return c.json<ApiErrorResponse>(
+      { code: "INTERNAL_ERROR", message: "Missing JUDGE_PUBLIC_URL" },
+      500,
+    );
+  }
+
   const body = await c.req.raw.clone().text();
-  const publicUrl = process.env.JUDGE_PUBLIC_URL;
-  const url = publicUrl ? new URL(c.req.path, publicUrl).toString() : undefined;
+  const url = new URL(c.req.path, publicUrl).toString();
 
   try {
     await qstashReceiver.verify({

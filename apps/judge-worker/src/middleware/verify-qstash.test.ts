@@ -47,6 +47,7 @@ describe("verifyQstashSignature middleware", () => {
 
   it("returns 401 on SignatureError and 500 on unexpected errors", async () => {
     process.env.NODE_ENV = "production";
+    process.env.JUDGE_PUBLIC_URL = "https://judge.example.com";
     mock.method(qstashReceiver, "verify", async () => {
       throw new SignatureError("bad signature");
     });
