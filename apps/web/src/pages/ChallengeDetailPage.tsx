@@ -77,17 +77,23 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const lastTerminalIdRef = useRef<string | null>(null);
   const lastLoadedCodeRef = useRef(code);
 
+  const referenceFrames = useMemo(
+    () => challenge.previewFrames.map(decodePreviewFrame),
+    [challenge.previewFrames],
+  );
+
+  const loopDuration =
+    challenge.isAnimated && referenceFrames.length > 0
+      ? referenceFrames.length / PREVIEW_FPS
+      : undefined;
+
   const userRunner = useLuaRunner({
     initialCode: code,
     initialPlaying: false,
     autoLoad: true,
     staticOnly: !challenge.isAnimated,
+    loopDuration,
   });
-
-  const referenceFrames = useMemo(
-    () => challenge.previewFrames.map(decodePreviewFrame),
-    [challenge.previewFrames],
-  );
 
   const referenceFrame = useMemo(() => {
     if (referenceFrames.length === 0) return null;
@@ -408,6 +414,12 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                   fps={userRunner.state.fps}
                   lastFrameMs={userRunner.state.lastFrameMs}
                   isAnimated
+                  maxTime={
+                    referenceFrames.length > 0
+                      ? (referenceFrames.length - 1) / PREVIEW_FPS
+                      : 0
+                  }
+                  step={1 / PREVIEW_FPS}
                   onTogglePlay={userRunner.togglePlay}
                   onReset={handleResetTime}
                   onSeek={handleSeek}

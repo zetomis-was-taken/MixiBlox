@@ -11,6 +11,7 @@ export function PlaybackControls({
   lastFrameMs,
   isAnimated = true,
   maxTime = 10,
+  step = 0.04,
   embedded = false,
   onTogglePlay,
   onReset,
@@ -48,7 +49,7 @@ export function PlaybackControls({
           <Slider.Root
             min={0}
             max={maxTime}
-            step={0.04}
+            step={step}
             value={Math.min(maxTime, Math.max(0, t))}
             onValueChange={(value) => onSeek(value)}
             className="flex min-w-0 flex-1 items-center"

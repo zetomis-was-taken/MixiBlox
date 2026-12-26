@@ -27,6 +27,7 @@ export function useLuaRunner(
     autoLoad = true,
     staticOnly = false,
     fixedTime,
+    loopDuration,
   } = options;
 
   const [state, setState] = useState<LuaRunnerState>(() => ({
@@ -48,6 +49,7 @@ export function useLuaRunner(
   const timeRef = useRef(fixedTime ?? 0);
   const staticOnlyRef = useRef(staticOnly);
   const fixedTimeRef = useRef(fixedTime);
+  const loopDurationRef = useRef(loopDuration);
   const isPlayingRef = useRef(staticOnly ? false : initialPlaying);
   const lastFrameTimeRef = useRef<number | null>(null);
   const printIdRef = useRef(0);
@@ -56,6 +58,7 @@ export function useLuaRunner(
 
   staticOnlyRef.current = staticOnly;
   fixedTimeRef.current = fixedTime;
+  loopDurationRef.current = loopDuration;
   isPlayingRef.current = staticOnly ? false : state.isPlaying;
 
   const sendRender = useCallback((t: number) => {
@@ -208,7 +211,9 @@ export function useLuaRunner(
       accumulator += elapsed;
 
       if (accumulator >= FRAME_INTERVAL_MS && !inFlightRenderRef.current) {
-        timeRef.current += accumulator / 1000;
+        const nextT = timeRef.current + accumulator / 1000;
+        const loop = loopDurationRef.current;
+        timeRef.current = loop && loop > 0 ? nextT % loop : nextT;
         accumulator = 0;
         sendRender(timeRef.current);
       }

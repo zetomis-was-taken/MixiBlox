@@ -69,6 +69,7 @@ export interface UseLuaRunnerOptions {
   autoLoad?: boolean;
   staticOnly?: boolean;
   fixedTime?: number;
+  loopDuration?: number;
 }
 
 export interface UseLuaRunnerResult {
@@ -134,6 +135,7 @@ export interface PlaybackControlsProps {
   lastFrameMs: number | null;
   isAnimated?: boolean;
   maxTime?: number;
+  step?: number;
   embedded?: boolean;
   onTogglePlay: () => void;
   onReset: () => void;
