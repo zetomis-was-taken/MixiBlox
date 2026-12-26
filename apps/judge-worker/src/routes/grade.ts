@@ -5,10 +5,14 @@ import {
   type GradeJobResponse,
   type SubmissionStatus,
 } from "@mixiblox/shared";
-import { USER_CODE_TIMEOUT_MS } from "../lib/constants.js";
+import {
+  QUEUE_RETRY_AFTER_SECONDS,
+  USER_CODE_TIMEOUT_MS,
+} from "../lib/constants.js";
 import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
+import { QueueFullError, gradeSemaphore } from "../lib/semaphore.js";
 import { supabase } from "../lib/supabase.js";
 import { verifyQstashSignature } from "../middleware/verify-qstash.js";
 
@@ -111,11 +115,21 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Challenge test frames are missing or out of sync with test timestamps";
   } else {
     const refFrames = encodedTestFrames.map(unpackFrameBase64);
-    const userResult = await runLuaInWorker(
-      submission.lua_code,
-      timestamps,
-      USER_CODE_TIMEOUT_MS,
-    );
+    let userResult: Awaited<ReturnType<typeof runLuaInWorker>>;
+    try {
+      userResult = await gradeSemaphore.run(() =>
+        runLuaInWorker(submission.lua_code, timestamps, USER_CODE_TIMEOUT_MS),
+      );
+    } catch (err) {
+      if (err instanceof QueueFullError) {
+        c.header("Retry-After", QUEUE_RETRY_AFTER_SECONDS);
+        return c.json<ApiErrorResponse>(
+          { code: "SERVICE_UNAVAILABLE", message: err.message },
+          503,
+        );
+      }
+      throw err;
+    }
 
     if (!userResult.ok) {
       status = userResult.timedOut ? "TIMEOUT" : "ERROR";

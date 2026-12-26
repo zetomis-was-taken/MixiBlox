@@ -14,6 +14,8 @@ import { supabase } from "./supabase.js";
 
 const DEFAULT_DEV_JUDGE_WORKER_URL = "http://localhost:4001";
 const DEV_DISPATCH_TIMEOUT_MS = 12_000;
+const QSTASH_GRADE_FLOW_CONTROL_KEY = "judge-grade";
+const DEFAULT_QSTASH_GRADE_PARALLELISM = 2;
 const textEncoder = new TextEncoder();
 
 interface SubmissionChallengeRow {
@@ -157,6 +159,11 @@ function getQstashClient(): Client {
   return qstashClient;
 }
 
+function getQstashGradeParallelism(): number {
+  const n = Number(process.env.QSTASH_GRADE_PARALLELISM);
+  return Number.isInteger(n) && n >= 1 ? n : DEFAULT_QSTASH_GRADE_PARALLELISM;
+}
+
 function getJudgeGradeUrl(): string {
   const baseUrl =
     process.env.JUDGE_WORKER_URL ||
@@ -261,5 +268,9 @@ export async function dispatchGradeJob(submissionId: string): Promise<void> {
   await client.publishJSON({
     url,
     body: payload,
+    flowControl: {
+      key: QSTASH_GRADE_FLOW_CONTROL_KEY,
+      parallelism: getQstashGradeParallelism(),
+    },
   });
 }
