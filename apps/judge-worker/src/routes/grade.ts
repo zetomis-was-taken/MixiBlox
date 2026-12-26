@@ -106,6 +106,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
   let errorMessage: string | null = null;
 
   if (
+    !Array.isArray(timestamps) ||
     !Array.isArray(encodedTestFrames) ||
     encodedTestFrames.length === 0 ||
     encodedTestFrames.length !== timestamps.length
@@ -137,10 +138,15 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     } else {
       let matchedPixels = 0;
       let totalPixels = 0;
+      let invalidFrame = false;
 
       for (let f = 0; f < refFrames.length; f++) {
         const refFrame = refFrames[f];
         const userFrame = userResult.frames[f];
+        if (refFrame.length === 0 || refFrame.length !== userFrame.length) {
+          invalidFrame = true;
+          break;
+        }
         totalPixels += refFrame.length;
         for (let i = 0; i < refFrame.length; i++) {
           if (userFrame[i] === refFrame[i]) {
@@ -149,9 +155,14 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
         }
       }
 
-      matchPercent = (matchedPixels / totalPixels) * 100;
-      executionMs = Math.round(userResult.executionMs);
-      status = matchedPixels === totalPixels ? "PASSED" : "FAILED";
+      if (invalidFrame || totalPixels === 0) {
+        status = "ERROR";
+        errorMessage = "Challenge test frames are invalid or empty";
+      } else {
+        matchPercent = (matchedPixels / totalPixels) * 100;
+        executionMs = Math.round(userResult.executionMs);
+        status = matchedPixels === totalPixels ? "PASSED" : "FAILED";
+      }
     }
   }
 
