@@ -10,6 +10,7 @@ import type {
   SubmissionSummary,
 } from "@mixiblox/shared";
 import { isDevelopment } from "./env.js";
+import { getGradeFailureCallbackUrl } from "./qstash.js";
 import { supabase } from "./supabase.js";
 
 const DEFAULT_DEV_JUDGE_WORKER_URL = "http://localhost:4001";
@@ -266,9 +267,11 @@ export async function dispatchGradeJob(submissionId: string): Promise<void> {
   }
 
   const client = getQstashClient();
+  const failureCallback = getGradeFailureCallbackUrl();
   await client.publishJSON({
     url,
     body: payload,
+    failureCallback,
     flowControl: {
       key: QSTASH_GRADE_FLOW_CONTROL_KEY,
       parallelism: getQstashGradeParallelism(),

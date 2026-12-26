@@ -5,6 +5,7 @@ import { healthRoute } from "./routes/health.js";
 import { leaderboardRoute } from "./routes/leaderboard.js";
 import { profilesRoute } from "./routes/profiles.js";
 import { submissionsRoute } from "./routes/submissions.js";
+import { webhooksRoute } from "./routes/webhooks.js";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
   .split(",")
@@ -28,3 +29,4 @@ app.route("/api/challenges", challengesRoute);
 app.route("/api/leaderboard", leaderboardRoute);
 app.route("/api/profiles", profilesRoute);
 app.route("/api/submissions", submissionsRoute);
+app.route("/api/webhooks", webhooksRoute);
