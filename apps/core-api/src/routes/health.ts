@@ -1,58 +1,5 @@
 import { Hono } from "hono";
-import { isDevelopment } from "../lib/env.js";
-import { supabase } from "../lib/supabase.js";
-
-type DependencyCheck =
-  | { status: "connected" | "skipped" }
-  | { status: "disconnected"; message: string };
-
-async function checkSupabase(): Promise<DependencyCheck> {
-  const { error } = await supabase
-    .from("challenges")
-    .select("id", { head: true, count: "exact" });
-
-  if (error) {
-    return { status: "disconnected", message: error.message };
-  }
-
-  return { status: "connected" };
-}
-
-async function checkQstash(): Promise<DependencyCheck> {
-  if (isDevelopment()) {
-    return { status: "skipped" };
-  }
-
-  const url = process.env.QSTASH_URL;
-  const token = process.env.QSTASH_TOKEN;
-
-  if (!url || !token) {
-    return {
-      status: "disconnected",
-      message: "Missing QSTASH_URL or QSTASH_TOKEN",
-    };
-  }
-
-  try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/v2/keys`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!res.ok) {
-      return {
-        status: "disconnected",
-        message: `QStash responded with ${res.status} ${res.statusText}`,
-      };
-    }
-
-    return { status: "connected" };
-  } catch (err) {
-    return {
-      status: "disconnected",
-      message: err instanceof Error ? err.message : String(err),
-    };
-  }
-}
+import { checkQstash, checkSupabase } from "../lib/health.js";
 
 export const healthRoute = new Hono();
 
