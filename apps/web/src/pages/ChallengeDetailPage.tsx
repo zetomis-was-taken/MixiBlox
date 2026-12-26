@@ -43,7 +43,12 @@ import {
 } from "../lib/leaderboardData";
 import { isSourceTooLarge } from "../lib/luaWorkerProtocol";
 import { computeFrameDiff } from "../lib/pixelDiff";
-import { PREVIEW_VIEW_OPTIONS, exportFramePng } from "../lib/shaderPreview";
+import {
+  PREVIEW_FPS,
+  PREVIEW_VIEW_OPTIONS,
+  decodePreviewFrame,
+  exportFramePng,
+} from "../lib/shaderPreview";
 import { createSubmission } from "../lib/submissionMeta";
 import type {
   ChallengeWorkspaceProps,
@@ -79,13 +84,18 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     staticOnly: !challenge.isAnimated,
   });
 
-  const referenceRunner = useLuaRunner({
-    initialCode: challenge.referenceLua,
-    initialPlaying: false,
-    autoLoad: true,
-    staticOnly: true,
-    fixedTime: 0,
-  });
+  const referenceFrames = useMemo(
+    () => challenge.previewFrames.map(decodePreviewFrame),
+    [challenge.previewFrames],
+  );
+
+  const referenceFrame = useMemo(() => {
+    if (referenceFrames.length === 0) return null;
+    if (!challenge.isAnimated) return referenceFrames[0];
+    const index =
+      Math.floor(userRunner.state.t * PREVIEW_FPS) % referenceFrames.length;
+    return referenceFrames[index] ?? referenceFrames[0];
+  }, [challenge.isAnimated, referenceFrames, userRunner.state.t]);
 
   useEffect(() => {
     saveChallengeDraft(challenge.slug, code);
@@ -104,27 +114,12 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     };
   }, [code, loadUserCode]);
 
-  const refSetTime = referenceRunner.setTime;
-  const refStatus = referenceRunner.state.status;
-  const refT = referenceRunner.state.t;
-  const userT = userRunner.state.t;
-
-  useEffect(() => {
-    if (!challenge.isAnimated || refStatus !== "ready") return;
-    if (Math.abs(refT - userT) > 0.001) {
-      refSetTime(userT);
-    }
-  }, [challenge.isAnimated, refStatus, refT, userT, refSetTime]);
-
   const diffResult = useMemo(() => {
-    if (!userRunner.state.frame || !referenceRunner.state.frame) {
+    if (!userRunner.state.frame || !referenceFrame) {
       return null;
     }
-    return computeFrameDiff(
-      userRunner.state.frame,
-      referenceRunner.state.frame,
-    );
-  }, [userRunner.state.frame, referenceRunner.state.frame]);
+    return computeFrameDiff(userRunner.state.frame, referenceFrame);
+  }, [userRunner.state.frame, referenceFrame]);
 
   const handleRealtimeUpdate = useCallback((updated: Submission) => {
     setActiveSubmission({
@@ -173,19 +168,13 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const handleSeek = useCallback(
     (t: number) => {
       userRunner.setTime(t);
-      if (challenge.isAnimated) {
-        referenceRunner.setTime(t);
-      }
     },
-    [userRunner.setTime, referenceRunner.setTime, challenge.isAnimated],
+    [userRunner.setTime],
   );
 
   const handleResetTime = useCallback(() => {
     userRunner.resetTime();
-    if (challenge.isAnimated) {
-      referenceRunner.resetTime();
-    }
-  }, [userRunner.resetTime, referenceRunner.resetTime, challenge.isAnimated]);
+  }, [userRunner.resetTime]);
 
   const codeTooLarge = useMemo(() => isSourceTooLarge(code), [code]);
   const codeEmpty = code.trim().length === 0;
@@ -219,16 +208,14 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
   const activeFrame =
     previewMode === "reference"
-      ? referenceRunner.state.frame
+      ? referenceFrame
       : previewMode === "diff"
         ? (diffResult?.diffFrame ?? null)
         : userRunner.state.frame;
 
   const activeEmptyLabel =
     previewMode === "reference"
-      ? referenceRunner.state.status === "loading"
-        ? "Loading..."
-        : "No frame"
+      ? "No frame"
       : previewMode === "diff"
         ? "No diff"
         : userRunner.state.status === "loading"
@@ -396,7 +383,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                   }
                   compareFrame={
                     previewMode === "diff"
-                      ? referenceRunner.state.frame
+                      ? (referenceFrame ?? undefined)
                       : undefined
                   }
                   bare
@@ -444,13 +431,6 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                   {userRunner.state.error.message}
                 </pre>
               </Panel>
-            )}
-
-            {referenceRunner.state.error && (
-              <AuthAlert
-                tone="danger"
-                message={`Reference render error: ${referenceRunner.state.error.message}`}
-              />
             )}
           </div>
         </div>

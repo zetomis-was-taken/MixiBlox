@@ -23,6 +23,7 @@ export const ChallengeSummarySchema = ChallengeSchema.omit({
 export type ChallengeSummary = z.infer<typeof ChallengeSummarySchema>;
 
 export const ChallengeDetailSchema = ChallengeSchema.omit({
+  referenceLua: true,
   testTimestamps: true,
 });
 export type ChallengeDetail = z.infer<typeof ChallengeDetailSchema>;

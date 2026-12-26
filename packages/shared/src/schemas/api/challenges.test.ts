@@ -19,6 +19,7 @@ const validChallenge = {
   gridSize: 32,
   isAnimated: false,
   referenceLua: "function main(x, y, t) return (x + y) % 2 end",
+  previewFrames: ["frame-0"],
   testTimestamps: [0],
   orderIndex: 0,
 };
@@ -28,10 +29,12 @@ describe("Challenge API schemas", () => {
     const summary = ChallengeSummarySchema.parse(validChallenge);
     assert.equal("referenceLua" in summary, false);
     assert.equal("testTimestamps" in summary, false);
+    assert.deepEqual(summary.previewFrames, validChallenge.previewFrames);
 
     const detail = ChallengeDetailSchema.parse(validChallenge);
+    assert.equal("referenceLua" in detail, false);
     assert.equal("testTimestamps" in detail, false);
-    assert.equal(detail.referenceLua, validChallenge.referenceLua);
+    assert.deepEqual(detail.previewFrames, validChallenge.previewFrames);
 
     assert.deepEqual(ListChallengesQuerySchema.parse({}), {
       page: 1,

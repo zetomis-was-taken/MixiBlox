@@ -15,15 +15,17 @@ interface ChallengeSummaryRow {
   grid_size: number;
   is_animated: boolean;
   order_index: number;
+  first_preview_frame: string | null;
 }
 
-interface ChallengeDetailRow extends ChallengeSummaryRow {
-  reference_lua: string;
+interface ChallengeDetailRow extends Omit<ChallengeSummaryRow, "first_preview_frame"> {
+  preview_frames: string[];
 }
 
-const SUMMARY_COLUMNS =
+const BASE_COLUMNS =
   "id, slug, title, difficulty, grid_size, is_animated, order_index";
-const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, reference_lua`;
+const SUMMARY_COLUMNS = `${BASE_COLUMNS}, first_preview_frame:preview_frames->>0`;
+const DETAIL_COLUMNS = `${BASE_COLUMNS}, preview_frames`;
 
 const DIFFICULTY_RANK: Record<Difficulty, number> = {
   easy: 0,
@@ -39,14 +41,21 @@ function mapChallengeSummary(row: ChallengeSummaryRow): ChallengeSummary {
     difficulty: row.difficulty,
     gridSize: row.grid_size,
     isAnimated: row.is_animated,
+    previewFrames: row.first_preview_frame ? [row.first_preview_frame] : [],
     orderIndex: row.order_index,
   };
 }
 
 function mapChallengeDetail(row: ChallengeDetailRow): ChallengeDetail {
   return {
-    ...mapChallengeSummary(row),
-    referenceLua: row.reference_lua,
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    difficulty: row.difficulty,
+    gridSize: row.grid_size,
+    isAnimated: row.is_animated,
+    previewFrames: row.preview_frames,
+    orderIndex: row.order_index,
   };
 }
 

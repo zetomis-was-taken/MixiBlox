@@ -12,6 +12,7 @@ const validChallenge = {
   gridSize: 32,
   isAnimated: false,
   referenceLua: "function main(x, y, t) return (x + y) % 2 end",
+  previewFrames: ["frame-0"],
   testTimestamps: [0],
   orderIndex: 0,
 };

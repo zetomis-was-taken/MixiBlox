@@ -12,6 +12,7 @@ const CHALLENGE_1 = {
   grid_size: 32,
   is_animated: true,
   order_index: 1,
+  first_preview_frame: "frame-0",
 };
 
 const CHALLENGE_2 = {
@@ -22,6 +23,7 @@ const CHALLENGE_2 = {
   grid_size: 32,
   is_animated: false,
   order_index: 2,
+  first_preview_frame: "easy-frame-0",
 };
 
 afterEach(() => {
@@ -44,6 +46,7 @@ describe("Challenges routes", () => {
           difficulty: "hard",
           gridSize: 32,
           isAnimated: true,
+          previewFrames: ["frame-0"],
           orderIndex: 1,
         },
         {
@@ -53,6 +56,7 @@ describe("Challenges routes", () => {
           difficulty: "easy",
           gridSize: 32,
           isAnimated: false,
+          previewFrames: ["easy-frame-0"],
           orderIndex: 2,
         },
       ],
@@ -86,9 +90,13 @@ describe("Challenges routes", () => {
   });
 
   it("GET /api/challenges/:slug returns detail or 404", async () => {
+    const { first_preview_frame: _ignored, ...challenge2Base } = CHALLENGE_2;
     mock.method(supabase, "from", () =>
       createQueryMock({
-        data: { ...CHALLENGE_2, reference_lua: "function main() return 1 end" },
+        data: {
+          ...challenge2Base,
+          preview_frames: ["frame-0", "frame-1"],
+        },
       }),
     );
 
@@ -96,10 +104,11 @@ describe("Challenges routes", () => {
     assert.equal(foundRes.status, 200);
     const found = (await foundRes.json()) as {
       slug: string;
-      referenceLua: string;
+      previewFrames: string[];
     };
     assert.equal(found.slug, "easy-one");
-    assert.equal(found.referenceLua, "function main() return 1 end");
+    assert.equal("referenceLua" in found, false);
+    assert.deepEqual(found.previewFrames, ["frame-0", "frame-1"]);
 
     mock.restoreAll();
     mock.method(supabase, "from", () => createQueryMock({ data: null }));
