@@ -1,14 +1,12 @@
 import { Hono } from "hono";
+import { HARD_TIMEOUT_MS } from "@mixiblox/lua-runtime";
 import {
   GradeJobRequestSchema,
   type ApiErrorResponse,
   type GradeJobResponse,
   type SubmissionStatus,
 } from "@mixiblox/shared";
-import {
-  QUEUE_RETRY_AFTER_SECONDS,
-  USER_CODE_TIMEOUT_MS,
-} from "../lib/constants.js";
+import { QUEUE_RETRY_AFTER_SECONDS } from "../lib/constants.js";
 import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
@@ -119,7 +117,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     let userResult: Awaited<ReturnType<typeof runLuaInWorker>>;
     try {
       userResult = await gradeSemaphore.run(() =>
-        runLuaInWorker(submission.lua_code, timestamps, USER_CODE_TIMEOUT_MS),
+        runLuaInWorker(submission.lua_code, timestamps, HARD_TIMEOUT_MS),
       );
     } catch (err) {
       if (err instanceof QueueFullError) {

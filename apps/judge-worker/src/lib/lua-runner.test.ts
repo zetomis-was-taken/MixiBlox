@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { HARD_TIMEOUT_MS } from "@mixiblox/lua-runtime";
 import { runLuaInWorker } from "./lua-runner.js";
 
 describe("runLuaInWorker", () => {
@@ -7,7 +8,7 @@ describe("runLuaInWorker", () => {
     const res = await runLuaInWorker(
       "function main(x, y, t) return floor(t) end",
       [0, 3],
-      2000,
+      HARD_TIMEOUT_MS,
     );
 
     assert.equal(res.ok, true);
@@ -21,14 +22,14 @@ describe("runLuaInWorker", () => {
   });
 
   it("returns non-timeout error on syntax error or missing main", async () => {
-    const syntax = await runLuaInWorker("function main( return 0 end", [0], 2000);
+    const syntax = await runLuaInWorker("function main( return 0 end", [0], HARD_TIMEOUT_MS);
     assert.equal(syntax.ok, false);
     if (!syntax.ok) {
       assert.equal(syntax.timedOut, false);
       assert.ok(syntax.errorMessage.length > 0);
     }
 
-    const missing = await runLuaInWorker("local x = 1", [0], 2000);
+    const missing = await runLuaInWorker("local x = 1", [0], HARD_TIMEOUT_MS);
     assert.equal(missing.ok, false);
     if (!missing.ok) {
       assert.equal(missing.timedOut, false);

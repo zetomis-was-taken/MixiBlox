@@ -118,5 +118,5 @@ The following globals and libraries are stripped from the user `_ENV` for securi
 | **Max Source Size** | `16 KB` | Rejected before compilation. |
 | **Init Instruction Limit** | `100,000` VM instructions | Enforced via host `debug.sethook`. |
 | **Per-Frame Instruction Limit** | `4,000,000` VM instructions | Covers all 1,024 calls to `main(x, y, t)`. |
-| **Hard Timeout (Judge)** | `2,000 ms` | Enforced via Node.js `worker_threads` termination. |
+| **Hard Timeout (Judge)** | `2,000 ms` | Per submission (includes worker startup and all test frames); enforced via Node.js `worker_threads` termination. |
 | **Debug `print(...)`** | Preview only (rate-limited) | No-op in Judge Worker. |
