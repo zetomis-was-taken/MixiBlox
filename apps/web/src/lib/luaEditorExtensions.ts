@@ -7,6 +7,24 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { lua } from "@codemirror/legacy-modes/mode/lua";
+import type { ThemeMode } from "../types/theme";
+
+const LIGHT_COLOR_MAP: Record<string, string> = {
+  "#404740": "#576b73",
+  "#708": "#005f66",
+  "#219": "#1e4fa3",
+  "#164": "#0a7d4d",
+  "#a11": "#ae5200",
+  "#e40": "#b85a00",
+  "#00f": "#006d77",
+  "#30a": "#0f171a",
+  "#085": "#0f171a",
+  "#167": "#7b2d8e",
+  "#256": "#1e4fa3",
+  "#00c": "#006d77",
+  "#940": "#6b7f87",
+  "#f00": "#cc1f31",
+};
 
 const DARK_COLOR_MAP: Record<string, string> = {
   "#404740": PALETTE_HEX[COLORS.LIGHT_GRAY],
@@ -25,19 +43,25 @@ const DARK_COLOR_MAP: Record<string, string> = {
   "#f00": "#ff5c6c",
 };
 
-const obsidianHighlightStyle = HighlightStyle.define(
-  defaultHighlightStyle.specs.map((spec) =>
-    spec.color && DARK_COLOR_MAP[spec.color]
-      ? { ...spec, color: DARK_COLOR_MAP[spec.color] }
-      : spec,
-  ),
-);
+function buildHighlightStyle(colorMap: Record<string, string>) {
+  return HighlightStyle.define(
+    defaultHighlightStyle.specs.map((spec) =>
+      spec.color && colorMap[spec.color]
+        ? { ...spec, color: colorMap[spec.color] }
+        : spec,
+    ),
+  );
+}
+
+const lightHighlightStyle = buildHighlightStyle(LIGHT_COLOR_MAP);
+const darkHighlightStyle = buildHighlightStyle(DARK_COLOR_MAP);
 
 const luaLanguage = StreamLanguage.define(lua);
 
 interface LuaEditorExtensionOptions {
   readOnly: boolean;
   height: string;
+  theme: ThemeMode;
   onChange?: (value: string) => void;
   onRunShortcut?: () => void;
 }
@@ -45,14 +69,17 @@ interface LuaEditorExtensionOptions {
 export function createLuaEditorExtensions({
   readOnly,
   height,
+  theme,
   onChange,
   onRunShortcut,
 }: LuaEditorExtensionOptions) {
-  const obsidianTheme = EditorView.theme(
+  const isDark = theme === "dark";
+
+  const editorTheme = EditorView.theme(
     {
       "&": {
-        backgroundColor: "var(--vh-ink-surface)",
-        color: "var(--vh-ink-inverse)",
+        backgroundColor: "var(--vh-canvas)",
+        color: "var(--vh-ink)",
         fontFamily: "var(--font-mono)",
         fontSize: "13px",
         height,
@@ -63,51 +90,51 @@ export function createLuaEditorExtensions({
         overflow: "auto",
       },
       ".cm-content": {
-        caretColor: "var(--vh-teal-bright)",
+        caretColor: "var(--vh-teal-text)",
         padding: "10px 0",
       },
       ".cm-cursor, .cm-dropCursor": {
-        borderLeftColor: "var(--vh-teal-bright)",
+        borderLeftColor: "var(--vh-teal-text)",
         borderLeftWidth: "2px",
       },
       ".cm-gutters": {
-        backgroundColor: "var(--vh-ink-surface)",
+        backgroundColor: "var(--vh-surface)",
         color: "var(--vh-ink-muted)",
-        borderRight: "1px solid var(--vh-ink-surface-border)",
+        borderRight: "1px solid var(--vh-border)",
       },
       ".cm-activeLine": {
-        backgroundColor: "rgba(255, 255, 255, 0.04)",
+        backgroundColor: "var(--vh-surface)",
       },
       ".cm-activeLineGutter": {
-        backgroundColor: "rgba(255, 255, 255, 0.06)",
-        color: "var(--vh-teal-bright)",
+        backgroundColor: "var(--vh-surface-alt)",
+        color: "var(--vh-teal-text)",
       },
       "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
         {
-          backgroundColor: "rgba(20, 200, 204, 0.25)",
+          backgroundColor: "var(--vh-teal-tint)",
         },
       "&.cm-focused": {
         outline: "none",
       },
       ".cm-matchingBracket": {
-        backgroundColor: "rgba(247, 166, 0, 0.25)",
-        color: "var(--vh-amber)",
+        backgroundColor: "var(--vh-amber-tint)",
+        color: "var(--vh-amber-deep)",
         outline: "none",
       },
       ".cm-panels": {
-        backgroundColor: "var(--vh-ink-surface)",
-        color: "var(--vh-ink-inverse)",
-        borderColor: "var(--vh-ink-surface-border)",
+        backgroundColor: "var(--vh-surface)",
+        color: "var(--vh-ink)",
+        borderColor: "var(--vh-border)",
       },
     },
-    { dark: true },
+    { dark: isDark },
   );
 
   return [
     basicSetup,
     luaLanguage,
-    syntaxHighlighting(obsidianHighlightStyle),
-    obsidianTheme,
+    syntaxHighlighting(isDark ? darkHighlightStyle : lightHighlightStyle),
+    editorTheme,
     EditorView.editable.of(!readOnly),
     EditorView.contentAttributes.of({
       "aria-readonly": readOnly ? "true" : "false",

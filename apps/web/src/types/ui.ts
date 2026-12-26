@@ -2,36 +2,26 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 export type UiTone = "light" | "dark";
 
-type BorderlessButtonVariant = "primary" | "ghost" | "inverse";
-type BorderedButtonVariant = "secondary" | "accent";
-export type ButtonVariant = BorderlessButtonVariant | BorderedButtonVariant;
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "accent"
+  | "ghost"
+  | "inverse";
 export type ButtonSize = "sm" | "md" | "lg";
 
-type ButtonVariantProps =
-  | {
-      variant?: BorderlessButtonVariant;
-      chamfer?: boolean;
-    }
-  | {
-      variant: BorderedButtonVariant;
-      chamfer?: never;
-    };
-
-interface ButtonStyleBase {
+export interface ButtonStyleOptions {
+  variant?: ButtonVariant;
   size?: ButtonSize;
   tone?: UiTone;
   className?: string;
 }
 
-export type ButtonStyleOptions = ButtonStyleBase & ButtonVariantProps;
-
-interface ButtonBaseProps extends ComponentPropsWithoutRef<"button"> {
+export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+  variant?: ButtonVariant;
   size?: ButtonSize;
   tone?: UiTone;
-  chevron?: boolean;
 }
-
-export type ButtonProps = ButtonBaseProps & ButtonVariantProps;
 
 type InputEmphasis = "default" | "strong";
 
@@ -43,31 +33,25 @@ export interface InputProps extends ComponentPropsWithoutRef<"input"> {
 }
 
 export type HeadingLevel = "h1" | "h2" | "h3" | "h4";
-export type HeadingVariant = "display" | "section" | "card" | "hud" | "editorial";
-export type HeadingTone = UiTone | "inherit";
+export type HeadingVariant =
+  | "display"
+  | "section"
+  | "card"
+  | "hud"
+  | "editorial";
 type HeadingSize = "default" | "lg" | "hero";
 
 export interface HeadingProps extends ComponentPropsWithoutRef<"h1"> {
   as?: HeadingLevel;
   variant?: HeadingVariant;
-  tone?: HeadingTone;
   size?: HeadingSize;
-  index?: string;
   meta?: string;
 }
 
-export type BadgeVariant =
-  | "teal"
-  | "amber"
-  | "amber-tint"
-  | "success"
-  | "danger"
-  | "ink"
-  | "neutral";
+export type BadgeVariant = "neutral" | "teal" | "amber" | "success" | "danger";
 
 export interface BadgeProps extends ComponentPropsWithoutRef<"span"> {
   variant?: BadgeVariant;
-  chamfer?: boolean;
 }
 
 export type RankBadgeSize = "sm" | "md";
@@ -78,17 +62,17 @@ export interface RankBadgeProps extends ComponentPropsWithoutRef<"span"> {
   size?: RankBadgeSize;
 }
 
-export type PanelVariant = "canvas" | "surface" | "active" | "strong" | "obsidian";
+export type PanelVariant = "canvas" | "surface" | "active" | "strong";
 
-export interface PanelProps extends ComponentPropsWithoutRef<"div"> {
+export interface PanelProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
   variant?: PanelVariant;
-  chamfer?: boolean;
-  code?: string;
+  title?: ReactNode;
   headerRight?: ReactNode;
   bodyClassName?: string;
 }
 
-type DividerVariant = "hairline" | "strong" | "hazard";
+type DividerVariant = "hairline" | "strong";
 
 export interface DividerProps extends ComponentPropsWithoutRef<"div"> {
   variant?: DividerVariant;
@@ -105,11 +89,9 @@ export interface ErrorBoundaryState {
 
 export interface LoadingStateProps extends ComponentPropsWithoutRef<"div"> {
   label?: string;
-  tone?: UiTone;
 }
 
 export interface ErrorStateProps extends ComponentPropsWithoutRef<"div"> {
-  code?: string;
   headingAs?: HeadingLevel;
   title?: string;
   message: string;
@@ -142,6 +124,7 @@ export interface SegmentedFilterOption<T extends string> {
 
 export interface SegmentedFilterProps<T extends string> {
   label: string;
+  hideLabel?: boolean;
   options: readonly SegmentedFilterOption<T>[];
   value: T;
   onChange: (value: T) => void;

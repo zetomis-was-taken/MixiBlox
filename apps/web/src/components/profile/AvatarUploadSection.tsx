@@ -66,9 +66,9 @@ export function AvatarUploadSection({
   }
 
   return (
-    <Panel code="PROFILE // AVATAR" bodyClassName="p-4 sm:p-5 flex flex-col gap-4">
+    <Panel title="Avatar" bodyClassName="p-5 flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-        <Avatar.Root className="h-16 w-16 shrink-0 border-2 border-vh-border-strong bg-vh-ink-surface text-vh-ink-inverse flex items-center justify-center overflow-hidden">
+        <Avatar.Root className="h-16 w-16 shrink-0 border border-vh-border bg-vh-surface-alt text-vh-ink flex items-center justify-center overflow-hidden">
           {profile.avatarUrl && (
             <Avatar.Image
               src={profile.avatarUrl}
@@ -89,9 +89,9 @@ export function AvatarUploadSection({
             disabled={uploading}
             onChange={handleFileChange}
             aria-label="Choose avatar image"
-            className="font-mono text-xs text-vh-ink-secondary file:mr-3 file:border file:border-vh-border-strong file:bg-vh-surface file:px-3 file:py-1.5 file:font-hud file:text-[11px] file:font-bold file:uppercase file:text-vh-ink file:cursor-pointer"
+            className="font-mono text-xs text-vh-ink-secondary file:mr-3 file:border file:border-vh-border file:bg-vh-surface file:px-3 file:py-1.5 file:font-hud file:text-[11px] file:font-bold file:uppercase file:text-vh-ink file:cursor-pointer hover:file:bg-vh-surface-alt"
           />
-          <p className="font-mono text-[11px] text-vh-ink-muted">
+          <p className="font-mono text-xs text-vh-ink-muted">
             PNG, JPEG, or WEBP up to 2 MB.
             {selectedFile ? ` Selected: ${selectedFile.name}` : ""}
           </p>

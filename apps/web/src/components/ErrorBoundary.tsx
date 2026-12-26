@@ -19,7 +19,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return (
       <main className="min-h-screen bg-vh-canvas flex items-center justify-center p-6">
         <ErrorState
-          code="SYS // RUNTIME_ERROR"
           headingAs="h1"
           message="An unexpected error occurred while rendering this page."
           actionLabel="Reload"

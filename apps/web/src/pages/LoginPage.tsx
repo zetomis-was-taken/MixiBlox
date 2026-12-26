@@ -53,7 +53,7 @@ export function LoginPage() {
 
   return (
     <AuthPageShell
-      title="LOGIN"
+      title="Sign In"
       subtitle="Sign in with your email and password."
       footerText="No account yet?"
       footerLinkText="Register"
@@ -80,7 +80,7 @@ export function LoginPage() {
           error={fieldErrors.password}
           disabled={submitting}
         />
-        <Button type="submit" chevron className="w-full" disabled={submitting}>
+        <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Signing in..." : "Sign In"}
         </Button>
       </form>

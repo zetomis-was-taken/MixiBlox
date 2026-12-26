@@ -40,7 +40,6 @@ export function ProfilePage() {
   if (error || !profile) {
     return (
       <ErrorState
-        code="SYS // PROFILE"
         message={error ?? "Profile not found."}
         onRetry={retry}
         className="mx-0"
@@ -49,15 +48,31 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Panel
-        variant="strong"
-        code="SYS // PROFILE"
-        bodyClassName="p-5 sm:p-6 flex flex-col gap-4"
-      >
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-vh-border pb-5">
+        <div className="flex flex-col gap-1">
+          <Heading as="h1" variant="display">
+            Profile
+          </Heading>
+          <p className="text-sm text-vh-ink-secondary">
+            Manage your account details and credentials.
+          </p>
+        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={signingOut}
+          onClick={() => void handleSignOut()}
+        >
+          {signingOut ? "Signing out..." : "Sign Out"}
+        </Button>
+      </header>
+
+      <Panel variant="canvas" bodyClassName="p-5 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <Avatar.Root className="h-16 w-16 shrink-0 border-2 border-vh-border-strong bg-vh-ink-surface text-vh-ink-inverse flex items-center justify-center overflow-hidden">
+            <Avatar.Root className="h-16 w-16 shrink-0 border border-vh-border bg-vh-surface-alt text-vh-ink flex items-center justify-center overflow-hidden">
               {profile.avatarUrl && (
                 <Avatar.Image
                   src={profile.avatarUrl}
@@ -71,7 +86,7 @@ export function ProfilePage() {
             </Avatar.Root>
 
             <div className="flex flex-col gap-1 min-w-0">
-              <Heading as="h1" variant="section" className="truncate">
+              <Heading as="h2" variant="section" className="truncate">
                 {profile.username}
               </Heading>
               {user?.email && (
@@ -79,35 +94,26 @@ export function ProfilePage() {
                   {user.email}
                 </p>
               )}
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-vh-ink-muted">
+              <p className="font-mono text-xs text-vh-ink-muted">
                 Joined {formatProfileDate(profile.createdAt)}
               </p>
             </div>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={signingOut}
-            onClick={() => void handleSignOut()}
-          >
-            {signingOut ? "Signing out..." : "Sign Out"}
-          </Button>
-        </div>
-
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-vh-border">
-          <Link
-            to="/submissions"
-            className={buttonClassName({ variant: "secondary", size: "sm" })}
-          >
-            Submissions
-          </Link>
-          <Link
-            to="/challenges"
-            className={buttonClassName({ variant: "primary", size: "sm" })}
-          >
-            Challenges &gt;&gt;
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/submissions"
+              className={buttonClassName({ variant: "secondary", size: "sm" })}
+            >
+              Submissions
+            </Link>
+            <Link
+              to="/challenges"
+              className={buttonClassName({ variant: "primary", size: "sm" })}
+            >
+              Challenges
+            </Link>
+          </div>
         </div>
       </Panel>
 

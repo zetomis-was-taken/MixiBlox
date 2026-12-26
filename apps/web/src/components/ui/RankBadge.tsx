@@ -9,17 +9,27 @@ export function RankBadge({
   className,
   ...props
 }: RankBadgeProps) {
+  const sizeStyles = RANK_BADGE_SIZE_CLASSES[size];
+
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-full border border-vh-ink-surface-border bg-vh-ink-surface font-display font-extrabold leading-none tabular-nums",
-        highlight ? "text-vh-amber" : "text-vh-ink-inverse",
-        RANK_BADGE_SIZE_CLASSES[size],
+        "inline-flex items-center gap-1.5 font-mono font-bold leading-none tabular-nums whitespace-nowrap",
+        highlight ? "text-vh-amber-deep" : "text-vh-ink-secondary",
+        sizeStyles.text,
         className,
       )}
       {...props}
     >
-      {rank}
+      <span
+        className={cn(
+          "w-0.5 shrink-0",
+          sizeStyles.bar,
+          highlight ? "bg-vh-amber" : "bg-vh-border",
+        )}
+        aria-hidden="true"
+      />
+      #{rank}
     </span>
   );
 }

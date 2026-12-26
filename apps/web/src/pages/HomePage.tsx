@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { WaveDivider } from "../components/home/WaveDivider";
 import {
   Badge,
   ErrorState,
@@ -11,7 +10,7 @@ import { useHomeData } from "../hooks/useHomeData";
 import { buttonClassName } from "../lib/buttonStyles";
 import {
   DIFFICULTY_BADGE,
-  formatChallengeCode,
+  DIFFICULTY_LABELS,
   formatChallengeMode,
 } from "../lib/challengeMeta";
 
@@ -19,77 +18,69 @@ export function HomePage() {
   const { loading, error, stats, nextChallenges, retry } = useHomeData();
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-3">
-        <span className="font-mono text-xs uppercase tracking-[0.14em] text-vh-ink-muted">
-          You are in
-        </span>
-        <h1 className="font-display text-6xl sm:text-8xl font-extrabold uppercase tracking-[0.06em] leading-[0.9] text-vh-ink">
-          HOME
-        </h1>
-        <p className="font-editorial italic text-xl sm:text-2xl text-vh-ink">
-          think about what to do{" "}
-          <span className="not-italic font-semibold underline decoration-vh-teal decoration-2 underline-offset-4">
-            next
-          </span>
-        </p>
-        <p className="font-mono text-xs sm:text-sm tracking-[0.08em] text-vh-ink-secondary">
-          deliberate matters
-        </p>
-        <WaveDivider className="mt-2 w-48 sm:w-64 text-vh-ink" />
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-vh-border pb-5">
+        <div className="flex flex-col gap-1">
+          <Heading as="h1" variant="display">
+            Home
+          </Heading>
+          <p className="text-sm text-vh-ink-secondary">
+            Your progress and recommended next challenges.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/sandbox"
+            className={buttonClassName({ variant: "secondary", size: "sm" })}
+          >
+            Sandbox
+          </Link>
+          <Link
+            to="/challenges"
+            className={buttonClassName({ variant: "primary", size: "sm" })}
+          >
+            Challenges
+          </Link>
+        </div>
       </header>
 
       {loading ? (
-        <LoadingState label="Syncing telemetry..." />
+        <LoadingState label="Loading overview..." />
       ) : error ? (
-        <ErrorState
-          code="SYS // HOME_SYNC"
-          message={error}
-          onRetry={retry}
-          className="mx-0"
-        />
+        <ErrorState message={error} onRetry={retry} className="mx-0" />
       ) : (
         <>
           <section
-            aria-label="Telemetry"
+            aria-label="Progress summary"
             className="grid grid-cols-1 sm:grid-cols-3 gap-4"
           >
             <Panel
-              variant="surface"
-              code="STAT // 01"
-              headerRight={<Badge variant="teal">PASS</Badge>}
+              variant="canvas"
+              title="Challenges Passed"
+              bodyClassName="p-5"
             >
               <p className="font-display text-4xl font-extrabold tabular-nums text-vh-ink">
                 {stats.passedCount} / {stats.totalChallenges}
               </p>
-              <p className="mt-1 font-mono text-xs uppercase text-vh-ink-muted">
-                Challenges Passed
-              </p>
             </Panel>
 
             <Panel
-              variant="surface"
-              code="STAT // 02"
-              headerRight={<Badge variant="neutral">TOTAL</Badge>}
+              variant="canvas"
+              title="Total Submissions"
+              bodyClassName="p-5"
             >
               <p className="font-display text-4xl font-extrabold tabular-nums text-vh-ink">
                 {stats.totalSubmissions}
               </p>
-              <p className="mt-1 font-mono text-xs uppercase text-vh-ink-muted">
-                Total Submissions
-              </p>
             </Panel>
 
             <Panel
-              variant="surface"
-              code="STAT // 03"
-              headerRight={<Badge variant="amber">GOLF</Badge>}
+              variant="canvas"
+              title="Average Pass Size"
+              bodyClassName="p-5"
             >
               <p className="font-display text-4xl font-extrabold tabular-nums text-vh-ink">
                 {stats.avgPassBytes !== null ? `${stats.avgPassBytes} B` : "—"}
-              </p>
-              <p className="mt-1 font-mono text-xs uppercase text-vh-ink-muted">
-                Avg Pass Bytes
               </p>
             </Panel>
           </section>
@@ -98,19 +89,15 @@ export function HomePage() {
             aria-labelledby="next-challenges-heading"
             className="flex flex-col gap-4"
           >
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading
-                id="next-challenges-heading"
-                as="h2"
-                variant="section"
-              >
-                NEXT CHALLENGES
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Heading id="next-challenges-heading" as="h2" variant="section">
+                Next Challenges
               </Heading>
               <Link
                 to="/challenges"
                 className={buttonClassName({ variant: "ghost", size: "sm" })}
               >
-                ALL CHALLENGES &gt;&gt;
+                All Challenges
               </Link>
             </div>
 
@@ -119,14 +106,17 @@ export function HomePage() {
                 variant="canvas"
                 bodyClassName="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
               >
-                <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-muted">
+                <p className="text-sm text-vh-ink-secondary">
                   No challenges are available yet.
                 </p>
                 <Link
                   to="/sandbox"
-                  className={buttonClassName({ variant: "primary", size: "sm" })}
+                  className={buttonClassName({
+                    variant: "primary",
+                    size: "sm",
+                  })}
                 >
-                  OPEN SANDBOX &gt;&gt;
+                  Open Sandbox
                 </Link>
               </Panel>
             ) : (
@@ -134,23 +124,18 @@ export function HomePage() {
                 {nextChallenges.map((ch) => (
                   <Panel
                     key={ch.id}
-                    variant="strong"
-                    code={formatChallengeCode(ch.orderIndex)}
+                    variant="canvas"
+                    title={formatChallengeMode(ch.isAnimated)}
                     headerRight={
                       <Badge variant={DIFFICULTY_BADGE[ch.difficulty]}>
-                        {ch.difficulty}
+                        {DIFFICULTY_LABELS[ch.difficulty]}
                       </Badge>
                     }
                     bodyClassName="p-4 flex flex-col justify-between gap-4"
                   >
-                    <div className="flex flex-col gap-1.5">
-                      <Heading as="h3" variant="card">
-                        {ch.title}
-                      </Heading>
-                      <p className="font-mono text-xs uppercase tracking-[0.08em] tabular-nums text-vh-ink-muted">
-                        {formatChallengeMode(ch.isAnimated)}
-                      </p>
-                    </div>
+                    <Heading as="h3" variant="card">
+                      {ch.title}
+                    </Heading>
                     <Link
                       to={`/challenges/${ch.slug}`}
                       className={buttonClassName({
@@ -159,7 +144,7 @@ export function HomePage() {
                         className: "w-full",
                       })}
                     >
-                      SOLVE &gt;&gt;
+                      Solve
                     </Link>
                   </Panel>
                 ))}

@@ -1,16 +1,17 @@
-import { Button } from "@base-ui/react/button";
 import { useEffect, useRef } from "react";
 import { GRID_HEIGHT, GRID_WIDTH } from "@mixiblox/lua-runtime";
 import { cn } from "../../lib/cn";
+import { exportFramePng } from "../../lib/shaderPreview";
 import type { ShaderCanvasProps } from "../../types/shader";
+import { Button } from "../ui";
 
 export function ShaderCanvas({
   frame,
   label,
-  scale = 4,
+  bare = false,
   showDownload = false,
   downloadFilename = "mixiblox-shader.png",
-  emptyLabel = "NO FRAME",
+  emptyLabel = "No frame",
   className,
 }: ShaderCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -36,60 +37,64 @@ export function ShaderCanvas({
   }, [frame]);
 
   const handleDownload = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !frame) return;
-    const link = document.createElement("a");
-    link.href = canvas.toDataURL("image/png");
-    link.download = downloadFilename;
-    link.click();
+    if (!frame) return;
+    exportFramePng(frame, downloadFilename);
   };
 
-  const displayWidth = GRID_WIDTH * scale;
+  const viewport = (
+    <div
+      className={cn(
+        "relative w-full bg-vh-surface",
+        bare && className,
+      )}
+    >
+      <canvas
+        ref={canvasRef}
+        width={GRID_WIDTH}
+        height={GRID_HEIGHT}
+        className="block w-full aspect-square"
+        style={{ imageRendering: "pixelated" }}
+      />
+      {!frame && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="font-hud text-xs font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+            {emptyLabel}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+
+  if (bare) {
+    return viewport;
+  }
 
   return (
     <div
       className={cn(
-        "inline-flex flex-col rounded-none border-2 border-vh-border-strong bg-vh-ink-surface",
+        "flex w-full flex-col rounded-none border border-vh-border bg-vh-canvas",
         className,
       )}
     >
       {(label || showDownload) && (
-        <div className="flex h-9 items-center justify-between gap-2 border-b border-vh-ink-surface-border px-3">
-          <span className="truncate font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright">
-            {label ?? "PREVIEW"}
+        <div className="flex items-center justify-between gap-2 border-b border-vh-border bg-vh-surface px-3 py-2">
+          <span className="truncate font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary">
+            {label ?? "Preview"}
           </span>
           {showDownload && (
             <Button
-              type="button"
+              size="sm"
+              variant="ghost"
               disabled={!frame}
               onClick={handleDownload}
-              className="inline-flex h-6 items-center justify-center rounded-none px-2 font-hud text-[10px] font-bold uppercase tracking-[0.1em] text-vh-ink-inverse transition-colors duration-100 ease-vh hover:bg-vh-ink-surface-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-amber disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className="min-h-7 px-2 text-[11px]"
             >
               PNG
             </Button>
           )}
         </div>
       )}
-      <div className="relative flex w-full items-center justify-center bg-vh-ink-surface">
-        <canvas
-          ref={canvasRef}
-          width={GRID_WIDTH}
-          height={GRID_HEIGHT}
-          className="block aspect-square max-w-full"
-          style={{
-            width: displayWidth,
-            height: "auto",
-            imageRendering: "pixelated",
-          }}
-        />
-        {!frame && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="font-hud text-xs font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-              {emptyLabel}
-            </span>
-          </div>
-        )}
-      </div>
+      {viewport}
     </div>
   );
 }

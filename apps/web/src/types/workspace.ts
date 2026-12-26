@@ -9,7 +9,7 @@ import type {
 
 export type WorkspaceTab = "preview" | "leaderboard" | "submissions";
 
-export type PreviewViewMode = "side-by-side" | "diff";
+export type PreviewViewMode = "output" | "reference" | "diff";
 
 export interface LeaderboardSortOption {
   value: LeaderboardSortBy;

@@ -19,7 +19,7 @@ export function AuthPageShell({
       <Panel
         variant="strong"
         className="w-full max-w-md"
-        bodyClassName="p-6 flex flex-col gap-5"
+        bodyClassName="p-6 sm:p-8 flex flex-col gap-6"
       >
         <div className="flex flex-col gap-1.5">
           <Heading as="h1" variant="display">

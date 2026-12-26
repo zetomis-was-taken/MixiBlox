@@ -1,5 +1,5 @@
 import { Toggle } from "@base-ui/react/toggle";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
 import {
@@ -8,6 +8,7 @@ import {
   getSidebarLinkClass,
 } from "../../lib/homeData";
 import type { AppNavIconProps } from "../../types/home";
+import { Logo } from "../ui/Logo";
 
 function NavIcon({ id }: AppNavIconProps) {
   switch (id) {
@@ -57,12 +58,46 @@ function NavIcon({ id }: AppNavIconProps) {
       );
     case "challenges":
       return (
-        <span
-          className="font-display text-xl font-extrabold leading-none tracking-tight select-none"
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
           aria-hidden="true"
         >
-          !!!
-        </span>
+          <rect
+            x="2.5"
+            y="2.5"
+            width="6"
+            height="6"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="11.5"
+            y="2.5"
+            width="6"
+            height="6"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="2.5"
+            y="11.5"
+            width="6"
+            height="6"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="11.5"
+            y="11.5"
+            width="6"
+            height="6"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+        </svg>
       );
     case "history":
       return (
@@ -173,25 +208,44 @@ export function AppSidebar() {
   const isDark = theme === "dark";
 
   return (
-    <aside className="sticky top-0 z-10 flex flex-row items-center justify-between border-b-2 border-vh-border-strong bg-vh-canvas px-2 py-2 sm:w-16 sm:h-screen sm:self-start sm:flex-col sm:justify-between sm:border-r-2 sm:border-b-0 sm:px-0 sm:py-3 shrink-0">
-      <nav
-        aria-label="Primary"
-        className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2"
-      >
-        {APP_NAV_TOP_ITEMS.map((item) => (
-          <NavLink
-            key={item.id}
-            to={item.to}
-            aria-label={item.label}
-            title={item.label}
-            className={({ isActive }) => getSidebarLinkClass(isActive)}
-          >
-            <NavIcon id={item.id} />
-          </NavLink>
-        ))}
-      </nav>
+    <aside className="sticky top-0 z-10 flex flex-row items-center justify-between border-b border-vh-border bg-vh-surface px-3 py-2 sm:w-16 sm:h-screen sm:self-start sm:flex-col sm:justify-between sm:border-r sm:border-b-0 sm:px-0 sm:py-3 shrink-0">
+      <div className="flex flex-row items-center gap-2 sm:flex-col sm:gap-3">
+        <Link
+          to="/home"
+          aria-label="MixiBlox"
+          title="MixiBlox"
+          className={cn(
+            SIDEBAR_ITEM_BASE,
+            "text-vh-ink hover:text-vh-teal-text",
+          )}
+        >
+          <Logo width={21} height={14} />
+        </Link>
 
-      <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-2">
+        <span
+          className="hidden sm:block h-px w-8 bg-vh-border"
+          aria-hidden="true"
+        />
+
+        <nav
+          aria-label="Primary"
+          className="flex flex-row items-center gap-1 sm:flex-col sm:gap-1.5"
+        >
+          {APP_NAV_TOP_ITEMS.map((item) => (
+            <NavLink
+              key={item.id}
+              to={item.to}
+              aria-label={item.label}
+              title={item.label}
+              className={({ isActive }) => getSidebarLinkClass(isActive)}
+            >
+              <NavIcon id={item.id} />
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+
+      <div className="flex flex-row items-center gap-1 sm:flex-col sm:gap-1.5">
         <Toggle
           type="button"
           pressed={isDark}
@@ -200,7 +254,7 @@ export function AppSidebar() {
           title={isDark ? "Light mode" : "Dark mode"}
           className={cn(
             SIDEBAR_ITEM_BASE,
-            "text-vh-ink hover:bg-vh-surface-alt cursor-pointer",
+            "text-vh-ink-secondary hover:bg-vh-surface-alt hover:text-vh-ink cursor-pointer",
           )}
         >
           {isDark ? <SunIcon /> : <MoonIcon />}

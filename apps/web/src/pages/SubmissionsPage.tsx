@@ -49,10 +49,15 @@ export function SubmissionsPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <header className="flex flex-col gap-2 border-b-2 border-vh-border-strong pb-4">
-        <Heading as="h1" variant="section" index="01" meta="SUBMISSIONS">
-          Submission History
-        </Heading>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-vh-border pb-5">
+        <div className="flex flex-col gap-1">
+          <Heading as="h1" variant="display">
+            Submissions
+          </Heading>
+          <p className="text-sm text-vh-ink-secondary">
+            Your grading history and past shader runs.
+          </p>
+        </div>
       </header>
 
       <SubmissionsFilters
@@ -64,35 +69,29 @@ export function SubmissionsPage() {
       />
 
       {loading ? (
-        <LoadingState label="Loading..." />
+        <LoadingState label="Loading submissions..." />
       ) : error ? (
-        <ErrorState
-          code="SYS // SUBMISSIONS"
-          message={error}
-          onRetry={retry}
-          className="mx-0"
-        />
+        <ErrorState message={error} onRetry={retry} className="mx-0" />
       ) : items.length === 0 ? (
         <Panel
-          variant="strong"
-          code="SYS // EMPTY"
+          variant="canvas"
           bodyClassName="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-secondary">
+          <p className="text-sm text-vh-ink-secondary">
             {hasActiveFilters
               ? "No submissions match the current filters."
               : "No submissions yet."}
           </p>
           {hasActiveFilters ? (
             <Button variant="secondary" size="sm" onClick={resetFilters}>
-              RESET FILTERS
+              Reset Filters
             </Button>
           ) : (
             <Link
               to="/challenges"
               className={buttonClassName({ variant: "primary", size: "sm" })}
             >
-              BROWSE CHALLENGES &gt;&gt;
+              Browse Challenges
             </Link>
           )}
         </Panel>

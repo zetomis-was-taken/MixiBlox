@@ -6,7 +6,7 @@ export function AuthAlert({ tone, message }: AuthAlertProps) {
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "border p-3 font-mono text-xs",
+        "border-l-2 border px-3.5 py-2.5 font-mono text-xs",
         tone === "danger"
           ? "border-vh-danger bg-vh-danger-tint text-vh-danger"
           : "border-vh-success bg-vh-success-tint text-vh-success",

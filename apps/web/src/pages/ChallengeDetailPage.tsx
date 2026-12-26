@@ -1,6 +1,4 @@
 import { Tabs } from "@base-ui/react/tabs";
-import { Toggle } from "@base-ui/react/toggle";
-import { ToggleGroup } from "@base-ui/react/toggle-group";
 import type { Submission } from "@mixiblox/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -19,6 +17,7 @@ import {
   Heading,
   LoadingState,
   Panel,
+  SegmentedFilter,
 } from "../components/ui";
 import { ChallengeLeaderboard } from "../components/workspace/ChallengeLeaderboard";
 import { ChallengeSubmissionsList } from "../components/workspace/ChallengeSubmissionsList";
@@ -30,9 +29,10 @@ import { useSubmissionRealtime } from "../hooks/useSubmissionRealtime";
 import { buttonClassName } from "../lib/buttonStyles";
 import {
   DIFFICULTY_BADGE,
-  formatChallengeCode,
+  DIFFICULTY_LABELS,
   formatChallengeMode,
 } from "../lib/challengeMeta";
+import { cn } from "../lib/cn";
 import {
   WORKSPACE_TABS,
   clearChallengeDraft,
@@ -42,6 +42,7 @@ import {
 } from "../lib/leaderboardData";
 import { isSourceTooLarge } from "../lib/luaWorkerProtocol";
 import { computeFrameDiff } from "../lib/pixelDiff";
+import { PREVIEW_VIEW_OPTIONS, exportFramePng } from "../lib/shaderPreview";
 import { createSubmission } from "../lib/submissionMeta";
 import type {
   ChallengeWorkspaceProps,
@@ -56,8 +57,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const location = useLocation();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("preview");
-  const [previewMode, setPreviewMode] =
-    useState<PreviewViewMode>("side-by-side");
+  const [previewMode, setPreviewMode] = useState<PreviewViewMode>("output");
   const [code, setCode] = useState(() =>
     loadChallengeDraft(challenge.slug, challenge.isAnimated),
   );
@@ -212,7 +212,30 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     }
   }, [user, submitting, code, codeEmpty, codeTooLarge, challenge.id]);
 
-  const challengeCode = formatChallengeCode(challenge.orderIndex);
+  const activeFrame =
+    previewMode === "reference"
+      ? referenceRunner.state.frame
+      : previewMode === "diff"
+        ? (diffResult?.diffFrame ?? null)
+        : userRunner.state.frame;
+
+  const activeEmptyLabel =
+    previewMode === "reference"
+      ? referenceRunner.state.status === "loading"
+        ? "Loading..."
+        : "No frame"
+      : previewMode === "diff"
+        ? "No diff"
+        : userRunner.state.status === "loading"
+          ? "Loading..."
+          : "No frame";
+
+  const handleExportPng = useCallback(() => {
+    if (!activeFrame) return;
+    const suffix = previewMode === "output" ? "" : `-${previewMode}`;
+    exportFramePng(activeFrame, `${challenge.slug}${suffix}.png`);
+  }, [activeFrame, previewMode, challenge.slug]);
+
   const modeLabel = formatChallengeMode(challenge.isAnimated);
 
   return (
@@ -225,15 +248,14 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/challenges"
-            className="font-hud text-xs font-bold uppercase tracking-[0.12em] text-vh-ink-muted hover:text-vh-ink"
+            className="font-hud text-xs font-semibold uppercase tracking-[0.08em] text-vh-ink-muted hover:text-vh-ink"
           >
-            &lt;&lt; CHALLENGES
+            ← Challenges
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="ink">{challengeCode}</Badge>
+          <div className="flex flex-wrap items-center gap-4">
             <Badge variant={DIFFICULTY_BADGE[challenge.difficulty]}>
-              {challenge.difficulty}
+              {DIFFICULTY_LABELS[challenge.difficulty]}
             </Badge>
             <Badge variant="neutral">{modeLabel}</Badge>
           </div>
@@ -246,17 +268,21 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
           <Tabs.List
             aria-label="Challenge views"
-            className="flex items-center gap-1.5"
+            className="inline-flex border border-vh-border bg-vh-canvas self-start sm:self-auto"
           >
-            {WORKSPACE_TABS.map((tab) => (
+            {WORKSPACE_TABS.map((tab, idx) => (
               <Tabs.Tab
                 key={tab.id}
                 value={tab.id}
                 className={({ active }) =>
-                  buttonClassName({
-                    size: "sm",
-                    variant: active ? "primary" : "secondary",
-                  })
+                  cn(
+                    "min-h-9 px-3.5 font-hud text-[11px] font-bold uppercase tracking-[0.08em] rounded-none transition-colors duration-100 ease-vh cursor-pointer",
+                    "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
+                    idx > 0 && "border-l border-vh-border",
+                    active
+                      ? "bg-vh-ink text-vh-on-ink"
+                      : "bg-vh-canvas text-vh-ink-secondary hover:bg-vh-surface hover:text-vh-ink",
+                  )
                 }
               >
                 {tab.label}
@@ -268,34 +294,24 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
       <Tabs.Panel value="preview">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="lg:col-span-7 flex flex-col gap-4 min-w-0">
             <LuaCodeEditor
               value={code}
               onChange={setCode}
               onInsertReady={handleInsertReady}
               onRunShortcut={handleRun}
-              height="400px"
+              height="420px"
             />
-
-            <ShaderReferenceBar onInsert={handleInsert} />
 
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant="primary" onClick={handleRun}>
-                RUN
+                Run
               </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleResetDraft}
-              >
-                RESET DRAFT
+              <Button size="sm" variant="secondary" onClick={handleResetDraft}>
+                Reset draft
               </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleOpenSandbox}
-              >
-                OPEN IN SANDBOX
+              <Button size="sm" variant="secondary" onClick={handleOpenSandbox}>
+                Open in sandbox
               </Button>
 
               <div className="ml-auto flex items-center gap-2">
@@ -306,7 +322,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                     disabled={submitting || codeEmpty || codeTooLarge}
                     onClick={() => void handleSubmit()}
                   >
-                    {submitting ? "SUBMITTING..." : "SUBMIT"}
+                    {submitting ? "Submitting..." : "Submit"}
                   </Button>
                 ) : (
                   <Link
@@ -314,7 +330,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                     state={{ from: location }}
                     className={buttonClassName({ variant: "accent", size: "sm" })}
                   >
-                    LOGIN TO SUBMIT &gt;&gt;
+                    Log in to submit
                   </Link>
                 )}
               </div>
@@ -328,9 +344,12 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
             {userRunner.state.error && (
               <Panel
-                variant="strong"
-                code="RUNTIME // ERROR"
-                headerRight={<Badge variant="danger">{userRunner.state.error.code}</Badge>}
+                variant="canvas"
+                title="Runtime error"
+                className="border-vh-danger"
+                headerRight={
+                  <Badge variant="danger">{userRunner.state.error.code}</Badge>
+                }
                 bodyClassName="p-3"
               >
                 <pre className="overflow-x-auto font-mono text-xs text-vh-danger whitespace-pre-wrap">
@@ -343,98 +362,76 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               <PrintConsole
                 prints={userRunner.state.prints}
                 onClear={userRunner.clearPrints}
-                variant="obsidian"
-                clearTone="dark"
-                clearLabel="CLEAR"
               />
             )}
+
+            <ShaderReferenceBar onInsert={handleInsert} />
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-vh-border-strong bg-vh-canvas px-3 py-2">
-              <ToggleGroup
-                multiple={false}
-                value={[previewMode]}
-                onValueChange={(next) => {
-                  if (next[0]) setPreviewMode(next[0]);
-                }}
-                aria-label="Preview mode"
-                className="flex items-center gap-1.5"
-              >
-                <Toggle
-                  value="side-by-side"
-                  className={({ pressed }) =>
-                    buttonClassName({
-                      size: "sm",
-                      variant: pressed ? "primary" : "secondary",
-                    })
-                  }
-                >
-                  SIDE-BY-SIDE
-                </Toggle>
-                <Toggle
-                  value="diff"
-                  className={({ pressed }) =>
-                    buttonClassName({
-                      size: "sm",
-                      variant: pressed ? "primary" : "secondary",
-                    })
-                  }
-                >
-                  DIFF
-                </Toggle>
-              </ToggleGroup>
-
-              <span className="font-mono text-xs font-bold uppercase tabular-nums text-vh-ink">
-                MATCH:{" "}
-                {diffResult ? `${diffResult.matchPercent.toFixed(1)}%` : "--"}
-              </span>
-            </div>
-
-            <div
-              className={
-                previewMode === "diff"
-                  ? "grid grid-cols-3 items-start gap-3"
-                  : "grid grid-cols-2 items-start gap-3"
-              }
-            >
-              <ShaderCanvas
-                frame={referenceRunner.state.frame}
-                label="REFERENCE"
-                scale={4}
-                className="w-full"
-                emptyLabel={
-                  referenceRunner.state.status === "loading"
-                    ? "LOADING..."
-                    : "NO FRAME"
-                }
-              />
-              <ShaderCanvas
-                frame={userRunner.state.frame}
-                label="YOUR OUTPUT"
-                scale={4}
-                className="w-full"
-                showDownload
-                downloadFilename={`${challenge.slug}.png`}
-                emptyLabel={
-                  userRunner.state.status === "loading"
-                    ? "LOADING..."
-                    : "NO FRAME"
-                }
-              />
-              {previewMode === "diff" && (
-                <ShaderCanvas
-                  frame={diffResult?.diffFrame ?? null}
-                  label={
-                    diffResult
-                      ? `DIFF (${diffResult.diffCount} px)`
-                      : "DIFF"
-                  }
-                  scale={4}
-                  className="w-full"
-                  emptyLabel="NO DIFF"
+          <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
+            <div className="flex flex-col border border-vh-border bg-vh-canvas">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-vh-border bg-vh-surface px-3 py-2">
+                <SegmentedFilter
+                  label="Preview mode"
+                  hideLabel
+                  options={PREVIEW_VIEW_OPTIONS}
+                  value={previewMode}
+                  onChange={setPreviewMode}
                 />
-              )}
+
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={cn(
+                      "font-mono text-xs font-bold tabular-nums",
+                      diffResult && diffResult.matchPercent >= 100
+                        ? "text-vh-success"
+                        : "text-vh-ink",
+                    )}
+                  >
+                    {diffResult
+                      ? `${diffResult.matchPercent.toFixed(1)}% match`
+                      : "—"}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!activeFrame}
+                    onClick={handleExportPng}
+                    className="min-h-8 px-2 text-[11px]"
+                  >
+                    PNG
+                  </Button>
+                </div>
+              </div>
+
+              <div className="p-3 bg-vh-canvas">
+                <ShaderCanvas
+                  frame={activeFrame}
+                  bare
+                  emptyLabel={activeEmptyLabel}
+                  className="border border-vh-border"
+                />
+                {previewMode === "diff" && diffResult && (
+                  <div className="mt-2 flex items-center justify-between font-mono text-[11px] tabular-nums text-vh-ink-muted">
+                    <span>Mismatched pixels</span>
+                    <span className="font-semibold text-vh-ink">
+                      {diffResult.diffCount}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <PlaybackControls
+                embedded
+                isPlaying={userRunner.state.isPlaying}
+                t={userRunner.state.t}
+                fps={userRunner.state.fps}
+                lastFrameMs={userRunner.state.lastFrameMs}
+                isAnimated={challenge.isAnimated}
+                onTogglePlay={userRunner.togglePlay}
+                onReset={handleResetTime}
+                onSeek={handleSeek}
+              />
             </div>
 
             {referenceRunner.state.error && (
@@ -443,17 +440,6 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                 message={`Reference render error: ${referenceRunner.state.error.message}`}
               />
             )}
-
-            <PlaybackControls
-              isPlaying={userRunner.state.isPlaying}
-              t={userRunner.state.t}
-              fps={userRunner.state.fps}
-              lastFrameMs={userRunner.state.lastFrameMs}
-              isAnimated={challenge.isAnimated}
-              onTogglePlay={userRunner.togglePlay}
-              onReset={handleResetTime}
-              onSeek={handleSeek}
-            />
           </div>
         </div>
       </Tabs.Panel>
@@ -486,7 +472,7 @@ export function ChallengeDetailPage() {
   if (error || !challenge) {
     return (
       <ErrorState
-        code="SYS // CHALLENGE"
+        title="Challenge unavailable"
         message={error ?? "Challenge not found."}
         onRetry={retry}
         className="mx-0"
@@ -494,9 +480,9 @@ export function ChallengeDetailPage() {
         <div>
           <Link
             to="/challenges"
-            className="font-hud text-xs font-bold uppercase tracking-[0.1em] text-vh-teal-text hover:underline"
+            className="font-hud text-xs font-semibold uppercase tracking-[0.08em] text-vh-teal-text hover:underline"
           >
-            &lt;&lt; Back to challenges
+            ← Back to challenges
           </Link>
         </div>
       </ErrorState>

@@ -43,12 +43,11 @@ export function SubmissionDetailPage() {
       <div className="flex flex-col gap-4">
         <Link
           to="/submissions"
-          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
+          className="inline-flex items-center gap-1.5 font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
         >
-          &lt;&lt; Back to History
+          ← Back to Submissions
         </Link>
         <ErrorState
-          code="SYS // SUBMISSION"
           message={error ?? "Submission not found."}
           onRetry={retry}
           className="mx-0"
@@ -59,20 +58,39 @@ export function SubmissionDetailPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
         <Link
           to="/submissions"
-          className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
+          className="inline-flex items-center gap-1.5 font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary hover:text-vh-teal-text"
         >
-          &lt;&lt; Back to History
+          ← Back to Submissions
         </Link>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-vh-border pb-5">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Heading as="h1" variant="display">
+              <Link
+                to={`/challenges/${submission.challengeSlug}`}
+                className="transition-colors duration-100 hover:text-vh-teal-text"
+              >
+                {submission.challengeTitle}
+              </Link>
+            </Heading>
+            <SubmissionStatusBadge status={submission.status} />
+          </div>
+          <p className="font-mono text-xs text-vh-ink-muted">
+            Submitted {formatSubmissionDate(submission.createdAt)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/challenges/${submission.challengeSlug}`}
             className={buttonClassName({ variant: "secondary", size: "sm" })}
           >
-            OPEN CHALLENGE
+            Open Challenge
           </Link>
           <Link
             to="/sandbox"
@@ -82,58 +100,44 @@ export function SubmissionDetailPage() {
             }}
             className={buttonClassName({ variant: "primary", size: "sm" })}
           >
-            OPEN IN SANDBOX
+            Open in Sandbox
           </Link>
         </div>
-      </div>
-
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-vh-border-strong pb-4">
-        <div className="flex flex-col gap-1">
-          <Heading as="h1" variant="section" meta={submission.id.slice(0, 8)}>
-            <Link
-              to={`/challenges/${submission.challengeSlug}`}
-              className="hover:text-vh-teal-text"
-            >
-              {submission.challengeTitle}
-            </Link>
-          </Heading>
-        </div>
-        <SubmissionStatusBadge status={submission.status} />
       </header>
 
       <section
         aria-label="Submission metrics"
-        className="grid grid-cols-2 sm:grid-cols-4 border-2 border-vh-border-strong bg-vh-surface"
+        className="grid grid-cols-2 sm:grid-cols-4 border border-vh-border bg-vh-canvas"
       >
         <div className="p-4 border-b sm:border-b-0 border-r border-vh-border">
-          <div className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
+          <div className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
             Match
           </div>
-          <div className="font-mono text-sm font-bold tabular-nums text-vh-ink">
+          <div className="mt-1 font-mono text-sm font-bold tabular-nums text-vh-ink">
             {formatMatchPercent(submission.matchPercent)}
           </div>
         </div>
         <div className="p-4 border-b sm:border-b-0 sm:border-r border-vh-border">
-          <div className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
+          <div className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
             Size
           </div>
-          <div className="font-mono text-sm font-bold tabular-nums text-vh-ink">
+          <div className="mt-1 font-mono text-sm font-bold tabular-nums text-vh-ink">
             {formatCodeBytes(submission.codeLength)}
           </div>
         </div>
         <div className="p-4 border-r border-vh-border">
-          <div className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-            Time
+          <div className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+            Execution
           </div>
-          <div className="font-mono text-sm font-bold tabular-nums text-vh-ink">
+          <div className="mt-1 font-mono text-sm font-bold tabular-nums text-vh-ink">
             {formatExecutionMs(submission.executionMs)}
           </div>
         </div>
         <div className="p-4">
-          <div className="font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-            Created
+          <div className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+            Submitted
           </div>
-          <div className="font-mono text-xs font-bold tabular-nums text-vh-ink">
+          <div className="mt-1 font-mono text-xs font-bold tabular-nums text-vh-ink">
             {formatSubmissionDate(submission.createdAt)}
           </div>
         </div>
@@ -141,8 +145,8 @@ export function SubmissionDetailPage() {
 
       {submission.errorMessage && (
         <Panel
-          variant="strong"
-          code="SYS // ERROR"
+          variant="canvas"
+          title="Error Details"
           className="border-vh-danger"
           bodyClassName="p-4"
         >
@@ -158,30 +162,31 @@ export function SubmissionDetailPage() {
             value={submission.luaCode}
             readOnly
             height="420px"
-            label="SUBMITTED LUA"
+            label="Submitted Lua"
           />
         </section>
 
-        <section className="flex flex-col gap-3 border-2 border-vh-border-strong bg-vh-surface p-4">
+        <section className="flex flex-col border border-vh-border bg-vh-canvas">
           <ShaderCanvas
             frame={state.frame}
-            label="OUTPUT PREVIEW"
-            scale={5}
+            label="Output Preview"
             showDownload
             downloadFilename={`${submission.challengeSlug}-${submission.id.slice(0, 8)}.png`}
             emptyLabel={state.error?.message ?? "No frame rendered"}
+            className="border-0"
           />
           <PlaybackControls
             isPlaying={state.isPlaying}
             t={state.t}
             fps={state.fps}
             lastFrameMs={state.lastFrameMs}
+            embedded
             onTogglePlay={togglePlay}
             onReset={resetTime}
             onSeek={setTime}
           />
           {state.error && (
-            <p className="font-mono text-xs text-vh-danger">
+            <p className="border-t border-vh-border px-3 py-2 font-mono text-xs text-vh-danger">
               {state.error.message}
             </p>
           )}

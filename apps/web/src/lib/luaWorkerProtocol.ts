@@ -164,7 +164,7 @@ export function formatFrameTime(t: number): string {
 
 export const RUNNER_STATUS_BADGE: Record<ShaderRunnerStatus, BadgeVariant> = {
   idle: "neutral",
-  loading: "amber-tint",
+  loading: "amber",
   ready: "success",
   error: "danger",
 };

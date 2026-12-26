@@ -57,7 +57,7 @@ export function PasswordForm({ email }: PasswordFormProps) {
   }
 
   return (
-    <Panel code="PROFILE // PASSWORD" bodyClassName="p-4 sm:p-5">
+    <Panel title="Password" bodyClassName="p-5">
       <form
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-4"

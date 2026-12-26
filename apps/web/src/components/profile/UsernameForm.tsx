@@ -48,8 +48,12 @@ export function UsernameForm({ profile, onUpdated }: UsernameFormProps) {
   const unchanged = username.trim() === profile.username;
 
   return (
-    <Panel code="PROFILE // USERNAME" bodyClassName="p-4 sm:p-5">
-      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4" noValidate>
+    <Panel title="Username" bodyClassName="p-5">
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         <Input
           label="Username"
           name="username"

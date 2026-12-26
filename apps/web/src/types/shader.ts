@@ -1,5 +1,4 @@
 import type { FrameBuffer, LuaRuntimeError } from "@mixiblox/lua-runtime";
-import type { PanelVariant, UiTone } from "./ui";
 
 export type ShaderRunnerStatus = "idle" | "loading" | "ready" | "error";
 
@@ -97,7 +96,7 @@ export interface LuaCodeEditorProps {
 export interface ShaderCanvasProps {
   frame: FrameBuffer | null;
   label?: string;
-  scale?: number;
+  bare?: boolean;
   showDownload?: boolean;
   downloadFilename?: string;
   emptyLabel?: string;
@@ -111,6 +110,7 @@ export interface PlaybackControlsProps {
   lastFrameMs: number | null;
   isAnimated?: boolean;
   maxTime?: number;
+  embedded?: boolean;
   onTogglePlay: () => void;
   onReset: () => void;
   onSeek: (t: number) => void;
@@ -125,9 +125,7 @@ export interface ShaderReferenceBarProps {
 export interface PrintConsoleProps {
   prints: readonly LuaPrintEntry[];
   onClear: () => void;
-  variant?: PanelVariant;
   emptyMessage?: string;
-  clearTone?: UiTone;
   clearLabel?: string;
   className?: string;
 }

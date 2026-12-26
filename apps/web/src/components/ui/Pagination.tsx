@@ -17,7 +17,7 @@ export function Pagination({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center justify-between gap-4 border-t-2 border-vh-border-strong pt-4",
+        "flex items-center justify-between gap-4 border-t border-vh-border pt-4",
         className,
       )}
     >
@@ -27,11 +27,10 @@ export function Pagination({
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
-        &lt;&lt; PREV
+        Previous
       </Button>
-      <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] tabular-nums text-vh-ink">
-        PAGE {String(page).padStart(2, "0")} /{" "}
-        {String(totalPages).padStart(2, "0")}
+      <span className="font-mono text-xs font-medium tabular-nums text-vh-ink-secondary">
+        Page {page} of {totalPages}
       </span>
       <Button
         variant="secondary"
@@ -39,7 +38,7 @@ export function Pagination({
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
-        NEXT &gt;&gt;
+        Next
       </Button>
     </nav>
   );

@@ -85,35 +85,29 @@ export function ChallengesPage() {
       />
 
       {loading ? (
-        <LoadingState label="Loading..." />
+        <LoadingState label="Loading challenges..." />
       ) : error ? (
-        <ErrorState
-          code="SYS // CATALOG_SYNC"
-          message={error}
-          onRetry={retry}
-          className="mx-0"
-        />
+        <ErrorState message={error} onRetry={retry} className="mx-0" />
       ) : items.length === 0 ? (
         <Panel
-          variant="strong"
-          code="SYS // EMPTY"
+          variant="canvas"
           bodyClassName="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-secondary">
+          <p className="text-sm text-vh-ink-secondary">
             {hasActiveFilters
               ? "No challenges match the current filters."
               : "No challenges available yet."}
           </p>
           {hasActiveFilters ? (
             <Button variant="secondary" size="sm" onClick={resetFilters}>
-              RESET FILTERS
+              Reset Filters
             </Button>
           ) : (
             <Link
               to="/sandbox"
               className={buttonClassName({ variant: "primary", size: "sm" })}
             >
-              OPEN SANDBOX &gt;&gt;
+              Open Sandbox
             </Link>
           )}
         </Panel>
@@ -121,7 +115,7 @@ export function ChallengesPage() {
         <>
           {filters.view === "grid" ? (
             <section
-              aria-label="Challenge posters"
+              aria-label="Challenge grid"
               className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"
             >
               {items.map((challenge) => (
@@ -135,8 +129,8 @@ export function ChallengesPage() {
             </section>
           ) : (
             <section
-              aria-label="Challenge catalog list"
-              className="flex flex-col gap-3"
+              aria-label="Challenge list"
+              className="flex flex-col gap-2.5"
             >
               {items.map((challenge) => (
                 <ChallengeListRow

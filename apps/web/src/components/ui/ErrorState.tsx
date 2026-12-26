@@ -6,7 +6,6 @@ import { Heading } from "./Heading";
 import { Panel } from "./Panel";
 
 export function ErrorState({
-  code = "SYS // ERROR",
   headingAs = "h2",
   title = "Something went wrong",
   message,
@@ -19,26 +18,24 @@ export function ErrorState({
   return (
     <Panel
       variant="strong"
-      code={code}
-      headerRight={<Badge variant="danger">ERROR</Badge>}
       role="alert"
       className={cn("w-full max-w-lg mx-auto", className)}
+      bodyClassName="p-6 flex flex-col gap-3"
       {...props}
     >
-      <div className="flex flex-col gap-3">
-        <Heading as={headingAs} variant="section">
-          {title}
-        </Heading>
-        <p className="text-sm text-vh-ink-secondary">{message}</p>
-        {children}
-        {onRetry && (
-          <div className="pt-1">
-            <Button variant="secondary" size="sm" onClick={onRetry}>
-              {actionLabel}
-            </Button>
-          </div>
-        )}
-      </div>
+      <Badge variant="danger">Error</Badge>
+      <Heading as={headingAs} variant="section">
+        {title}
+      </Heading>
+      <p className="text-sm text-vh-ink-secondary">{message}</p>
+      {children}
+      {onRetry && (
+        <div className="pt-1">
+          <Button variant="secondary" size="sm" onClick={onRetry}>
+            {actionLabel}
+          </Button>
+        </div>
+      )}
     </Panel>
   );
 }

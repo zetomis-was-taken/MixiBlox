@@ -65,10 +65,10 @@ export function RegisterPage() {
 
   return (
     <AuthPageShell
-      title="REGISTER"
+      title="Create Account"
       subtitle="Create an account with your email and password."
       footerText="Already have an account?"
-      footerLinkText="Login"
+      footerLinkText="Sign In"
       footerLinkTo="/login"
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -107,7 +107,7 @@ export function RegisterPage() {
           error={fieldErrors.confirmPassword}
           disabled={submitting}
         />
-        <Button type="submit" chevron className="w-full" disabled={submitting}>
+        <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Creating account..." : "Create Account"}
         </Button>
       </form>

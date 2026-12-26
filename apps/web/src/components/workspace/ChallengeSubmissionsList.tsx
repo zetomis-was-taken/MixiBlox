@@ -18,11 +18,11 @@ export function ChallengeSubmissionsList({
   if (!user) {
     return (
       <Panel
-        variant="strong"
-        code="AUTH // REQUIRED"
+        variant="canvas"
+        title="Sign in required"
         bodyClassName="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-secondary">
+        <p className="text-sm text-vh-ink-secondary">
           Sign in to view your submissions for this challenge.
         </p>
         <Link
@@ -30,7 +30,7 @@ export function ChallengeSubmissionsList({
           state={{ from: location }}
           className={buttonClassName({ variant: "primary", size: "sm" })}
         >
-          LOGIN &gt;&gt;
+          Log in
         </Link>
       </Panel>
     );
@@ -43,7 +43,7 @@ export function ChallengeSubmissionsList({
   if (error) {
     return (
       <ErrorState
-        code="SYS // SUBMISSIONS_SYNC"
+        title="Unable to load submissions"
         message={error}
         onRetry={retry}
         className="mx-0"
@@ -53,8 +53,8 @@ export function ChallengeSubmissionsList({
 
   if (!data || data.items.length === 0) {
     return (
-      <Panel variant="strong" code="SYS // EMPTY" bodyClassName="p-6">
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-secondary">
+      <Panel variant="canvas" title="My Submissions" bodyClassName="p-6">
+        <p className="text-sm text-vh-ink-secondary">
           No submissions for this challenge yet.
         </p>
       </Panel>

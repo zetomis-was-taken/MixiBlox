@@ -1,6 +1,15 @@
-import { MixiLuaFactory } from "@mixiblox/lua-runtime";
+import { MixiLuaFactory, type FrameBuffer } from "@mixiblox/lua-runtime";
 import wasmUri from "../../../../packages/lua-runtime/node_modules/wasmoon/dist/glue.wasm?url";
+import type { SegmentedFilterOption } from "../types/ui";
+import type { PreviewViewMode } from "../types/workspace";
 import { fetchChallengeDetail } from "./challengeMeta";
+
+export const PREVIEW_VIEW_OPTIONS: readonly SegmentedFilterOption<PreviewViewMode>[] =
+  [
+    { value: "output", label: "Output" },
+    { value: "reference", label: "Reference" },
+    { value: "diff", label: "Diff" },
+  ];
 
 const PREVIEW_ANIMATED_TIMESTAMP = 0.8;
 const artworkCache = new Map<string, string>();
@@ -29,6 +38,15 @@ function rgbaToDataUrl(
   const imageData = new ImageData(new Uint8ClampedArray(rgba), width, height);
   ctx.putImageData(imageData, 0, 0);
   return canvas.toDataURL("image/png");
+}
+
+export function exportFramePng(frame: FrameBuffer, filename: string): void {
+  const url = rgbaToDataUrl(frame.rgba, frame.width, frame.height);
+  if (!url) return;
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
 }
 
 export function getCachedShaderArtwork(slug: string): string | undefined {

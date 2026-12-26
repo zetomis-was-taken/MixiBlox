@@ -218,9 +218,9 @@ interface PosterFallbackStyle {
 
 const POSTER_FALLBACK_STYLES: readonly PosterFallbackStyle[] = [
   {
-    bgClass: "bg-vh-ink-surface",
-    accentClass: "bg-vh-teal-bright",
-    textClass: "text-vh-ink-inverse",
+    bgClass: "bg-vh-surface",
+    accentClass: "bg-vh-teal",
+    textClass: "text-vh-ink",
   },
   {
     bgClass: "bg-vh-surface-alt",

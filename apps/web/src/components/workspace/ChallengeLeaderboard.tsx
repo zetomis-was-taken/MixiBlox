@@ -36,9 +36,9 @@ export function ChallengeLeaderboard({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-vh-border-strong bg-vh-canvas px-4 py-3">
-        <span className="font-hud text-xs font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
-          SYS // LEADERBOARD
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-vh-border bg-vh-surface px-4 py-2.5">
+        <span className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary">
+          Leaderboard
         </span>
         <div className="flex items-center gap-2">
           <Select.Root
@@ -49,10 +49,10 @@ export function ChallengeLeaderboard({
               if (value) setSortBy(value);
             }}
           >
-            <Select.Label className="font-hud text-[11px] font-bold uppercase tracking-[0.1em] text-vh-ink-muted">
-              SORT
+            <Select.Label className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+              Sort
             </Select.Label>
-            <Select.Trigger className="inline-flex h-9 min-w-[7.5rem] cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-vh-border-strong bg-vh-canvas px-2 font-mono text-xs uppercase text-vh-ink transition-colors duration-100 ease-vh hover:bg-vh-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal data-[popup-open]:bg-vh-surface-alt">
+            <Select.Trigger className="inline-flex h-9 min-w-[7.5rem] cursor-pointer items-center justify-between gap-2 rounded-none border border-vh-border bg-vh-canvas px-2.5 font-mono text-xs uppercase text-vh-ink transition-colors duration-100 ease-vh hover:bg-vh-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal data-[popup-open]:bg-vh-surface-alt">
               <Select.Value />
               <Select.Icon
                 aria-hidden="true"
@@ -68,7 +68,7 @@ export function ChallengeLeaderboard({
                 alignItemWithTrigger={false}
                 className="z-50"
               >
-                <Select.Popup className="min-w-[var(--anchor-width)] rounded-none border-2 border-vh-border-strong bg-vh-canvas text-vh-ink">
+                <Select.Popup className="min-w-[var(--anchor-width)] rounded-none border border-vh-border-strong bg-vh-canvas text-vh-ink">
                   <Select.List className="flex flex-col">
                     {LEADERBOARD_SORT_OPTIONS.map((opt) => (
                       <Select.Item
@@ -97,28 +97,28 @@ export function ChallengeLeaderboard({
         <LoadingState label="Loading leaderboard..." />
       ) : error ? (
         <ErrorState
-          code="SYS // LEADERBOARD_SYNC"
+          title="Unable to load leaderboard"
           message={error}
           onRetry={retry}
           className="mx-0"
         />
       ) : !data || data.items.length === 0 ? (
-        <Panel variant="strong" code="SYS // EMPTY" bodyClassName="p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-vh-ink-secondary">
+        <Panel variant="canvas" title="Leaderboard" bodyClassName="p-6">
+          <p className="text-sm text-vh-ink-secondary">
             No passing solutions yet. Be the first to solve this challenge.
           </p>
         </Panel>
       ) : (
         <>
-          <div className="overflow-x-auto border-2 border-vh-border-strong bg-vh-canvas">
+          <div className="overflow-x-auto border border-vh-border bg-vh-canvas">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-vh-border-strong bg-vh-surface font-hud text-[11px] font-bold uppercase tracking-[0.1em] text-vh-ink-muted">
-                  <th className="px-3 py-2.5">RANK</th>
-                  <th className="px-3 py-2.5">USER</th>
-                  <th className="px-3 py-2.5">BYTES</th>
-                  <th className="px-3 py-2.5">EXEC</th>
-                  <th className="px-3 py-2.5">ACHIEVED</th>
+                <tr className="border-b border-vh-border bg-vh-surface font-hud text-[11px] font-bold uppercase tracking-[0.08em] text-vh-ink-muted">
+                  <th className="px-3 py-2.5">Rank</th>
+                  <th className="px-3 py-2.5">User</th>
+                  <th className="px-3 py-2.5">Bytes</th>
+                  <th className="px-3 py-2.5">Exec</th>
+                  <th className="px-3 py-2.5">Achieved</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,7 +132,7 @@ export function ChallengeLeaderboard({
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2">
-                        <Avatar.Root className="inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-none border border-vh-border-strong bg-vh-surface-alt">
+                        <Avatar.Root className="inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-none border border-vh-border bg-vh-surface-alt">
                           {entry.avatarUrl && (
                             <Avatar.Image
                               src={entry.avatarUrl}

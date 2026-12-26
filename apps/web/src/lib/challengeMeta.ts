@@ -13,8 +13,14 @@ const MAX_PASSED_PAGES = 10;
 
 export const DIFFICULTY_BADGE: Record<Difficulty, BadgeVariant> = {
   easy: "success",
-  medium: "amber-tint",
+  medium: "amber",
   hard: "danger",
+};
+
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
 };
 
 export const DIFFICULTY_ACCENT_BAR: Record<Difficulty, string> = {
@@ -27,12 +33,8 @@ export function formatChallengeIndex(orderIndex: number): string {
   return String(orderIndex + 1).padStart(2, "0");
 }
 
-export function formatChallengeCode(orderIndex: number): string {
-  return `CH-${formatChallengeIndex(orderIndex)}`;
-}
-
 export function formatChallengeMode(isAnimated: boolean): string {
-  return isAnimated ? "ANIMATED" : "STATIC";
+  return isAnimated ? "Animated" : "Static";
 }
 
 export function fetchChallengeDetail(

@@ -14,10 +14,10 @@ export function SubmissionsTable({
   showChallenge = true,
 }: SubmissionsTableProps) {
   return (
-    <div className="overflow-x-auto border-2 border-vh-border-strong bg-vh-surface">
+    <div className="overflow-x-auto border border-vh-border bg-vh-canvas">
       <table className="w-full border-collapse text-left">
         <thead>
-          <tr className="border-b-2 border-vh-border-strong bg-vh-surface-alt font-hud text-[10px] font-bold uppercase tracking-[0.12em] text-vh-ink-muted">
+          <tr className="border-b border-vh-border bg-vh-surface font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
             <th className="px-4 py-3">Status</th>
             {showChallenge && <th className="px-4 py-3">Challenge</th>}
             <th className="px-4 py-3">Match</th>
@@ -31,7 +31,7 @@ export function SubmissionsTable({
           {items.map((item) => (
             <tr
               key={item.id}
-              className="border-b border-vh-border last:border-b-0 hover:bg-vh-surface-alt/60"
+              className="border-b border-vh-border last:border-b-0 transition-colors duration-100 hover:bg-vh-surface"
             >
               <td className="px-4 py-3 whitespace-nowrap">
                 <SubmissionStatusBadge status={item.status} />
@@ -40,7 +40,7 @@ export function SubmissionsTable({
                 <td className="px-4 py-3">
                   <Link
                     to={`/challenges/${item.challengeSlug}`}
-                    className="font-hud text-xs font-bold uppercase tracking-[0.06em] text-vh-ink hover:text-vh-teal-text underline-offset-4 hover:underline"
+                    className="font-sans text-sm font-semibold text-vh-ink hover:text-vh-teal-text underline-offset-4 hover:underline"
                   >
                     {item.challengeTitle}
                   </Link>
@@ -66,7 +66,7 @@ export function SubmissionsTable({
                     size: "sm",
                   })}
                 >
-                  VIEW
+                  View
                 </Link>
               </td>
             </tr>

@@ -13,9 +13,12 @@ export function Input({
   ...props
 }: InputProps) {
   return (
-    <Field.Root invalid={error ? true : undefined} className="flex flex-col gap-1.5">
+    <Field.Root
+      invalid={error ? true : undefined}
+      className="flex flex-col gap-1.5"
+    >
       {label && (
-        <Field.Label className="font-hud text-xs font-semibold uppercase tracking-[0.1em] text-vh-ink-secondary">
+        <Field.Label className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-secondary">
           {label}
         </Field.Label>
       )}

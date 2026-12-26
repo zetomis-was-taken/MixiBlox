@@ -1,4 +1,3 @@
-import { formatChallengeIndex } from "../../lib/challengeMeta";
 import { getPosterFallbackStyle } from "../../lib/challengesData";
 import { cn } from "../../lib/cn";
 import type { ChallengePosterArtProps } from "../../types/challenge";
@@ -9,14 +8,11 @@ export function ChallengePosterArt({
   size = "poster",
   className,
 }: ChallengePosterArtProps) {
-  const fallback = getPosterFallbackStyle(challenge.orderIndex);
-  const indexLabel = formatChallengeIndex(challenge.orderIndex);
-
   if (artworkUrl) {
     return (
       <div
         className={cn(
-          "relative w-full h-full overflow-hidden bg-vh-ink-surface",
+          "relative h-full w-full overflow-hidden bg-vh-surface-alt",
           className,
         )}
       >
@@ -31,6 +27,9 @@ export function ChallengePosterArt({
     );
   }
 
+  const fallback = getPosterFallbackStyle(challenge.orderIndex);
+  const initial = challenge.title.trim().slice(0, 1).toUpperCase();
+
   return (
     <div
       aria-hidden="true"
@@ -43,17 +42,17 @@ export function ChallengePosterArt({
     >
       <span
         className={cn(
-          "absolute top-0 right-0 h-full w-2",
+          "absolute top-0 right-0 h-full w-1.5",
           fallback.accentClass,
         )}
       />
       <span
         className={cn(
-          "font-display font-extrabold leading-none tracking-[-0.04em] tabular-nums",
-          size === "poster" ? "text-[7rem] sm:text-[8rem]" : "text-3xl",
+          "font-display font-extrabold leading-none",
+          size === "poster" ? "text-6xl" : "text-2xl",
         )}
       >
-        {indexLabel}
+        {initial}
       </span>
     </div>
   );

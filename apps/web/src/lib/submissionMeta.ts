@@ -23,24 +23,35 @@ import { api } from "./api";
 import { isOneOf } from "./challengesData";
 
 export const SUBMISSION_STATUS_BADGE: Record<SubmissionStatus, BadgeVariant> = {
-  PENDING: "amber-tint",
+  PENDING: "amber",
   PASSED: "success",
   FAILED: "danger",
   TIMEOUT: "amber",
   ERROR: "danger",
 };
 
+export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
+  PENDING: "Pending",
+  PASSED: "Passed",
+  FAILED: "Failed",
+  TIMEOUT: "Timeout",
+  ERROR: "Error",
+};
+
 const SUBMISSION_SORT_LABELS: Record<SubmissionSortBy, string> = {
-  createdAt: "DATE",
-  codeLength: "SIZE",
-  executionMs: "TIME",
-  matchPercent: "MATCH",
+  createdAt: "Date",
+  codeLength: "Size",
+  executionMs: "Time",
+  matchPercent: "Match",
 };
 
 export const SUBMISSION_STATUS_FILTER_OPTIONS: readonly SubmissionFilterOption<SubmissionStatusFilter>[] =
   [
-    { value: "all", label: "ALL" },
-    ...SUBMISSION_STATUSES.map((value) => ({ value, label: value })),
+    { value: "all", label: "All" },
+    ...SUBMISSION_STATUSES.map((value) => ({
+      value,
+      label: SUBMISSION_STATUS_LABELS[value],
+    })),
   ];
 
 export const SUBMISSION_SORT_FIELD_OPTIONS: readonly SubmissionFilterOption<SubmissionSortBy>[] =

@@ -3,21 +3,21 @@ import type { AppNavItem, HomeStats } from "../types/home";
 import { cn } from "./cn";
 
 export const APP_NAV_TOP_ITEMS: readonly AppNavItem[] = [
-  { id: "sandbox", label: "Sandbox", to: "/sandbox" },
   { id: "home", label: "Home", to: "/home" },
   { id: "challenges", label: "Challenges", to: "/challenges" },
+  { id: "sandbox", label: "Sandbox", to: "/sandbox" },
   { id: "history", label: "History", to: "/submissions" },
 ];
 
 export const SIDEBAR_ITEM_BASE =
-  "h-11 w-11 flex items-center justify-center rounded-none transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
+  "h-10 w-10 flex items-center justify-center rounded-none transition-colors duration-100 ease-vh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
 
 export function getSidebarLinkClass(isActive: boolean): string {
   return cn(
     SIDEBAR_ITEM_BASE,
     isActive
       ? "bg-vh-ink text-vh-on-ink"
-      : "text-vh-ink hover:bg-vh-surface-alt",
+      : "text-vh-ink-secondary hover:bg-vh-surface-alt hover:text-vh-ink",
   );
 }
 

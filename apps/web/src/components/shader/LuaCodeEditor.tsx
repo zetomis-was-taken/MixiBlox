@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { EditorView } from "codemirror";
 import { MAX_SOURCE_SIZE_BYTES } from "@mixiblox/lua-runtime";
+import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
 import { createLuaEditorExtensions } from "../../lib/luaEditorExtensions";
 import { countUtf8Bytes } from "../../lib/luaWorkerProtocol";
 import type { LuaCodeEditorProps } from "../../types/shader";
+import { Badge } from "../ui";
 
 export function LuaCodeEditor({
   value,
@@ -13,9 +15,10 @@ export function LuaCodeEditor({
   onInsertReady,
   className,
   height = "420px",
-  label = "LUA 5.4",
+  label = "Lua",
   onRunShortcut,
 }: LuaCodeEditorProps) {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const valueRef = useRef(value);
@@ -39,6 +42,7 @@ export function LuaCodeEditor({
       extensions: createLuaEditorExtensions({
         readOnly,
         height,
+        theme,
         onChange: (next) => {
           onChangeRef.current?.(next);
         },
@@ -66,7 +70,7 @@ export function LuaCodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [readOnly, height]);
+  }, [readOnly, height, theme]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -84,25 +88,21 @@ export function LuaCodeEditor({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-none border-2 border-vh-border-strong bg-vh-ink-surface",
+        "flex flex-col rounded-none border border-vh-border bg-vh-canvas",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-vh-ink-surface-border px-3 py-1.5">
-        <div className="flex items-center gap-2">
-          <span className="font-hud text-[11px] font-bold uppercase tracking-[0.12em] text-vh-teal-bright">
+      <div className="flex items-center justify-between gap-2 border-b border-vh-border bg-vh-surface px-3 py-2">
+        <div className="flex items-center gap-3">
+          <span className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary">
             {label}
           </span>
-          {readOnly && (
-            <span className="font-hud text-[10px] font-bold uppercase tracking-[0.1em] text-vh-amber">
-              READ ONLY
-            </span>
-          )}
+          {readOnly && <Badge variant="neutral">Read only</Badge>}
         </div>
         <span
           className={cn(
             "font-mono text-[11px] tabular-nums",
-            isOverLimit ? "text-vh-amber font-bold" : "text-vh-ink-muted",
+            isOverLimit ? "text-vh-danger font-bold" : "text-vh-ink-muted",
           )}
         >
           {byteCount} / {MAX_SOURCE_SIZE_BYTES} B
