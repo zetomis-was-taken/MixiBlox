@@ -227,7 +227,7 @@ describe("Profiles routes", () => {
     assert.equal(logoutCalls[1].auth, "Bearer tok");
   });
 
-  it("POST /api/profiles/me/avatar/upload-url validates contentType and returns signed URL", async () => {
+  it("POST /api/profiles/me/avatar/upload-url validates contentType, cleans unused files, and returns signed URL", async () => {
     const badRes = await app.request("/api/profiles/me/avatar/upload-url", {
       method: "POST",
       headers: await authHeaders(),
@@ -235,7 +235,35 @@ describe("Profiles routes", () => {
     });
     assert.equal(badRes.status, 400);
 
+    const activeAvatarUrl = `https://test.supabase.co/storage/v1/object/public/avatars/${USER_ID}/active.png`;
+    let profileResult: typeof PROFILE_ROW | null = {
+      ...PROFILE_ROW,
+      avatar_url: activeAvatarUrl,
+    };
+    const removedPaths: string[][] = [];
+    const listedPrefixes: string[] = [];
+
+    mock.method(supabase, "from", () =>
+      createQueryMock({ data: profileResult }),
+    );
     mock.method(supabase.storage, "from", () => ({
+      list: async (prefix: string) => {
+        listedPrefixes.push(prefix);
+        return {
+          data: [
+            { name: "active.png", id: "1" },
+            { name: "orphan.png", id: "2" },
+            { name: "old_pending.webp", id: "3" },
+            { name: "folder.png", id: null },
+            { name: ".emptyFolderPlaceholder", id: "4" },
+          ],
+          error: null,
+        };
+      },
+      remove: async (paths: string[]) => {
+        removedPaths.push(paths);
+        return { data: [], error: null };
+      },
       createSignedUploadUrl: async (path: string) => ({
         data: {
           signedUrl: `https://test.supabase.co/upload/${path}`,
@@ -260,6 +288,20 @@ describe("Profiles routes", () => {
     assert.equal(body.token, "upload-token");
     assert.ok(body.path.startsWith(`${USER_ID}/`));
     assert.ok(body.path.endsWith(".png"));
+    assert.deepEqual(listedPrefixes, [USER_ID]);
+    assert.deepEqual(removedPaths, [
+      [`${USER_ID}/orphan.png`, `${USER_ID}/old_pending.webp`],
+    ]);
+
+    profileResult = null;
+    const noProfileRes = await app.request("/api/profiles/me/avatar/upload-url", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
+    assert.equal(noProfileRes.status, 200);
+    assert.equal(listedPrefixes.length, 1);
+    assert.equal(removedPaths.length, 1);
   });
 
   it("PATCH /api/profiles/me/avatar validates ownership, checks existence, and removes old avatar", async () => {

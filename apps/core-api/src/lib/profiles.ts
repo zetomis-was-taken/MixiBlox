@@ -165,10 +165,40 @@ export async function updatePassword(
   }
 }
 
+async function cleanupUnusedAvatars(userId: string): Promise<void> {
+  const current = await getProfileById(userId);
+  if (!current) {
+    return;
+  }
+
+  const activePath = current.avatarUrl
+    ? extractAvatarStoragePath(current.avatarUrl)
+    : null;
+
+  const { data: files, error } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .list(userId);
+
+  if (error || !files || files.length === 0) {
+    return;
+  }
+
+  const unusedPaths = files
+    .filter((file) => file.id !== null && AVATAR_FILENAME_REGEX.test(file.name))
+    .map((file) => `${userId}/${file.name}`)
+    .filter((filePath) => filePath !== activePath);
+
+  if (unusedPaths.length > 0) {
+    await supabase.storage.from(AVATAR_BUCKET).remove(unusedPaths);
+  }
+}
+
 export async function createAvatarUploadUrl(
   userId: string,
   contentType: CreateAvatarUploadUrlRequest["contentType"],
 ): Promise<CreateAvatarUploadUrlResponse> {
+  await cleanupUnusedAvatars(userId).catch(() => {});
+
   const path = `${userId}/${randomUUID()}.${MIME_TO_EXT[contentType]}`;
 
   const { data, error } = await supabase.storage
