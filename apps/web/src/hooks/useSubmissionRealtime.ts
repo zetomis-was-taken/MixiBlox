@@ -16,9 +16,15 @@ export function useSubmissionRealtime({
   onUpdate,
 }: UseSubmissionRealtimeOptions): void {
   const onUpdateRef = useRef(onUpdate);
+  const isPendingRef = useRef(isPending);
+
   useEffect(() => {
     onUpdateRef.current = onUpdate;
   }, [onUpdate]);
+
+  useEffect(() => {
+    isPendingRef.current = isPending;
+  }, [isPending]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -29,6 +35,92 @@ export function useSubmissionRealtime({
         ? `user_id=eq.${userId}`
         : null;
     if (!filter) return;
+
+    const controller = new AbortController();
+    let cancelled = false;
+    let resolved = false;
+    let subscribed = false;
+    let inFlight = false;
+    let needsResync = false;
+    let timerId: number | undefined;
+
+    function stopPolling() {
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+        timerId = undefined;
+      }
+    }
+
+    function markResolved() {
+      resolved = true;
+      stopPolling();
+    }
+
+    function shouldSync() {
+      return !cancelled && !resolved && Boolean(submissionId) && isPendingRef.current;
+    }
+
+    async function syncSubmission() {
+      if (!shouldSync()) return;
+      if (inFlight) {
+        needsResync = true;
+        return;
+      }
+
+      inFlight = true;
+      needsResync = false;
+      try {
+        const detail = await fetchSubmissionById(
+          submissionId!,
+          controller.signal,
+        );
+        if (cancelled) return;
+        if (detail.status !== "PENDING") {
+          markResolved();
+        }
+        onUpdateRef.current({
+          id: detail.id,
+          userId: detail.userId,
+          challengeId: detail.challengeId,
+          luaCode: detail.luaCode,
+          codeLength: detail.codeLength,
+          status: detail.status,
+          matchPercent: detail.matchPercent,
+          executionMs: detail.executionMs,
+          errorMessage: detail.errorMessage,
+          createdAt: detail.createdAt,
+        });
+      } catch (err) {
+        if (cancelled || isAbortError(err)) return;
+      } finally {
+        inFlight = false;
+        if (needsResync && shouldSync()) {
+          void syncSubmission();
+        }
+      }
+    }
+
+    async function poll() {
+      timerId = undefined;
+      if (subscribed || !shouldSync()) {
+        return;
+      }
+      await syncSubmission();
+      if (!subscribed && shouldSync()) {
+        timerId = window.setTimeout(() => {
+          void poll();
+        }, POLL_INTERVAL_MS);
+      }
+    }
+
+    function startPolling() {
+      if (subscribed || !shouldSync() || timerId !== undefined) {
+        return;
+      }
+      timerId = window.setTimeout(() => {
+        void poll();
+      }, POLL_INTERVAL_MS);
+    }
 
     const channel = supabase
       .channel(`submissions:${filter}:${++channelCounter}`)
@@ -43,66 +135,36 @@ export function useSubmissionRealtime({
         (payload) => {
           const parsed = SubmissionRealtimeSchema.safeParse(payload.new);
           if (parsed.success) {
+            if (parsed.data.status !== "PENDING") {
+              markResolved();
+            }
             onUpdateRef.current(parsed.data);
           }
         },
       )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [enabled, submissionId, userId]);
-
-  useEffect(() => {
-    if (!enabled || !submissionId || !isPending) return;
-
-    const controller = new AbortController();
-    let cancelled = false;
-    let timerId: number | undefined;
-
-    async function poll() {
-      if (cancelled || !submissionId) return;
-      try {
-        const detail = await fetchSubmissionById(
-          submissionId,
-          controller.signal,
-        );
+      .subscribe((status) => {
         if (cancelled) return;
-        onUpdateRef.current({
-          id: detail.id,
-          userId: detail.userId,
-          challengeId: detail.challengeId,
-          luaCode: detail.luaCode,
-          codeLength: detail.codeLength,
-          status: detail.status,
-          matchPercent: detail.matchPercent,
-          executionMs: detail.executionMs,
-          errorMessage: detail.errorMessage,
-          createdAt: detail.createdAt,
-        });
-        if (detail.status !== "PENDING") return;
-      } catch (err) {
-        if (cancelled || isAbortError(err)) return;
-      }
+        if (status === "SUBSCRIBED") {
+          subscribed = true;
+          stopPolling();
+          void syncSubmission();
+        } else if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT" ||
+          status === "CLOSED"
+        ) {
+          subscribed = false;
+          startPolling();
+        }
+      });
 
-      if (!cancelled) {
-        timerId = window.setTimeout(() => {
-          void poll();
-        }, POLL_INTERVAL_MS);
-      }
-    }
-
-    timerId = window.setTimeout(() => {
-      void poll();
-    }, POLL_INTERVAL_MS);
+    startPolling();
 
     return () => {
       cancelled = true;
+      stopPolling();
       controller.abort();
-      if (timerId !== undefined) {
-        window.clearTimeout(timerId);
-      }
+      void supabase.removeChannel(channel);
     };
-  }, [enabled, submissionId, isPending]);
+  }, [enabled, submissionId, userId]);
 }
