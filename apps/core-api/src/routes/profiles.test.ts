@@ -115,15 +115,79 @@ describe("Profiles routes", () => {
       async () =>
         new Response(
           JSON.stringify({
-            access_token: "tok",
-            token_type: "bearer",
-            expires_in: 3600,
-            refresh_token: "ref",
-            user: { id: USER_ID, email: "dev@example.com" },
+            code: "invalid_credentials",
+            msg: "Invalid login credentials",
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
+          { status: 400, headers: { "Content-Type": "application/json" } },
         ),
     );
+    const codedWrongPwRes = await app.request("/api/profiles/me/password", {
+      method: "PATCH",
+      headers: await authHeaders("dev@example.com"),
+      body: JSON.stringify({
+        currentPassword: "wrongPassword1",
+        newPassword: "newPassword1",
+      }),
+    });
+    assert.equal(codedWrongPwRes.status, 401);
+
+    setFetchHandler(
+      async () =>
+        new Response(
+          JSON.stringify({
+            code: "over_request_rate_limit",
+            msg: "Request rate limit reached",
+          }),
+          { status: 429, headers: { "Content-Type": "application/json" } },
+        ),
+    );
+    const rateLimitRes = await app.request("/api/profiles/me/password", {
+      method: "PATCH",
+      headers: await authHeaders("dev@example.com"),
+      body: JSON.stringify({
+        currentPassword: "oldPassword1",
+        newPassword: "newPassword1",
+      }),
+    });
+    assert.equal(rateLimitRes.status, 500);
+
+    setFetchHandler(async () => {
+      throw new TypeError("fetch failed");
+    });
+    const networkErrRes = await app.request("/api/profiles/me/password", {
+      method: "PATCH",
+      headers: await authHeaders("dev@example.com"),
+      body: JSON.stringify({
+        currentPassword: "oldPassword1",
+        newPassword: "newPassword1",
+      }),
+    });
+    assert.equal(networkErrRes.status, 500);
+
+    const logoutCalls: { url: string; auth: string | null }[] = [];
+    setFetchHandler(async (input, init) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.includes("/auth/v1/logout")) {
+        const headers = new Headers(init?.headers);
+        logoutCalls.push({ url, auth: headers.get("Authorization") });
+        return new Response(null, { status: 204 });
+      }
+      return new Response(
+        JSON.stringify({
+          access_token: "tok",
+          token_type: "bearer",
+          expires_in: 3600,
+          refresh_token: "ref",
+          user: { id: USER_ID, email: "dev@example.com" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
     const updateMock = mock.method(
       supabase.auth.admin,
       "updateUserById",
@@ -140,6 +204,27 @@ describe("Profiles routes", () => {
     });
     assert.equal(okRes.status, 200);
     assert.equal(updateMock.mock.callCount(), 1);
+    assert.equal(logoutCalls.length, 1);
+    assert.ok(logoutCalls[0].url.endsWith("/auth/v1/logout?scope=local"));
+    assert.equal(logoutCalls[0].auth, "Bearer tok");
+
+    mock.restoreAll();
+    mock.method(supabase.auth.admin, "updateUserById", async () => ({
+      data: { user: null },
+      error: { message: "update failed" },
+    }));
+    const failUpdateRes = await app.request("/api/profiles/me/password", {
+      method: "PATCH",
+      headers: await authHeaders("dev@example.com"),
+      body: JSON.stringify({
+        currentPassword: "oldPassword1",
+        newPassword: "newPassword1",
+      }),
+    });
+    assert.equal(failUpdateRes.status, 500);
+    assert.equal(logoutCalls.length, 2);
+    assert.ok(logoutCalls[1].url.endsWith("/auth/v1/logout?scope=local"));
+    assert.equal(logoutCalls[1].auth, "Bearer tok");
   });
 
   it("POST /api/profiles/me/avatar/upload-url validates contentType and returns signed URL", async () => {

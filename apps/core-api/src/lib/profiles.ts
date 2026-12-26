@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import {
+  createClient,
+  isAuthApiError,
+  type AuthError,
+} from "@supabase/supabase-js";
 import {
   AVATAR_BUCKET,
   type CreateAvatarUploadUrlRequest,
@@ -100,6 +104,20 @@ export async function updateUsername(
   return data ? mapProfile(data as ProfileRow) : null;
 }
 
+function isInvalidCredentialsError(error: AuthError): boolean {
+  if (!isAuthApiError(error)) {
+    return false;
+  }
+  if (error.code === "invalid_credentials") {
+    return true;
+  }
+  return (
+    error.status === 400 &&
+    !error.code &&
+    error.message.toLowerCase() === "invalid login credentials"
+  );
+}
+
 export async function updatePassword(
   userId: string,
   email: string,
@@ -117,22 +135,33 @@ export async function updatePassword(
     },
   );
 
-  const { error: signInError } = await authClient.auth.signInWithPassword({
-    email,
-    password: currentPassword,
-  });
+  const { data: signInData, error: signInError } =
+    await authClient.auth.signInWithPassword({
+      email,
+      password: currentPassword,
+    });
 
   if (signInError) {
-    throw new InvalidCurrentPasswordError("Current password is incorrect");
+    if (isInvalidCredentialsError(signInError)) {
+      throw new InvalidCurrentPasswordError("Current password is incorrect");
+    }
+    throw new Error(signInError.message);
   }
 
-  const { error: updateError } = await supabase.auth.admin.updateUserById(
-    userId,
-    { password: newPassword },
-  );
+  try {
+    const { error: updateError } = await supabase.auth.admin.updateUserById(
+      userId,
+      { password: newPassword },
+    );
 
-  if (updateError) {
-    throw new Error(updateError.message);
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+  } finally {
+    const accessToken = signInData.session?.access_token;
+    if (accessToken) {
+      await authClient.auth.admin.signOut(accessToken, "local").catch(() => {});
+    }
   }
 }
 
