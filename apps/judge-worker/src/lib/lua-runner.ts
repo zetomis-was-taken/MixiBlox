@@ -28,18 +28,18 @@ export function runLuaInWorker(
       resolve(result);
     };
 
+    if (timeoutMs !== undefined) {
+      timer = setTimeout(() => {
+        finish({
+          ok: false,
+          timedOut: true,
+          errorMessage: `Execution timed out after ${timeoutMs}ms`,
+        });
+      }, timeoutMs);
+    }
+
     worker.on("message", (msg: LuaWorkerMessage) => {
       if (msg.type === "ready") {
-        if (timeoutMs !== undefined) {
-          timer = setTimeout(() => {
-            finish({
-              ok: false,
-              timedOut: true,
-              errorMessage: `Execution timed out after ${timeoutMs}ms`,
-            });
-          }, timeoutMs);
-        }
-
         const payload: LuaWorkerRequest = { code, timestamps };
         worker.postMessage(payload);
         return;
