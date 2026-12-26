@@ -155,7 +155,7 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         return { ok = true }
     end
 
-    local function run_frame(t, limit)
+    local function run_frame(t, limit, w, h)
         local mainFn = userEnv.main
         if _type(mainFn) ~= "function" then
             return {
@@ -170,8 +170,8 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         sethook(function() _error(LIMIT_SENTINEL, 0) end, "", limit)
         local ok, runErr = _pcall(function()
             local idx = 1
-            for y = 0, 31 do
-                for x = 0, 31 do
+            for y = 0, h - 1 do
+                for x = 0, w - 1 do
                     res[idx] = COLOR_CHARS[normalize(mainFn(x, y, t))]
                     idx = idx + 1
                 end

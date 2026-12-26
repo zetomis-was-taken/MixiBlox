@@ -10,8 +10,6 @@ import {
   MAX_MEMORY_BYTES,
   MAX_PRINTS_PER_SECOND,
   MAX_SOURCE_SIZE_BYTES,
-  PIXEL_COUNT,
-  RGBA_BUFFER_SIZE,
 } from "../constants/constants.js";
 import { COLORS, PALETTE_RGB } from "../constants/palette.js";
 import type {
@@ -42,7 +40,11 @@ type EngineState = "idle" | "ready" | "failed" | "disposed";
 
 export class MixiLuaEngine implements LuaShaderRuntime {
   readonly mode: RuntimeMode;
+  readonly width: number;
+  readonly height: number;
   readonly limits: RuntimeLimits;
+  private readonly pixelCount: number;
+  private readonly rgbaBufferSize: number;
   private readonly lua: LuaEngine;
   private readonly onPrint?: (message: string) => void;
   private state: EngineState = "idle";
@@ -50,6 +52,10 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   constructor(lua: LuaEngine, options?: Partial<RuntimeOptions>) {
     this.lua = lua;
     this.mode = options?.mode ?? "preview";
+    this.width = options?.gridSize ?? GRID_WIDTH;
+    this.height = options?.gridSize ?? GRID_HEIGHT;
+    this.pixelCount = this.width * this.height;
+    this.rgbaBufferSize = this.pixelCount * 4;
     this.limits = { ...DEFAULT_RUNTIME_LIMITS, ...options?.limits };
     this.onPrint = options?.onPrint;
     this.setupSandbox();
@@ -63,6 +69,8 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   private runFrame!: (
     t: number,
     limit: number,
+    w: number,
+    h: number,
   ) => {
     ok: boolean;
     pixels?: string;
@@ -113,8 +121,8 @@ export class MixiLuaEngine implements LuaShaderRuntime {
     this.lua.global.loadLibrary(LuaLibraries.Debug);
     this.lua.global.setMemoryMax(this.limits.maxMemoryBytes);
 
-    this.lua.global.set("W", GRID_WIDTH);
-    this.lua.global.set("H", GRID_HEIGHT);
+    this.lua.global.set("W", this.width);
+    this.lua.global.set("H", this.height);
 
     for (const [name, id] of Object.entries(COLORS)) {
       this.lua.global.set(name, id);
@@ -212,7 +220,12 @@ export class MixiLuaEngine implements LuaShaderRuntime {
 
     const start = performance.now();
     try {
-      const res = this.runFrame(t, this.limits.frameInstructionLimit);
+      const res = this.runFrame(
+        t,
+        this.limits.frameInstructionLimit,
+        this.width,
+        this.height,
+      );
       const durationMs = performance.now() - start;
 
       if (!res.ok || !res.pixels) {
@@ -223,11 +236,11 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         );
       }
 
-      const indices = new Uint8Array(PIXEL_COUNT);
-      const rgba = new Uint8ClampedArray(RGBA_BUFFER_SIZE);
+      const indices = new Uint8Array(this.pixelCount);
+      const rgba = new Uint8ClampedArray(this.rgbaBufferSize);
 
       const pixels = res.pixels;
-      for (let i = 0; i < PIXEL_COUNT; i++) {
+      for (let i = 0; i < this.pixelCount; i++) {
         const colorId = pixels.charCodeAt(i) - 48;
         indices[i] = colorId;
         const rgb = PALETTE_RGB[colorId] ?? PALETTE_RGB[0];
@@ -243,8 +256,8 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         frame: {
           indices,
           rgba,
-          width: GRID_WIDTH,
-          height: GRID_HEIGHT,
+          width: this.width,
+          height: this.height,
         },
         durationMs,
       };

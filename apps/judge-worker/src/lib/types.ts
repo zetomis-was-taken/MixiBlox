@@ -4,6 +4,7 @@ import type { SubmissionStatus } from "@mixiblox/shared";
 export interface LuaWorkerRequest {
   code: string;
   timestamps: number[];
+  gridSize?: number;
 }
 
 export type LuaWorkerMessage =

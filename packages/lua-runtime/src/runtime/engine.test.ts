@@ -343,4 +343,35 @@ describe("MixiLuaEngine", () => {
       judgeEngine.dispose();
     }
   });
+
+  it("supports a custom gridSize for globals, loop bounds, and frame buffers", async () => {
+    const gridSize = 16;
+    const expectedPixels = gridSize * gridSize;
+    const engine = await factory.createEngine({ gridSize });
+    try {
+      const init = await engine.load(`
+        assert(W == ${gridSize})
+        assert(H == ${gridSize})
+        function main(x, y)
+          if x == 0 and y == 0 then return RED end
+          if x == W - 1 and y == H - 1 then return CYAN end
+          return BLACK
+        end
+      `);
+      assert.equal(init.ok, true);
+
+      const res = await engine.renderFrame(0);
+      assert.equal(res.ok, true);
+      if (!res.ok) return;
+
+      assert.equal(res.frame.width, gridSize);
+      assert.equal(res.frame.height, gridSize);
+      assert.equal(res.frame.indices.length, expectedPixels);
+      assert.equal(res.frame.rgba.length, expectedPixels * 4);
+      assert.equal(res.frame.indices[0], COLORS.RED);
+      assert.equal(res.frame.indices[expectedPixels - 1], COLORS.CYAN);
+    } finally {
+      engine.dispose();
+    }
+  });
 });

@@ -77,7 +77,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
 
   const { data: challenge, error: challengeError } = await supabase
     .from("challenges")
-    .select("id, test_timestamps, test_frames")
+    .select("id, grid_size, test_timestamps, test_frames")
     .eq("id", submission.challenge_id)
     .maybeSingle();
 
@@ -117,7 +117,12 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     let userResult: Awaited<ReturnType<typeof runLuaInWorker>>;
     try {
       userResult = await gradeSemaphore.run(() =>
-        runLuaInWorker(submission.lua_code, timestamps, HARD_TIMEOUT_MS),
+        runLuaInWorker(
+          submission.lua_code,
+          timestamps,
+          HARD_TIMEOUT_MS,
+          challenge.grid_size,
+        ),
       );
     } catch (err) {
       if (err instanceof QueueFullError) {

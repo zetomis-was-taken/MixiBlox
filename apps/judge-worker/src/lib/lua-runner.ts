@@ -14,6 +14,7 @@ export function runLuaInWorker(
   code: string,
   timestamps: number[],
   timeoutMs?: number,
+  gridSize?: number,
 ): Promise<LuaRunResult> {
   return new Promise((resolve) => {
     const worker = new Worker(workerUrl);
@@ -40,7 +41,7 @@ export function runLuaInWorker(
 
     worker.on("message", (msg: LuaWorkerMessage) => {
       if (msg.type === "ready") {
-        const payload: LuaWorkerRequest = { code, timestamps };
+        const payload: LuaWorkerRequest = { code, timestamps, gridSize };
         worker.postMessage(payload);
         return;
       }

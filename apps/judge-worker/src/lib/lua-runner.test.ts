@@ -53,4 +53,20 @@ describe("runLuaInWorker", () => {
       assert.match(res.errorMessage, /timed out/i);
     }
   });
+
+  it("forwards gridSize to the worker engine", async () => {
+    const res = await runLuaInWorker(
+      "assert(W == 16 and H == 16) function main(x, y) if x == 15 and y == 15 then return 7 else return 0 end end",
+      [0],
+      HARD_TIMEOUT_MS,
+      16,
+    );
+
+    assert.equal(res.ok, true);
+    if (!res.ok) return;
+
+    assert.equal(res.frames.length, 1);
+    assert.equal(res.frames[0].length, 16 * 16);
+    assert.equal(res.frames[0][16 * 16 - 1], 7);
+  });
 });

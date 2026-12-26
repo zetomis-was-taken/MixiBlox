@@ -4,11 +4,14 @@ import { createQueryMock } from "../test-utils.js";
 import { app } from "../app.js";
 import { supabase } from "../lib/supabase.js";
 
-function encodeTestFrame(pixelFn: (x: number, y: number) => number): string {
-  const packed = new Uint8Array((32 * 32) / 2);
-  for (let y = 0; y < 32; y++) {
-    for (let x = 0; x < 32; x += 2) {
-      const i = (y * 32 + x) / 2;
+function encodeTestFrame(
+  pixelFn: (x: number, y: number) => number,
+  gridSize = 32,
+): string {
+  const packed = new Uint8Array((gridSize * gridSize) / 2);
+  for (let y = 0; y < gridSize; y++) {
+    for (let x = 0; x < gridSize; x += 2) {
+      const i = (y * gridSize + x) / 2;
       packed[i] =
         ((pixelFn(x, y) & 0x0f) << 4) | (pixelFn(x + 1, y) & 0x0f);
     }
@@ -291,5 +294,47 @@ describe("POST /grade", () => {
       assert.equal(rpcArgs?.p_status, "ERROR");
       assert.equal(typeof rpcArgs?.p_error_message, "string");
     }
+  });
+
+  it("grades a non-32x32 challenge using challenge.grid_size", async () => {
+    let call = 0;
+    mock.method(supabase, "from", () => {
+      call++;
+      if (call === 1) {
+        return createQueryMock({
+          data: {
+            id: SUBMISSION_ID,
+            challenge_id: CHALLENGE_ID,
+            lua_code:
+              "assert(W == 16 and H == 16) function main(x, y) return (x + y) % 2 end",
+            status: "PENDING",
+          },
+        });
+      }
+      return createQueryMock({
+        data: {
+          id: CHALLENGE_ID,
+          grid_size: 16,
+          test_timestamps: [0],
+          test_frames: [encodeTestFrame((x, y) => (x + y) % 2, 16)],
+        },
+      });
+    });
+
+    let rpcArgs: Record<string, unknown> | undefined;
+    mock.method(supabase, "rpc", async (_fn: string, params: Record<string, unknown>) => {
+      rpcArgs = params;
+      return { data: null, error: null };
+    });
+
+    const res = await postGrade(JSON.stringify({ submissionId: SUBMISSION_ID }));
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {
+      ok: true,
+      submissionId: SUBMISSION_ID,
+      status: "PASSED",
+    });
+    assert.equal(rpcArgs?.p_status, "PASSED");
+    assert.equal(rpcArgs?.p_match_percent, 100);
   });
 });

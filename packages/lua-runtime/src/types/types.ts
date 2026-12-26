@@ -30,6 +30,7 @@ export interface RuntimeLimits {
 
 export interface RuntimeOptions {
   mode: RuntimeMode;
+  gridSize?: number;
   limits?: Partial<RuntimeLimits>;
   onPrint?: (message: string) => void;
 }
