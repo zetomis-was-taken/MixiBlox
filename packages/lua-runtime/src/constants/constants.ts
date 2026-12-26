@@ -1,5 +1,5 @@
-export const GRID_WIDTH = 64;
-export const GRID_HEIGHT = 64;
+export const GRID_WIDTH = 32;
+export const GRID_HEIGHT = 32;
 export const PIXEL_COUNT = GRID_WIDTH * GRID_HEIGHT;
 export const RGBA_BUFFER_SIZE = PIXEL_COUNT * 4;
 export const ENTRY_FUNCTION = "main";

@@ -9,7 +9,7 @@ export const SUBMISSION_STATUSES = [
 ] as const;
 
 export const MAX_SOURCE_SIZE_BYTES = 16 * 1024;
-export const DEFAULT_GRID_SIZE = 64;
+export const DEFAULT_GRID_SIZE = 32;
 export const MAX_PAGE_LIMIT = 10;
 
 export const SORT_ORDERS = ["asc", "desc"] as const;

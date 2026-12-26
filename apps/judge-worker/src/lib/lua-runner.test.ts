@@ -14,7 +14,7 @@ describe("runLuaInWorker", () => {
     if (!res.ok) return;
 
     assert.equal(res.frames.length, 2);
-    assert.equal(res.frames[0].length, 64 * 64);
+    assert.equal(res.frames[0].length, 32 * 32);
     assert.equal(res.frames[0][0], 0);
     assert.equal(res.frames[1][0], 3);
     assert.ok(res.executionMs >= 0);

@@ -15,8 +15,8 @@ const utf8Encoder = new TextEncoder();
 export const STARTER_LUA_CODE = `local RAMP = {DARK_BLUE, BLUE, SKY_BLUE, CYAN, WHITE}
 
 function main(x, y, t)
-  local d = dist(x, y, 31.5, 31.5)
-  local w = sin(d * 0.35 - t * 4) * 0.5 + 0.5
+  local d = dist(x, y, 15.5, 15.5)
+  local w = sin(d * 0.7 - t * 4) * 0.5 + 0.5
   local idx = clamp(floor(w * #RAMP) + 1, 1, #RAMP)
   return RAMP[idx]
 end`;
@@ -35,7 +35,7 @@ export const SANDBOX_TEMPLATES: ShaderTemplate[] = [
     description: "Diagonal checkerboard gradient",
     animated: false,
     code: `function main(x, y, t)
-  local cell = ((x // 8) + (y // 8)) % 2
+  local cell = ((x // 4) + (y // 4)) % 2
   if cell == 0 then
     return DARK_TEAL + floor((x / W) * 2)
   end
@@ -65,8 +65,8 @@ end`,
     description: "Static pixel heart icon",
     animated: false,
     code: `function main(x, y, t)
-  local px = (x - 31.5) / 20
-  local py = -(y - 29) / 20
+  local px = (x - 15.5) / 10
+  local py = -(y - 14.5) / 10
   local a = px * px + py * py - 1
   local f = a * a * a - px * px * py * py * py
   if f <= 0 then
@@ -135,8 +135,8 @@ export const LUA_HELPER_DOCS: LuaDocEntry[] = [
 ];
 
 const BUILTIN_CONSTANT_DESCRIPTIONS: Record<string, string> = {
-  W: "Grid width (64).",
-  H: "Grid height (64).",
+  W: "Grid width (32).",
+  H: "Grid height (32).",
   PI: "math.pi constant.",
 };
 

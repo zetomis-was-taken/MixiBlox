@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-MixiBlox is an interactive web platform for learning **Fragment Shader** concepts through **Pixel Art** (64x64 grid) using **Lua**.
+MixiBlox is an interactive web platform for learning **Fragment Shader** concepts through **Pixel Art** (32x32 grid) using **Lua**.
 
 - **Per-Pixel Scripting:** Users write a Lua function evaluated independently for each pixel `(x, y, t)` to render static pixel art or 24 FPS animations.
 - **Dual Execution Model:**
@@ -17,7 +17,7 @@ MixiBlox is an interactive web platform for learning **Fragment Shader** concept
 ```text
 +----------------------------------------------------------------------------+
 |                   FRONTEND (Cloudflare Pages / Vercel)                     |
-|   React + Vite + CodeMirror --> Web Worker (Lua WASM) --> Canvas 64x64     |
+|   React + Vite + CodeMirror --> Web Worker (Lua WASM) --> Canvas 32x32     |
 +------+-------------+--------------------------+----------------------------+
        ^             |                          |
        | 4. Push     | OAuth / JWT              | REST + Bearer JWT
@@ -49,7 +49,7 @@ MixiBlox is an interactive web platform for learning **Fragment Shader** concept
 
 | Component | Technology | Free Hosting (No Card) | Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Frontend** | React, Vite, TypeScript, CodeMirror 6, `wasmoon` | Cloudflare Pages / Vercel | Code editor, 64x64 pixelated `<canvas>`, Web Worker running the 64x64 loop inside Lua WASM (returns one 16 KB RGBA buffer per frame). |
+| **Frontend** | React, Vite, TypeScript, CodeMirror 6, `wasmoon` | Cloudflare Pages / Vercel | Code editor, 32x32 pixelated `<canvas>`, Web Worker running the 32x32 loop inside Lua WASM (returns one 4 KB RGBA buffer per frame). |
 | **Core API** | Node.js / TypeScript (Hono) | Cloudflare Workers / Vercel Functions | Stateless Supabase JWT verification, challenge and leaderboard APIs, submission creation (`PENDING`), and job publishing to QStash. |
 | **Message Queue** | Serverless HTTP Queue | Upstash QStash | Asynchronous job queue with retries, dead-letter queue, and cryptographic request signing between Core API and Judge Worker. |
 | **Judge Worker** | Node.js, `wasmoon`, Docker | Render / Hugging Face Spaces | Isolated Docker container that executes untrusted Lua code across test keyframes, compares pixel outputs, and updates highscores. |
@@ -113,7 +113,7 @@ Row Level Security (RLS) is enabled on all tables. Direct client writes to `subm
 | `slug` | `text` | UNIQUE, NOT NULL | URL slug |
 | `title` | `text` | NOT NULL | Challenge title |
 | `difficulty` | `text` | NOT NULL | `easy`, `medium`, or `hard` |
-| `grid_size` | `int` | DEFAULT `64` | Canvas width/height in pixels |
+| `grid_size` | `int` | DEFAULT `32` | Canvas width/height in pixels |
 | `is_animated` | `boolean` | DEFAULT `false` | Whether time `t` is evaluated |
 | `reference_lua` | `text` | NOT NULL | Canonical reference Lua shader |
 | `test_timestamps` | `jsonb` | NOT NULL | Array of keyframe timestamps (e.g., `[0, 0.5, 1.0]`) |
@@ -162,7 +162,7 @@ MixiBlox/
 │   ├── core-api/         # Hono API (JWT Auth, Challenges, Submissions, Leaderboard)
 │   └── judge-worker/     # Node.js + Dockerfile (Sandboxed Lua WASM grader)
 ├── packages/
-│   ├── lua-runtime/      # Shared wasmoon wrapper, shader helpers, 64x64 runner
+│   ├── lua-runtime/      # Shared wasmoon wrapper, shader helpers, 32x32 runner
 │   └── shared/           # Shared TypeScript types and Zod validation schemas
 ├── ARCHITECTURE.md
 └── package.json

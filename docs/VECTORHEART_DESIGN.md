@@ -1,6 +1,6 @@
 # MixiBlox — Vectorheart Design Guide
 
-Actionable UI design system for `apps/web`, translating **Vectorheart / Neo-Vectorheart** graphic design into a crisp, modern, agent-executable web interface for MixiBlox (a 64×64 Lua pixel shader coding platform).
+Actionable UI design system for `apps/web`, translating **Vectorheart / Neo-Vectorheart** graphic design into a crisp, modern, agent-executable web interface for MixiBlox (a 32×32 Lua pixel shader coding platform).
 
 All color tokens and typography definitions live in [THEME.md](./THEME.md).
 
@@ -10,7 +10,7 @@ All color tokens and typography definitions live in [THEME.md](./THEME.md).
 
 ### Origins & Core Ethos
 - **Vectorheart (late 1990s–mid 2000s):** Pioneered by **The Designers Republic (tDR)** (*Wipeout*) and **Bionic Systems**; cataloged by CARI Institute (also known as *Flatheart*). It fuses Swiss Modernism's grid rigor with Y2K Futurism's velocity and pure 2D vector precision.
-- **Neo-Vectorheart × Graphic Realism (1-Bit Bitmap Hybrid):** MixiBlox selectively juxtaposes **razor-sharp, high-resolution Vectorheart grids and Swiss typography** against **chunky, 1-bit / 2-color pixel-grid graphics**. Because MixiBlox is a 64×64 pixel shader platform, crisp bitmap accents on key triggers and signage bridge the clean Vectorheart chrome with the pixel-grid shaders—without turning the app into retro 8-bit clutter.
+- **Neo-Vectorheart × Graphic Realism (1-Bit Bitmap Hybrid):** MixiBlox selectively juxtaposes **razor-sharp, high-resolution Vectorheart grids and Swiss typography** against **chunky, 1-bit / 2-color pixel-grid graphics**. Because MixiBlox is a 32×32 pixel shader platform, crisp bitmap accents on key triggers and signage bridge the clean Vectorheart chrome with the pixel-grid shaders—without turning the app into retro 8-bit clutter.
 - **Strictly Flat & Clean:** Unlike *Metalheart* (3D chrome/gradients) or *Frutiger Aero* (gloss/glass), Vectorheart is **100% flat, hard-edged, and unblurred**. MixiBlox takes the clean vector and 1-bit pixel precision and omits all grunge, noise, CRT scanlines, or distressed textures.
 
 ### Reference Breakdown → MixiBlox Translation
@@ -21,7 +21,7 @@ All color tokens and typography definitions live in [THEME.md](./THEME.md).
 | **45° / 60° diagonal thrust & speed-stripes** | Corner chamfers (`clip-path`), 45° hard-stop accent stripes, angled section transitions, and decorative hairline vectors. |
 | **Technical micro-graphics** (`>>`, `↗`, `MC-202`, `A3`, `05`, circular counters, segmented meters) | Challenge index codes (`CH-01`, `A3`), directional chevrons (`>>`), circular rank badges, coordinate readouts (`x, y, t`), and frame/FPS telemetry bars. |
 | **1-bit bitmap × Swiss type contrast** (`+EMPTY_ZONE`, pixel `X`, `[←`, data-matrix barcodes, ordered dither) | Reserved **strictly** for **special buttons** (primary CTAs) and **signage / placards** (hero plaques, zone headers, featured banners). |
-| **Dense focal cluster vs. open space** | The 64×64 pixel shader canvas + Lua CodeMirror editor act as the high-contrast focal "machine" framed inside a clean, airy workspace. |
+| **Dense focal cluster vs. open space** | The 32×32 pixel shader canvas + Lua CodeMirror editor act as the high-contrast focal "machine" framed inside a clean, airy workspace. |
 
 ---
 
@@ -51,7 +51,7 @@ Map the 5 bundled fonts from [THEME.md](./THEME.md) strictly to their Vectorhear
 
 | Font | Weights | Vectorheart Role | Styling Rules |
 | :--- | :--- | :--- | :--- |
-| **Barlow Condensed** | `700`, `800` | Display headlines, section headers, oversized index/rank numbers (`01`, `A3`, `64×64`). | `text-transform: uppercase`; tight tracking (`-0.02em` to `0em`); tight line-height (`0.95–1.05`). |
+| **Barlow Condensed** | `700`, `800` | Display headlines, section headers, oversized index/rank numbers (`01`, `A3`, `32×32`). | `text-transform: uppercase`; tight tracking (`-0.02em` to `0em`); tight line-height (`0.95–1.05`). |
 | **Oxanium** | `600`, `700` | Brand wordmark, HUD status pills, chamfered badges, technical tags (`SYS // SHADER_04`). | `text-transform: uppercase`; wide tracking (`0.08em–0.14em`); crisp `11px–13px` for HUD labels. |
 | **Space Grotesk** | `500`, `700` | Primary UI — body copy, nav items, buttons, form controls, card titles. | Clean Swiss-grotesk proportions; normal case for body (`14px–16px`, `line-height: 1.5`). |
 | **JetBrains Mono** | `400`, `500`, `700` | Lua CodeMirror editor, coordinates `(x, y, t)`, code-golf byte counts, ms timings, micro-captions. | Always enable `font-variant-numeric: tabular-nums` on dynamic metrics/counters (`11px–14px`). |
@@ -59,7 +59,7 @@ Map the 5 bundled fonts from [THEME.md](./THEME.md) strictly to their Vectorhear
 
 ### Technical Micro-Copy Conventions
 - Prefix section headers or challenge cards with compact technical indices: `01 //`, `CH-04`, `»`, `SYS::LUA5.4`.
-- Pair primary labels with crisp monospace metadata in `--vh-ink-muted` (`#576B73`): e.g. `GRID 64×64 · 24 FPS · 16 COLORS`.
+- Pair primary labels with crisp monospace metadata in `--vh-ink-muted` (`#576B73`): e.g. `GRID 32×32 · 24 FPS · 16 COLORS`.
 - Keep micro-copy scannable and utilitarian — short uppercase tokens, never long paragraphs inside HUD strips.
 
 ---
@@ -116,7 +116,7 @@ Standard CSS `border` gets sliced off along diagonal `clip-path` edges. When a c
   ```
 - **Hairline Dividers & Tick Marks:** `1px solid var(--vh-border)` structural rules accented with short `2px solid var(--vh-ink)` end-caps or `8px` corner L-brackets.
 - **Circular Inverted Counters:** Solid `--vh-ink` or `--vh-teal` circles (`20px–28px`) containing high-contrast numerals/chevrons (the **only** place `border-radius: 9999px` is encouraged).
-- **Coordinate & Grid Markers:** Subtle `+` crosshairs, `(0,0) → (63,63)` axis ticks, and `1px` orthogonal hairline grids around the shader canvas.
+- **Coordinate & Grid Markers:** Subtle `+` crosshairs, `(0,0) → (31,31)` axis ticks, and `1px` orthogonal hairline grids around the shader canvas.
 
 ---
 
@@ -167,7 +167,7 @@ Crisp 1-bit pixel/bitmap graphics are used selectively as a **high-contrast acce
 ## 6. Layout, Spacing & Visual Hierarchy
 
 - **Orthogonal Grid, Diagonal Accents:** Keep all page layouts, text columns, and interactive controls on a clean orthogonal CSS Grid (`8px` base spacing scale). Reserve 45°/60° diagonals strictly for chamfers, divider bars, accent stripes, and subtle background vectors so readability and touch targets (`≥ 40px` height) stay solid.
-- **Asymmetric Negative Space:** Preserve **40–60% open `--vh-canvas` (`#FFFFFF`) whitespace** on landing, challenge list, and leaderboard views. Let dense components (editor, 64×64 canvas, data tables) anchor against clean space.
+- **Asymmetric Negative Space:** Preserve **40–60% open `--vh-canvas` (`#FFFFFF`) whitespace** on landing, challenge list, and leaderboard views. Let dense components (editor, 32×32 canvas, data tables) anchor against clean space.
 - **Zero Soft Shadows:** Never use blurred `box-shadow` for elevation. Establish depth strictly via:
   1. Surface step (`--vh-canvas` → `--vh-surface` → `--vh-surface-alt` → `--vh-ink-surface`),
   2. Crisp borders (`1px solid var(--vh-border)` or `2px solid var(--vh-border-strong)`), or
@@ -213,9 +213,9 @@ All interactive controls must meet `≥ 40px` hit-target height (or `≥ 36px` i
 - `0px` border-radius, `--vh-canvas` background, `1px solid var(--vh-border)` (or `2px solid var(--vh-ink)` in high-emphasis bars), `--vh-ink` text, `--vh-ink-muted` placeholder.
 - Focus: `border-color: var(--vh-teal)` and crisp `0`-blur ring (`box-shadow: 0 0 0 2px var(--vh-teal-tint)`).
 
-### Code Editor & 64×64 Pixel Canvas Framing (MixiBlox Workspace)
-- **Obsidian Instrument Frame:** Wrap the 64×64 `<canvas>` and Lua CodeMirror editor inside crisp `--vh-ink-surface` (`#0F171A`) containers with `2px solid var(--vh-border-strong)` outer edges so the Sweetie 16 pixel art pops with zero visual interference.
-- **Pixel-Perfect Canvas:** Always apply `image-rendering: pixelated;` on the 64×64 `<canvas>`, framed by subtle corner L-brackets and a `JetBrains Mono` HUD bar showing `RES 64×64`, `t = 0.00s`, `24 FPS`, and match percentage in `--vh-teal-bright` / `--vh-amber`.
+### Code Editor & 32×32 Pixel Canvas Framing (MixiBlox Workspace)
+- **Obsidian Instrument Frame:** Wrap the 32×32 `<canvas>` and Lua CodeMirror editor inside crisp `--vh-ink-surface` (`#0F171A`) containers with `2px solid var(--vh-border-strong)` outer edges so the Sweetie 16 pixel art pops with zero visual interference.
+- **Pixel-Perfect Canvas:** Always apply `image-rendering: pixelated;` on the 32×32 `<canvas>`, framed by subtle corner L-brackets and a `JetBrains Mono` HUD bar showing `RES 32×32`, `t = 0.00s`, `24 FPS`, and match percentage in `--vh-teal-bright` / `--vh-amber`.
 - **Editor Chrome:** Top HUD tab bar in `--vh-ink-surface` (`Oxanium 600` labels, `LUA 5.4 // main(x, y, t)`), live byte-count readout in `JetBrains Mono` (`tabular-nums`), and an explicit `--vh-amber` + `--vh-ink` **SUBMIT >>** trigger separated from secondary teal/outline controls by clean spacing.
 
 ---
@@ -245,4 +245,4 @@ Before finishing any UI change in `apps/web/`, verify every item:
 - [ ] **Selective Pixel Hybrid:** 1-bit pixel/bitmap motifs (`shape-rendering="crispEdges"`, `image-rendering: pixelated`, max 1–2 motifs) are used **only** on special CTA buttons and signage/placards—never on regular UI controls, tables, or body copy.
 - [ ] **Typography Match:** `Barlow Condensed` for display/ranks, `Oxanium` for HUD/badges, `Space Grotesk` for UI/body, `JetBrains Mono` (`tabular-nums`) for code/metrics, `Playfair Display` rare & editorial only.
 - [ ] **Negative Space & Ergonomics:** Generous `--vh-canvas` breathing room, orthogonal grid for readable content, `≥ 40px` touch targets, crisp `:focus-visible` outlines, snappy `80–150ms` transitions.
-- [ ] **Canvas Fidelity:** 64×64 shader `<canvas>` uses `image-rendering: pixelated` inside a clean `--vh-ink-surface` instrument frame.
+- [ ] **Canvas Fidelity:** 32×32 shader `<canvas>` uses `image-rendering: pixelated` inside a clean `--vh-ink-surface` instrument frame.

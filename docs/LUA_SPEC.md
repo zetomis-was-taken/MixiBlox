@@ -16,13 +16,13 @@ This document defines the restricted Lua dialect, execution model, and built-in 
 Users submit a single Lua script with two execution phases:
 
 1. **Initialization (runs once on load):** Top-level code executes once to declare constants, lookup tables (e.g., color ramps, Bayer matrices, point lists), and helper functions.
-2. **Per-Pixel Evaluation (runs 4,096 times per frame):** The runtime calls `main(x, y, t)` for every pixel in the 64×64 grid.
+2. **Per-Pixel Evaluation (runs 1,024 times per frame):** The runtime calls `main(x, y, t)` for every pixel in the 32×32 grid.
 
 ```lua
 local RAMP = {0, 1, 2, 12, 7}
 
 function main(x, y, t)
-  local d = dist(x, y, 32, 32)
+  local d = dist(x, y, 16, 16)
   local idx = floor((sin(d * 0.3 - t * 4) * 0.5 + 0.5) * #RAMP) + 1
   return RAMP[idx]
 end
@@ -37,13 +37,13 @@ end
 
 | Parameter | Type | Range / Value | Description |
 | :--- | :--- | :--- | :--- |
-| `x` | `integer` | `0 .. 63` | Horizontal pixel coordinate (`0` = left) |
-| `y` | `integer` | `0 .. 63` | Vertical pixel coordinate (`0` = top) |
+| `x` | `integer` | `0 .. 31` | Horizontal pixel coordinate (`0` = left) |
+| `y` | `integer` | `0 .. 31` | Vertical pixel coordinate (`0` = top) |
 | `t` | `number` | `>= 0.0` | Elapsed time in seconds (`0` for static challenges) |
 
-- **Origin:** `(0, 0)` is at the **top-left** corner; `(63, 63)` is at the **bottom-right**.
+- **Origin:** `(0, 0)` is at the **top-left** corner; `(31, 31)` is at the **bottom-right**.
 - **Built-in Constants:**
-  - Dimensions & Math: `W = 64`, `H = 64`, `PI = math.pi`.
+  - Dimensions & Math: `W = 32`, `H = 32`, `PI = math.pi`.
   - Palette Color IDs (`0..15`, see [PALETTE.md](./PALETTE.md)): `BLACK`, `WHITE`, `DARK_GRAY`, `GRAY`, `LIGHT_GRAY`, `PURPLE`, `RED`, `ORANGE`, `YELLOW`, `DARK_TEAL`, `GREEN`, `LIME`, `DARK_BLUE`, `BLUE`, `SKY_BLUE`, `CYAN`.
 
 ---
@@ -117,6 +117,6 @@ The following globals and libraries are stripped from the user `_ENV` for securi
 | :--- | :--- | :--- |
 | **Max Source Size** | `16 KB` | Rejected before compilation. |
 | **Init Instruction Limit** | `100,000` VM instructions | Enforced via host `debug.sethook`. |
-| **Per-Frame Instruction Limit** | `4,000,000` VM instructions | Covers all 4,096 calls to `main(x, y, t)`. |
+| **Per-Frame Instruction Limit** | `4,000,000` VM instructions | Covers all 1,024 calls to `main(x, y, t)`. |
 | **Hard Timeout (Judge)** | `2,000 ms` | Enforced via Node.js `worker_threads` termination. |
 | **Debug `print(...)`** | Preview only (rate-limited) | No-op in Judge Worker. |

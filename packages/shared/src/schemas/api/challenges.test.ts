@@ -16,7 +16,7 @@ const validChallenge = {
   slug: "checkerboard",
   title: "Checkerboard",
   difficulty: "easy" as const,
-  gridSize: 64,
+  gridSize: 32,
   isAnimated: false,
   referenceLua: "function main(x, y, t) return (x + y) % 2 end",
   testTimestamps: [0],

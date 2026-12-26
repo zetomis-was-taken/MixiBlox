@@ -19,13 +19,13 @@ describe("MixiLuaEngine", () => {
     factory = new MixiLuaFactory();
   });
 
-  it("renders a 64x64 frame with matching indices and RGBA values", async () => {
+  it("renders a 32x32 frame with matching indices and RGBA values", async () => {
     const engine = await factory.createEngine();
     try {
       const init = await engine.load(`
         function main(x, y, t)
           if x == 0 and y == 0 then return DARK_TEAL end
-          if x == 63 and y == 63 then return CYAN end
+          if x == 31 and y == 31 then return CYAN end
           if x == 1 and y == 0 then return floor(t) end
           return BLACK
         end
@@ -65,8 +65,8 @@ describe("MixiLuaEngine", () => {
         .join("\n");
 
       const init = await engine.load(`
-        assert(W == 64)
-        assert(H == 64)
+        assert(W == 32)
+        assert(H == 32)
         assert(PI > 3.14 and PI < 3.15)
         ${checks}
         function main() return WHITE end

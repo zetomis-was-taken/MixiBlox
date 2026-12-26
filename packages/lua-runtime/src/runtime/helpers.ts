@@ -170,8 +170,8 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
         sethook(function() _error(LIMIT_SENTINEL, 0) end, "", limit)
         local ok, runErr = _pcall(function()
             local idx = 1
-            for y = 0, 63 do
-                for x = 0, 63 do
+            for y = 0, 31 do
+                for x = 0, 31 do
                     res[idx] = COLOR_CHARS[normalize(mainFn(x, y, t))]
                     idx = idx + 1
                 end

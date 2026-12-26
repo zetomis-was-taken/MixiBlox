@@ -28,7 +28,7 @@ export const WHAT_TAGLINE_LINES = [
 ] as const;
 
 export const WHAT_PARAGRAPH_WORDS =
-  "There is a canvas of 64 by 64 pixels. Paint for yourself, or paint with others. Either way, the choice is ultimately yours for what you want to paint.".split(
+  "There is a canvas of 32 by 32 pixels. Paint for yourself, or paint with others. Either way, the choice is ultimately yours for what you want to paint.".split(
     " ",
   );
 

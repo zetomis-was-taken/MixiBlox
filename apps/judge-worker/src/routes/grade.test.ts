@@ -142,7 +142,7 @@ describe("POST /grade", () => {
           data: {
             id: SUBMISSION_ID,
             challenge_id: CHALLENGE_ID,
-            lua_code: "function main(x, y, t) if x < 32 then return 1 else return 0 end end",
+            lua_code: "function main(x, y, t) if x < 16 then return 1 else return 0 end end",
             status: "PENDING",
           },
         });
