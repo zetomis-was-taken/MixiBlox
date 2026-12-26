@@ -93,6 +93,27 @@ export interface LuaCodeEditorProps {
   onRunShortcut?: () => void;
 }
 
+export interface InspectedPixelColor {
+  index: number;
+  name: string;
+  hex: string;
+}
+
+export interface CanvasHoverPosition {
+  x: number;
+  y: number;
+  cursorX: number;
+  cursorY: number;
+  flipX: boolean;
+  flipY: boolean;
+}
+
+export interface PixelHoverInfo extends CanvasHoverPosition {
+  color: InspectedPixelColor;
+  compareColor?: InspectedPixelColor;
+  isMismatch?: boolean;
+}
+
 export interface ShaderCanvasProps {
   frame: FrameBuffer | null;
   label?: string;
@@ -100,6 +121,9 @@ export interface ShaderCanvasProps {
   showDownload?: boolean;
   downloadFilename?: string;
   emptyLabel?: string;
+  inspectPixel?: boolean;
+  inspectFrame?: FrameBuffer | null;
+  compareFrame?: FrameBuffer | null;
   className?: string;
 }
 

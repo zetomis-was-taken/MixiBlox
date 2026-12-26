@@ -1,7 +1,8 @@
 import { Tabs } from "@base-ui/react/tabs";
 import type { Submission } from "@mixiblox/shared";
+import { Download } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { AuthAlert } from "../components/auth/AuthAlert";
 import {
   LuaCodeEditor,
@@ -53,7 +54,6 @@ import type {
 
 function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("preview");
@@ -70,6 +70,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
   const insertRef = useRef<((text: string) => void) | null>(null);
   const lastTerminalIdRef = useRef<string | null>(null);
+  const lastLoadedCodeRef = useRef(code);
 
   const userRunner = useLuaRunner({
     initialCode: code,
@@ -89,6 +90,19 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   useEffect(() => {
     saveChallengeDraft(challenge.slug, code);
   }, [challenge.slug, code]);
+
+  const loadUserCode = userRunner.load;
+
+  useEffect(() => {
+    if (code === lastLoadedCodeRef.current) return;
+    const timer = window.setTimeout(() => {
+      lastLoadedCodeRef.current = code;
+      loadUserCode(code);
+    }, 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [code, loadUserCode]);
 
   const refSetTime = referenceRunner.setTime;
   const refStatus = referenceRunner.state.status;
@@ -148,22 +162,13 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     insertRef.current?.(text);
   }, []);
 
-  const handleRun = useCallback(() => {
-    userRunner.load(code);
-  }, [userRunner.load, code]);
-
   const handleResetDraft = useCallback(() => {
     clearChallengeDraft(challenge.slug);
     const starter = getDefaultChallengeStarterCode(challenge.isAnimated);
+    lastLoadedCodeRef.current = starter;
     setCode(starter);
     userRunner.load(starter);
   }, [challenge.slug, challenge.isAnimated, userRunner.load]);
-
-  const handleOpenSandbox = useCallback(() => {
-    navigate("/sandbox", {
-      state: { luaCode: code, title: challenge.title },
-    });
-  }, [navigate, code, challenge.title]);
 
   const handleSeek = useCallback(
     (t: number) => {
@@ -299,19 +304,12 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               value={code}
               onChange={setCode}
               onInsertReady={handleInsertReady}
-              onRunShortcut={handleRun}
               height="420px"
             />
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="primary" onClick={handleRun}>
-                Run
-              </Button>
               <Button size="sm" variant="secondary" onClick={handleResetDraft}>
                 Reset draft
-              </Button>
-              <Button size="sm" variant="secondary" onClick={handleOpenSandbox}>
-                Open in sandbox
               </Button>
 
               <div className="ml-auto flex items-center gap-2">
@@ -336,26 +334,8 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               </div>
             </div>
 
-            {submitError && <AuthAlert tone="danger" message={submitError} />}
-
             {activeSubmission && (
               <GradingStatusBanner submission={activeSubmission} />
-            )}
-
-            {userRunner.state.error && (
-              <Panel
-                variant="canvas"
-                title="Runtime error"
-                className="border-vh-danger"
-                headerRight={
-                  <Badge variant="danger">{userRunner.state.error.code}</Badge>
-                }
-                bodyClassName="p-3"
-              >
-                <pre className="overflow-x-auto font-mono text-xs text-vh-danger whitespace-pre-wrap">
-                  {userRunner.state.error.message}
-                </pre>
-              </Panel>
             )}
 
             {userRunner.state.prints.length > 0 && (
@@ -397,8 +377,9 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                     variant="ghost"
                     disabled={!activeFrame}
                     onClick={handleExportPng}
-                    className="min-h-8 px-2 text-[11px]"
+                    className="min-h-8 gap-1.5 px-2 text-[11px]"
                   >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     PNG
                   </Button>
                 </div>
@@ -407,6 +388,17 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               <div className="p-3 bg-vh-canvas">
                 <ShaderCanvas
                   frame={activeFrame}
+                  inspectPixel
+                  inspectFrame={
+                    previewMode === "diff"
+                      ? userRunner.state.frame
+                      : undefined
+                  }
+                  compareFrame={
+                    previewMode === "diff"
+                      ? referenceRunner.state.frame
+                      : undefined
+                  }
                   bare
                   emptyLabel={activeEmptyLabel}
                   className="border border-vh-border"
@@ -421,18 +413,38 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                 )}
               </div>
 
-              <PlaybackControls
-                embedded
-                isPlaying={userRunner.state.isPlaying}
-                t={userRunner.state.t}
-                fps={userRunner.state.fps}
-                lastFrameMs={userRunner.state.lastFrameMs}
-                isAnimated={challenge.isAnimated}
-                onTogglePlay={userRunner.togglePlay}
-                onReset={handleResetTime}
-                onSeek={handleSeek}
-              />
+              {challenge.isAnimated && (
+                <PlaybackControls
+                  embedded
+                  isPlaying={userRunner.state.isPlaying}
+                  t={userRunner.state.t}
+                  fps={userRunner.state.fps}
+                  lastFrameMs={userRunner.state.lastFrameMs}
+                  isAnimated
+                  onTogglePlay={userRunner.togglePlay}
+                  onReset={handleResetTime}
+                  onSeek={handleSeek}
+                />
+              )}
             </div>
+
+            {submitError && <AuthAlert tone="danger" message={submitError} />}
+
+            {userRunner.state.error && (
+              <Panel
+                variant="canvas"
+                title="Runtime error"
+                className="border-vh-danger"
+                headerRight={
+                  <Badge variant="danger">{userRunner.state.error.code}</Badge>
+                }
+                bodyClassName="p-3"
+              >
+                <pre className="overflow-x-auto font-mono text-xs text-vh-danger whitespace-pre-wrap">
+                  {userRunner.state.error.message}
+                </pre>
+              </Panel>
+            )}
 
             {referenceRunner.state.error && (
               <AuthAlert
