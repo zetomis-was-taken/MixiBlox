@@ -229,7 +229,8 @@ export async function markSubmissionError(
       status: "ERROR",
       error_message: errorMessage,
     })
-    .eq("id", submissionId);
+    .eq("id", submissionId)
+    .eq("status", "PENDING");
 
   if (error) {
     throw new Error(error.message);
