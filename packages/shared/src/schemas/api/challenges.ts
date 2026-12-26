@@ -18,12 +18,14 @@ export type ListChallengesQuery = z.infer<typeof ListChallengesQuerySchema>;
 
 export const ChallengeSummarySchema = ChallengeSchema.omit({
   referenceLua: true,
+  testFrames: true,
   testTimestamps: true,
 });
 export type ChallengeSummary = z.infer<typeof ChallengeSummarySchema>;
 
 export const ChallengeDetailSchema = ChallengeSchema.omit({
   referenceLua: true,
+  testFrames: true,
   testTimestamps: true,
 });
 export type ChallengeDetail = z.infer<typeof ChallengeDetailSchema>;

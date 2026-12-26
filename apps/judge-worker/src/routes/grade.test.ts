@@ -4,6 +4,18 @@ import { createQueryMock } from "../test-utils.js";
 import { app } from "../app.js";
 import { supabase } from "../lib/supabase.js";
 
+function encodeTestFrame(pixelFn: (x: number, y: number) => number): string {
+  const packed = new Uint8Array((32 * 32) / 2);
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x += 2) {
+      const i = (y * 32 + x) / 2;
+      packed[i] =
+        ((pixelFn(x, y) & 0x0f) << 4) | (pixelFn(x + 1, y) & 0x0f);
+    }
+  }
+  return Buffer.from(packed).toString("base64");
+}
+
 const SUBMISSION_ID = "11111111-1111-4111-8111-111111111111";
 const CHALLENGE_ID = "22222222-2222-4222-8222-222222222222";
 const origNodeEnv = process.env.NODE_ENV;
@@ -107,8 +119,8 @@ describe("POST /grade", () => {
       return createQueryMock({
         data: {
           id: CHALLENGE_ID,
-          reference_lua: "function main(x, y, t) return (x + y) % 2 end",
           test_timestamps: [0],
+          test_frames: [encodeTestFrame((x, y) => (x + y) % 2)],
         },
       });
     });
@@ -150,8 +162,8 @@ describe("POST /grade", () => {
       return createQueryMock({
         data: {
           id: CHALLENGE_ID,
-          reference_lua: "function main(x, y, t) return 1 end",
           test_timestamps: [0],
+          test_frames: [encodeTestFrame(() => 1)],
         },
       });
     });
@@ -190,8 +202,8 @@ describe("POST /grade", () => {
       return createQueryMock({
         data: {
           id: CHALLENGE_ID,
-          reference_lua: "function main() return 0 end",
           test_timestamps: [0],
+          test_frames: [encodeTestFrame(() => 0)],
         },
       });
     });
@@ -224,8 +236,8 @@ describe("POST /grade", () => {
       return createQueryMock({
         data: {
           id: CHALLENGE_ID,
-          reference_lua: "function main() return 0 end",
           test_timestamps: [0],
+          test_frames: [encodeTestFrame(() => 0)],
         },
       });
     });
@@ -236,5 +248,48 @@ describe("POST /grade", () => {
 
     const failSaveRes = await postGrade(JSON.stringify({ submissionId: SUBMISSION_ID }));
     assert.equal(failSaveRes.status, 500);
+  });
+
+  it("grades as ERROR when test_frames is empty or mismatched with test_timestamps", async () => {
+    for (const testFrames of [[], [encodeTestFrame(() => 0)]]) {
+      mock.restoreAll();
+      let call = 0;
+      mock.method(supabase, "from", () => {
+        call++;
+        if (call === 1) {
+          return createQueryMock({
+            data: {
+              id: SUBMISSION_ID,
+              challenge_id: CHALLENGE_ID,
+              lua_code: "function main() return 0 end",
+              status: "PENDING",
+            },
+          });
+        }
+        return createQueryMock({
+          data: {
+            id: CHALLENGE_ID,
+            test_timestamps: [0, 1],
+            test_frames: testFrames,
+          },
+        });
+      });
+
+      let rpcArgs: Record<string, unknown> | undefined;
+      mock.method(supabase, "rpc", async (_fn: string, params: Record<string, unknown>) => {
+        rpcArgs = params;
+        return { data: null, error: null };
+      });
+
+      const res = await postGrade(JSON.stringify({ submissionId: SUBMISSION_ID }));
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), {
+        ok: true,
+        submissionId: SUBMISSION_ID,
+        status: "ERROR",
+      });
+      assert.equal(rpcArgs?.p_status, "ERROR");
+      assert.equal(typeof rpcArgs?.p_error_message, "string");
+    }
   });
 });

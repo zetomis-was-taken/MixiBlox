@@ -6,6 +6,7 @@ import {
   type SubmissionStatus,
 } from "@mixiblox/shared";
 import { USER_CODE_TIMEOUT_MS } from "../lib/constants.js";
+import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
 import { supabase } from "../lib/supabase.js";
@@ -74,7 +75,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
 
   const { data: challenge, error: challengeError } = await supabase
     .from("challenges")
-    .select("id, reference_lua, test_timestamps")
+    .select("id, test_timestamps, test_frames")
     .eq("id", submission.challenge_id)
     .maybeSingle();
 
@@ -93,17 +94,23 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
   }
 
   const timestamps = challenge.test_timestamps as number[];
+  const encodedTestFrames = challenge.test_frames as string[];
 
   let status: SubmissionStatus;
   let matchPercent: number | null = null;
   let executionMs: number | null = null;
   let errorMessage: string | null = null;
 
-  const refResult = await runLuaInWorker(challenge.reference_lua, timestamps);
-  if (!refResult.ok) {
+  if (
+    !Array.isArray(encodedTestFrames) ||
+    encodedTestFrames.length === 0 ||
+    encodedTestFrames.length !== timestamps.length
+  ) {
     status = "ERROR";
-    errorMessage = refResult.errorMessage;
+    errorMessage =
+      "Challenge test frames are missing or out of sync with test timestamps";
   } else {
+    const refFrames = encodedTestFrames.map(unpackFrameBase64);
     const userResult = await runLuaInWorker(
       submission.lua_code,
       timestamps,
@@ -117,8 +124,8 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       let matchedPixels = 0;
       let totalPixels = 0;
 
-      for (let f = 0; f < refResult.frames.length; f++) {
-        const refFrame = refResult.frames[f];
+      for (let f = 0; f < refFrames.length; f++) {
+        const refFrame = refFrames[f];
         const userFrame = userResult.frames[f];
         totalPixels += refFrame.length;
         for (let i = 0; i < refFrame.length; i++) {

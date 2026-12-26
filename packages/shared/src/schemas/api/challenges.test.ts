@@ -20,6 +20,7 @@ const validChallenge = {
   isAnimated: false,
   referenceLua: "function main(x, y, t) return (x + y) % 2 end",
   previewFrames: ["frame-0"],
+  testFrames: ["test-frame-0"],
   testTimestamps: [0],
   orderIndex: 0,
 };
@@ -28,11 +29,13 @@ describe("Challenge API schemas", () => {
   it("parses valid challenge API payloads and omits hidden fields", () => {
     const summary = ChallengeSummarySchema.parse(validChallenge);
     assert.equal("referenceLua" in summary, false);
+    assert.equal("testFrames" in summary, false);
     assert.equal("testTimestamps" in summary, false);
     assert.deepEqual(summary.previewFrames, validChallenge.previewFrames);
 
     const detail = ChallengeDetailSchema.parse(validChallenge);
     assert.equal("referenceLua" in detail, false);
+    assert.equal("testFrames" in detail, false);
     assert.equal("testTimestamps" in detail, false);
     assert.deepEqual(detail.previewFrames, validChallenge.previewFrames);
 
