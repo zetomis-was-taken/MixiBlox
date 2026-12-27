@@ -123,7 +123,7 @@ export function ChallengesPage() {
                   key={challenge.id}
                   challenge={challenge}
                   isPassed={passedIds.has(challenge.id)}
-                  artworkUrl={artworkMap[challenge.slug]}
+                  artworkFrame={artworkMap[challenge.slug]}
                 />
               ))}
             </section>
@@ -137,7 +137,7 @@ export function ChallengesPage() {
                   key={challenge.id}
                   challenge={challenge}
                   isPassed={passedIds.has(challenge.id)}
-                  artworkUrl={artworkMap[challenge.slug]}
+                  artworkFrame={artworkMap[challenge.slug]}
                 />
               ))}
             </section>

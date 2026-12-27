@@ -13,7 +13,7 @@ import { ChallengePosterArt } from "./ChallengePosterArt";
 export function ChallengeListRow({
   challenge,
   isPassed,
-  artworkUrl,
+  artworkFrame,
 }: ChallengeCardProps) {
   const mode = formatChallengeMode(challenge.isAnimated);
 
@@ -29,7 +29,7 @@ export function ChallengeListRow({
       <div className="h-14 w-14 shrink-0 border border-vh-border bg-vh-surface-alt overflow-hidden">
         <ChallengePosterArt
           challenge={challenge}
-          artworkUrl={artworkUrl}
+          artworkFrame={artworkFrame}
           size="thumb"
         />
       </div>

@@ -46,9 +46,11 @@ import { computeFrameDiff } from "../lib/pixelDiff";
 import {
   PREVIEW_FPS,
   PREVIEW_VIEW_OPTIONS,
+  SHADER_GRID_OPTIONS,
   decodePreviewFrame,
   exportFramePng,
 } from "../lib/shaderPreview";
+import type { ShaderGridOption } from "../types/shader";
 import { createSubmission } from "../lib/submissionMeta";
 import type {
   ChallengeWorkspaceProps,
@@ -63,6 +65,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("preview");
   const [previewMode, setPreviewMode] = useState<PreviewViewMode>("output");
+  const [gridOption, setGridOption] = useState<ShaderGridOption>("off");
   const [code, setCode] = useState(() =>
     loadChallengeDraft(challenge.slug, challenge.isAnimated),
   );
@@ -381,7 +384,9 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               <div className="p-3 bg-vh-canvas">
                 <ShaderCanvas
                   frame={activeFrame}
-                  inspectPixel
+                  mode="interactable"
+                  showRulers
+                  gridSize={gridOption === "off" ? null : Number(gridOption)}
                   inspectFrame={
                     previewMode === "diff"
                       ? userRunner.state.frame
@@ -404,6 +409,18 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                     </span>
                   </div>
                 )}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+                    Grid
+                  </span>
+                  <SegmentedFilter
+                    label="Grid layout"
+                    hideLabel
+                    options={SHADER_GRID_OPTIONS}
+                    value={gridOption}
+                    onChange={setGridOption}
+                  />
+                </div>
               </div>
 
               {challenge.isAnimated && (

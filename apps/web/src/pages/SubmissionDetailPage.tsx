@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
   LuaCodeEditor,
@@ -6,20 +6,29 @@ import {
   ShaderCanvas,
 } from "../components/shader";
 import { SubmissionStatusBadge } from "../components/submissions/SubmissionStatusBadge";
-import { ErrorState, Heading, LoadingState, Panel } from "../components/ui";
+import {
+  ErrorState,
+  Heading,
+  LoadingState,
+  Panel,
+  SegmentedFilter,
+} from "../components/ui";
 import { useLuaRunner } from "../hooks/useLuaRunner";
 import { useSubmissionDetail } from "../hooks/useSubmissionDetail";
 import { buttonClassName } from "../lib/buttonStyles";
+import { SHADER_GRID_OPTIONS } from "../lib/shaderPreview";
 import {
   formatCodeBytes,
   formatExecutionMs,
   formatMatchPercent,
   formatSubmissionDate,
 } from "../lib/submissionMeta";
+import type { ShaderGridOption } from "../types/shader";
 
 export function SubmissionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { loading, error, submission, retry } = useSubmissionDetail(id);
+  const [gridOption, setGridOption] = useState<ShaderGridOption>("off");
   const { state, load, togglePlay, resetTime, setTime } = useLuaRunner({
     initialCode: "",
     initialPlaying: false,
@@ -169,12 +178,27 @@ export function SubmissionDetailPage() {
         <section className="flex flex-col border border-vh-border bg-vh-canvas">
           <ShaderCanvas
             frame={state.frame}
+            mode="interactable"
+            showRulers
+            gridSize={gridOption === "off" ? null : Number(gridOption)}
             label="Output Preview"
             showDownload
             downloadFilename={`${submission.challengeSlug}-${submission.id.slice(0, 8)}.png`}
             emptyLabel={state.error?.message ?? "No frame rendered"}
             className="border-0"
           />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-vh-border bg-vh-surface px-3 py-2">
+            <span className="font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-vh-ink-muted">
+              Grid
+            </span>
+            <SegmentedFilter
+              label="Grid layout"
+              hideLabel
+              options={SHADER_GRID_OPTIONS}
+              value={gridOption}
+              onChange={setGridOption}
+            />
+          </div>
           <PlaybackControls
             isPlaying={state.isPlaying}
             t={state.t}

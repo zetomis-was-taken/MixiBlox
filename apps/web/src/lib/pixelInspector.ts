@@ -85,12 +85,12 @@ export function getPixelHighlightStyle(
   pos: CanvasHoverPosition,
 ): CSSProperties {
   return {
-    left: `${(pos.x / GRID_WIDTH) * 100}%`,
-    top: `${(pos.y / GRID_HEIGHT) * 100}%`,
-    width: `${(1 / GRID_WIDTH) * 100}%`,
-    height: `${(1 / GRID_HEIGHT) * 100}%`,
+    left: `calc(${(pos.x / GRID_WIDTH) * 100}% + 1px)`,
+    top: `calc(${(pos.y / GRID_HEIGHT) * 100}% + 1px)`,
+    width: `calc(${(1 / GRID_WIDTH) * 100}% - 1px)`,
+    height: `calc(${(1 / GRID_HEIGHT) * 100}% - 1px)`,
     boxShadow:
-      "0 0 0 1px var(--vh-ink-surface), 0 0 0 2px var(--vh-ink-inverse)",
+      "inset 0 0 0 1px var(--vh-ink-surface), inset 0 0 0 2px var(--vh-ink-inverse)",
   };
 }
 

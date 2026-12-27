@@ -1,29 +1,22 @@
 import { getPosterFallbackStyle } from "../../lib/challengesData";
 import { cn } from "../../lib/cn";
 import type { ChallengePosterArtProps } from "../../types/challenge";
+import { ShaderCanvas } from "../shader";
 
 export function ChallengePosterArt({
   challenge,
-  artworkUrl,
+  artworkFrame,
   size = "poster",
   className,
 }: ChallengePosterArtProps) {
-  if (artworkUrl) {
+  if (artworkFrame) {
     return (
-      <div
-        className={cn(
-          "relative h-full w-full overflow-hidden bg-vh-surface-alt",
-          className,
-        )}
-      >
-        <img
-          src={artworkUrl}
-          alt={`${challenge.title} preview`}
-          draggable={false}
-          className="h-full w-full object-contain object-center"
-          style={{ imageRendering: "pixelated" }}
-        />
-      </div>
+      <ShaderCanvas
+        mode="static"
+        frame={artworkFrame}
+        bare
+        className={cn("h-full w-full overflow-hidden", className)}
+      />
     );
   }
 

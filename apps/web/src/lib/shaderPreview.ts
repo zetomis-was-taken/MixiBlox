@@ -7,9 +7,22 @@ import {
   type FrameBuffer,
 } from "@mixiblox/lua-runtime";
 import type { SegmentedFilterOption } from "../types/ui";
+import type { ShaderGridOption } from "../types/shader";
 import type { PreviewViewMode } from "../types/workspace";
 
 export const PREVIEW_FPS = 24;
+
+export const RULER_TICKS = [0, 8, 16, 24, 31] as const;
+
+export const SHADER_GRID_OPTIONS: readonly SegmentedFilterOption<ShaderGridOption>[] =
+  [
+    { value: "off", label: "OFF" },
+    { value: "16", label: "16×16" },
+    { value: "8", label: "8×8" },
+    { value: "4", label: "4×4" },
+    { value: "2", label: "2×2" },
+    { value: "1", label: "1×1" },
+  ];
 
 export const PREVIEW_VIEW_OPTIONS: readonly SegmentedFilterOption<PreviewViewMode>[] =
   [

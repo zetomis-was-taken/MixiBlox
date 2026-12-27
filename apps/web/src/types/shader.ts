@@ -115,14 +115,20 @@ export interface PixelHoverInfo extends CanvasHoverPosition {
   isMismatch?: boolean;
 }
 
+export type ShaderCanvasMode = "static" | "interactable";
+
+export type ShaderGridOption = "off" | "16" | "8" | "4" | "2" | "1";
+
 export interface ShaderCanvasProps {
   frame: FrameBuffer | null;
+  mode?: ShaderCanvasMode;
+  gridSize?: number | null;
+  showRulers?: boolean;
   label?: string;
   bare?: boolean;
   showDownload?: boolean;
   downloadFilename?: string;
   emptyLabel?: string;
-  inspectPixel?: boolean;
   inspectFrame?: FrameBuffer | null;
   compareFrame?: FrameBuffer | null;
   className?: string;

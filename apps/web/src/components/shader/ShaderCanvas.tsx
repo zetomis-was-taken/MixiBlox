@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { GRID_HEIGHT, GRID_WIDTH } from "@mixiblox/lua-runtime";
 import { cn } from "../../lib/cn";
 import {
@@ -7,22 +7,25 @@ import {
   getPixelHighlightStyle,
   getTooltipPositionStyle,
 } from "../../lib/pixelInspector";
-import { exportFramePng } from "../../lib/shaderPreview";
+import { RULER_TICKS, exportFramePng } from "../../lib/shaderPreview";
 import type { CanvasHoverPosition, ShaderCanvasProps } from "../../types/shader";
 import { Button } from "../ui";
 
 export function ShaderCanvas({
   frame,
+  mode = "static",
+  gridSize = null,
+  showRulers = false,
   label,
   bare = false,
   showDownload = false,
   downloadFilename = "mixiblox-shader.png",
   emptyLabel = "No frame",
-  inspectPixel = false,
   inspectFrame,
   compareFrame,
   className,
 }: ShaderCanvasProps) {
+  const isInteractable = mode === "interactable";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageDataRef = useRef<ImageData | null>(null);
   const [hoverPos, setHoverPos] = useState<CanvasHoverPosition | null>(null);
@@ -48,13 +51,22 @@ export function ShaderCanvas({
 
   const sourceFrame = frame ? (inspectFrame ?? frame) : null;
 
+  const gridLines = useMemo(() => {
+    if (!isInteractable || !gridSize || gridSize <= 0) return [];
+    const positions: number[] = [];
+    for (let i = gridSize; i < GRID_WIDTH; i += gridSize) {
+      positions.push(i);
+    }
+    return positions;
+  }, [isInteractable, gridSize]);
+
   const hoverInfo = useMemo(() => {
-    if (!inspectPixel || !hoverPos || !sourceFrame) return null;
+    if (!isInteractable || !hoverPos || !sourceFrame) return null;
     return buildPixelHoverInfo(hoverPos, sourceFrame, compareFrame);
-  }, [inspectPixel, hoverPos, sourceFrame, compareFrame]);
+  }, [isInteractable, hoverPos, sourceFrame, compareFrame]);
 
   const handleMouseMove = (event: MouseEvent<HTMLCanvasElement>) => {
-    if (!inspectPixel || !sourceFrame) return;
+    if (!isInteractable || !sourceFrame) return;
     const rect = event.currentTarget.getBoundingClientRect();
     setHoverPos(getCanvasHoverPosition(event.clientX, event.clientY, rect));
   };
@@ -81,14 +93,36 @@ export function ShaderCanvas({
         ref={canvasRef}
         width={GRID_WIDTH}
         height={GRID_HEIGHT}
-        onMouseMove={inspectPixel ? handleMouseMove : undefined}
-        onMouseLeave={inspectPixel ? handleMouseLeave : undefined}
+        onMouseMove={isInteractable ? handleMouseMove : undefined}
+        onMouseLeave={isInteractable ? handleMouseLeave : undefined}
         className={cn(
           "block w-full aspect-square",
-          inspectPixel && sourceFrame && "cursor-crosshair",
+          isInteractable && sourceFrame && "cursor-crosshair",
         )}
         style={{ imageRendering: "pixelated" }}
       />
+      {gridLines.map((pos) => (
+        <Fragment key={pos}>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 z-[5] w-px"
+            style={{
+              left: `${(pos / GRID_WIDTH) * 100}%`,
+              backgroundColor: "var(--vh-teal-bright)",
+              opacity: 0.65,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 z-[5] h-px"
+            style={{
+              top: `${(pos / GRID_HEIGHT) * 100}%`,
+              backgroundColor: "var(--vh-teal-bright)",
+              opacity: 0.65,
+            }}
+          />
+        </Fragment>
+      ))}
       {hoverInfo && (
         <>
           <div
@@ -151,8 +185,76 @@ export function ShaderCanvas({
     </div>
   );
 
+  const canvasContent = showRulers ? (
+    <div
+      className={cn(
+        "grid w-full grid-cols-[24px_1fr] grid-rows-[16px_1fr]",
+        !bare && "pt-2 pr-3 pb-2 pl-1",
+      )}
+    >
+      <div aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="relative h-4 select-none font-mono text-[10px] leading-none tabular-nums text-vh-ink-muted"
+      >
+        {RULER_TICKS.map((tick) => {
+          const isStart = tick === 0;
+          const isEnd = tick === GRID_WIDTH - 1;
+          return (
+            <span
+              key={tick}
+              className={cn(
+                "absolute bottom-1",
+                isStart && "left-0",
+                isEnd && "right-0",
+                !isStart && !isEnd && "-translate-x-1/2",
+              )}
+              style={
+                isStart || isEnd
+                  ? undefined
+                  : { left: `${((tick + 0.5) / GRID_WIDTH) * 100}%` }
+              }
+            >
+              {tick}
+            </span>
+          );
+        })}
+      </div>
+      <div
+        aria-hidden="true"
+        className="relative w-6 select-none font-mono text-[10px] leading-none tabular-nums text-vh-ink-muted"
+      >
+        {RULER_TICKS.map((tick) => {
+          const isStart = tick === 0;
+          const isEnd = tick === GRID_HEIGHT - 1;
+          return (
+            <span
+              key={tick}
+              className={cn(
+                "absolute right-1.5",
+                isStart && "top-0",
+                isEnd && "bottom-0",
+                !isStart && !isEnd && "-translate-y-1/2",
+              )}
+              style={
+                isStart || isEnd
+                  ? undefined
+                  : { top: `${((tick + 0.5) / GRID_HEIGHT) * 100}%` }
+              }
+            >
+              {tick}
+            </span>
+          );
+        })}
+      </div>
+      {viewport}
+    </div>
+  ) : (
+    viewport
+  );
+
   if (bare) {
-    return viewport;
+    return canvasContent;
   }
 
   return (
@@ -180,7 +282,7 @@ export function ShaderCanvas({
           )}
         </div>
       )}
-      {viewport}
+      {canvasContent}
     </div>
   );
 }

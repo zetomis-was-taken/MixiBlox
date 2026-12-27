@@ -1,3 +1,4 @@
+import type { FrameBuffer } from "@mixiblox/lua-runtime";
 import type {
   ChallengeSortBy,
   ChallengeSummary,
@@ -56,12 +57,12 @@ export interface ChallengesToolbarProps {
 export interface ChallengeCardProps {
   challenge: ChallengeSummary;
   isPassed: boolean;
-  artworkUrl?: string;
+  artworkFrame?: FrameBuffer;
 }
 
 export interface ChallengePosterArtProps {
   challenge: ChallengeSummary;
-  artworkUrl?: string;
+  artworkFrame?: FrameBuffer;
   size?: "poster" | "thumb";
   className?: string;
 }
