@@ -1,6 +1,7 @@
 import type { Submission, SubmissionDetail } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import { fetchSubmissionById } from "../lib/submissionMeta";
 import type { SubmissionDetailState } from "../types/submission";
 import { useSubmissionRealtime } from "./useSubmissionRealtime";
@@ -8,64 +9,41 @@ import { useSubmissionRealtime } from "./useSubmissionRealtime";
 export function useSubmissionDetail(
   id: string | undefined,
 ): SubmissionDetailState {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [submission, setSubmission] = useState<SubmissionDetail | null>(null);
-  const [requestId, setRequestId] = useState(0);
+  const queryClient = useQueryClient();
 
+  const query = useQuery({
+    queryKey: queryKeys.submissions.detail(id ?? ""),
+    queryFn: ({ signal }) => fetchSubmissionById(id!, signal),
+    enabled: Boolean(id),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
+
+  const { refetch } = query;
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
-
-  useEffect(() => {
-    if (!id) {
-      setSubmission(null);
-      setError("Submission ID is missing.");
-      setLoading(false);
-      return;
+    if (id) {
+      void refetch();
     }
+  }, [id, refetch]);
 
-    const submissionId = id;
-    const controller = new AbortController();
+  const handleRealtimeUpdate = useCallback(
+    (updated: Submission) => {
+      if (!id) return;
+      queryClient.setQueryData<SubmissionDetail>(
+        queryKeys.submissions.detail(id),
+        (prev) =>
+          prev && prev.id === updated.id
+            ? {
+                ...updated,
+                challengeTitle: prev.challengeTitle,
+                challengeSlug: prev.challengeSlug,
+              }
+            : prev,
+      );
+    },
+    [id, queryClient],
+  );
 
-    async function load() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const data = await fetchSubmissionById(submissionId, controller.signal);
-        if (controller.signal.aborted) return;
-
-        setSubmission(data);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load submission",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [id, requestId]);
-
-  const handleRealtimeUpdate = useCallback((updated: Submission) => {
-    setSubmission((prev) =>
-      prev && prev.id === updated.id
-        ? {
-            ...updated,
-            challengeTitle: prev.challengeTitle,
-            challengeSlug: prev.challengeSlug,
-          }
-        : prev,
-    );
-  }, []);
-
+  const submission = id ? (query.data ?? null) : null;
   const isPending = submission?.status === "PENDING";
 
   useSubmissionRealtime({
@@ -75,5 +53,18 @@ export function useSubmissionDetail(
     onUpdate: handleRealtimeUpdate,
   });
 
-  return { loading, error, submission, retry };
+  const error = !id
+    ? "Submission ID is missing."
+    : query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : "Failed to load submission"
+      : null;
+
+  return {
+    loading: Boolean(id) && query.isPending,
+    error,
+    submission,
+    retry,
+  };
 }

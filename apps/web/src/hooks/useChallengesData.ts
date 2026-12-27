@@ -2,8 +2,9 @@ import {
   ListChallengesResponseSchema,
   type ChallengeSummary,
 } from "@mixiblox/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api, isAbortError } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { api } from "../lib/api";
 import { fetchPassedSubmissions } from "../lib/challengeMeta";
 import {
   CHALLENGE_PAGE_LIMIT,
@@ -11,9 +12,11 @@ import {
   filterAndSortChallenges,
   hasClientFilters,
 } from "../lib/challengesData";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import type { ChallengeFilters, ChallengesDataState } from "../types/challenge";
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
+const EMPTY_ITEMS: ChallengeSummary[] = [];
 
 async function fetchAllChallenges(
   sortBy: ChallengeFilters["sortBy"],
@@ -53,134 +56,100 @@ export function useChallengesData(
   userId: string | undefined,
 ): ChallengesDataState {
   const isAuthenticated = Boolean(userId);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [items, setItems] = useState<ChallengeSummary[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalCatalogCount, setTotalCatalogCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [passedIds, setPassedIds] = useState<ReadonlySet<string>>(EMPTY_SET);
-  const [requestId, setRequestId] = useState(0);
-  const catalogCacheRef = useRef<{
-    key: string;
-    items: ChallengeSummary[];
-    total: number;
-    passedIds: ReadonlySet<string>;
-  } | null>(null);
-
-  const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
-
   const filtering = hasClientFilters(filters);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+  const listParams = {
+    page: filters.page,
+    limit: CHALLENGE_PAGE_LIMIT,
+    sortBy: filters.sortBy,
+    order: filters.order,
+  };
 
-    async function load() {
-      const cacheKey = `${userId ?? "anon"}:${requestId}:${filters.sortBy}:${filters.order}`;
+  const catalogQuery = useQuery({
+    queryKey: queryKeys.challenges.catalog(filters.sortBy, filters.order),
+    queryFn: ({ signal }) =>
+      fetchAllChallenges(filters.sortBy, filters.order, signal),
+    enabled: filtering,
+    staleTime: QUERY_STALE_TIME.STATIC,
+  });
 
-      if (filtering && catalogCacheRef.current?.key === cacheKey) {
-        const cached = catalogCacheRef.current;
-        const filtered = filterAndSortChallenges(
-          cached.items,
-          filters,
-          cached.passedIds,
-        );
-        const nextTotalPages = Math.ceil(
-          filtered.length / CHALLENGE_PAGE_LIMIT,
-        );
-        const clampedPage =
-          nextTotalPages > 0 ? Math.min(filters.page, nextTotalPages) : 1;
-        const start = (clampedPage - 1) * CHALLENGE_PAGE_LIMIT;
+  const listQuery = useQuery({
+    queryKey: queryKeys.challenges.list(listParams),
+    queryFn: ({ signal }) =>
+      api.get(
+        `/api/challenges?page=${listParams.page}&limit=${listParams.limit}&sortBy=${listParams.sortBy}&order=${listParams.order}`,
+        { schema: ListChallengesResponseSchema, signal },
+      ),
+    enabled: !filtering,
+    staleTime: QUERY_STALE_TIME.STATIC,
+  });
 
-        setPassedIds(cached.passedIds);
-        setTotalCatalogCount(cached.total);
-        setTotal(filtered.length);
-        setTotalPages(nextTotalPages);
-        setItems(filtered.slice(start, start + CHALLENGE_PAGE_LIMIT));
-        setError(null);
-        setLoading(false);
-        return;
+  const passedQuery = useQuery({
+    queryKey: queryKeys.submissions.passed(userId),
+    queryFn: ({ signal }) => fetchPassedSubmissions(signal),
+    enabled: isAuthenticated,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
+
+  const { refetch: refetchCatalog } = catalogQuery;
+  const { refetch: refetchList } = listQuery;
+  const { refetch: refetchPassed } = passedQuery;
+
+  const retry = useCallback(() => {
+    void (filtering ? refetchCatalog() : refetchList());
+    if (isAuthenticated) {
+      void refetchPassed();
+    }
+  }, [filtering, isAuthenticated, refetchCatalog, refetchList, refetchPassed]);
+
+  const passedIds = useMemo<ReadonlySet<string>>(() => {
+    if (!isAuthenticated || !passedQuery.data) return EMPTY_SET;
+    return new Set(passedQuery.data.map((sub) => sub.challengeId));
+  }, [isAuthenticated, passedQuery.data]);
+
+  const { items, total, totalCatalogCount, totalPages } = useMemo(() => {
+    if (filtering) {
+      if (!catalogQuery.data) {
+        return {
+          items: EMPTY_ITEMS,
+          total: 0,
+          totalCatalogCount: 0,
+          totalPages: 0,
+        };
       }
-
-      setLoading(true);
-      setError(null);
-
-      try {
-        const passedPromise = isAuthenticated
-          ? fetchPassedSubmissions(signal)
-          : Promise.resolve([]);
-
-        if (filtering) {
-          const [catalog, passedSubs] = await Promise.all([
-            fetchAllChallenges(filters.sortBy, filters.order, signal),
-            passedPromise,
-          ]);
-          if (signal.aborted) return;
-
-          const nextPassedIds = new Set(passedSubs.map((sub) => sub.challengeId));
-          catalogCacheRef.current = {
-            key: cacheKey,
-            items: catalog.items,
-            total: catalog.total,
-            passedIds: nextPassedIds,
-          };
-          const filtered = filterAndSortChallenges(
-            catalog.items,
-            filters,
-            nextPassedIds,
-          );
-          const nextTotalPages = Math.ceil(
-            filtered.length / CHALLENGE_PAGE_LIMIT,
-          );
-          const clampedPage =
-            nextTotalPages > 0 ? Math.min(filters.page, nextTotalPages) : 1;
-          const start = (clampedPage - 1) * CHALLENGE_PAGE_LIMIT;
-
-          setPassedIds(nextPassedIds);
-          setTotalCatalogCount(catalog.total);
-          setTotal(filtered.length);
-          setTotalPages(nextTotalPages);
-          setItems(filtered.slice(start, start + CHALLENGE_PAGE_LIMIT));
-          setLoading(false);
-          return;
-        }
-
-        const query = `page=${filters.page}&limit=${CHALLENGE_PAGE_LIMIT}&sortBy=${filters.sortBy}&order=${filters.order}`;
-        const [challengesRes, passedSubs] = await Promise.all([
-          api.get(`/api/challenges?${query}`, {
-            schema: ListChallengesResponseSchema,
-            signal,
-          }),
-          passedPromise,
-        ]);
-        if (signal.aborted) return;
-
-        setPassedIds(new Set(passedSubs.map((sub) => sub.challengeId)));
-        setTotalCatalogCount(challengesRes.total);
-        setTotal(challengesRes.total);
-        setTotalPages(challengesRes.totalPages);
-        setItems(challengesRes.items);
-        setLoading(false);
-      } catch (err) {
-        if (signal.aborted || isAbortError(err)) {
-          return;
-        }
-        setError(
-          err instanceof Error ? err.message : "Failed to load challenges",
-        );
-        setLoading(false);
-      }
+      const filtered = filterAndSortChallenges(
+        catalogQuery.data.items,
+        filters,
+        passedIds,
+      );
+      const nextTotalPages = Math.ceil(filtered.length / CHALLENGE_PAGE_LIMIT);
+      const clampedPage =
+        nextTotalPages > 0 ? Math.min(filters.page, nextTotalPages) : 1;
+      const start = (clampedPage - 1) * CHALLENGE_PAGE_LIMIT;
+      return {
+        items: filtered.slice(start, start + CHALLENGE_PAGE_LIMIT),
+        total: filtered.length,
+        totalCatalogCount: catalogQuery.data.total,
+        totalPages: nextTotalPages,
+      };
     }
 
-    void load();
-
-    return () => {
-      controller.abort();
+    if (!listQuery.data) {
+      return {
+        items: EMPTY_ITEMS,
+        total: 0,
+        totalCatalogCount: 0,
+        totalPages: 0,
+      };
+    }
+    return {
+      items: listQuery.data.items,
+      total: listQuery.data.total,
+      totalCatalogCount: listQuery.data.total,
+      totalPages: listQuery.data.totalPages,
     };
   }, [
+    catalogQuery.data,
     filtering,
     filters.difficulty,
     filters.mode,
@@ -189,11 +158,20 @@ export function useChallengesData(
     filters.q,
     filters.sortBy,
     filters.status,
-    isAuthenticated,
-    requestId,
-    userId,
+    listQuery.data,
+    passedIds,
   ]);
 
+  const activeQuery = filtering ? catalogQuery : listQuery;
+  const loading =
+    activeQuery.isPending || (isAuthenticated && passedQuery.isPending);
+  const queryError =
+    activeQuery.error ?? (isAuthenticated ? passedQuery.error : null);
+  const error = queryError
+    ? queryError instanceof Error
+      ? queryError.message
+      : "Failed to load challenges"
+    : null;
   const effectivePage = totalPages > 0 ? Math.min(filters.page, totalPages) : 1;
 
   return {

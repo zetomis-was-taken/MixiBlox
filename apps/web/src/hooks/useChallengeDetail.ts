@@ -1,53 +1,42 @@
-import type { ChallengeDetail } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { fetchChallengeDetail } from "../lib/challengeMeta";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import type { ChallengeDetailState } from "../types/workspace";
 
-export function useChallengeDetail(slug: string | undefined): ChallengeDetailState {
-  const [loading, setLoading] = useState(Boolean(slug));
-  const [error, setError] = useState<string | null>(null);
-  const [challenge, setChallenge] = useState<ChallengeDetail | null>(null);
-  const [requestId, setRequestId] = useState(0);
+export function useChallengeDetail(
+  slug: string | undefined,
+): ChallengeDetailState {
+  const { data, error, isPending, refetch } = useQuery({
+    queryKey: queryKeys.challenges.detail(slug ?? ""),
+    queryFn: ({ signal }) => fetchChallengeDetail(slug!, signal),
+    enabled: Boolean(slug),
+    staleTime: QUERY_STALE_TIME.STATIC,
+  });
 
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
-
-  useEffect(() => {
-    if (!slug) {
-      setChallenge(null);
-      setError("Challenge slug is missing.");
-      setLoading(false);
-      return;
+    if (slug) {
+      void refetch();
     }
+  }, [refetch, slug]);
 
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await fetchChallengeDetail(slug!, controller.signal);
-        if (controller.signal.aborted) return;
-        setChallenge(result);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setChallenge(null);
-        setError(
-          err instanceof Error ? err.message : "Failed to load challenge",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
+  if (!slug) {
+    return {
+      loading: false,
+      error: "Challenge slug is missing.",
+      challenge: null,
+      retry,
     };
-  }, [slug, requestId]);
+  }
 
-  return { loading, error, challenge, retry };
+  return {
+    loading: isPending,
+    error: error
+      ? error instanceof Error
+        ? error.message
+        : "Failed to load challenge"
+      : null,
+    challenge: data ?? null,
+    retry,
+  };
 }

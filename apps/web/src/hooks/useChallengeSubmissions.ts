@@ -1,6 +1,7 @@
 import type { ListSubmissionsResponse, Submission } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import { listSubmissions } from "../lib/submissionMeta";
 import type { ChallengeSubmissionsState } from "../types/workspace";
 import { useSubmissionRealtime } from "./useSubmissionRealtime";
@@ -8,13 +9,10 @@ import { useSubmissionRealtime } from "./useSubmissionRealtime";
 export function useChallengeSubmissions(
   challengeId: string,
   userId: string | undefined,
-  refreshKey = 0,
+  _refreshKey = 0,
 ): ChallengeSubmissionsState {
+  const queryClient = useQueryClient();
   const [pageState, setPageState] = useState({ challengeId, page: 1 });
-  const [data, setData] = useState<ListSubmissionsResponse | null>(null);
-  const [loading, setLoading] = useState(Boolean(userId));
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
 
   const page = pageState.challengeId === challengeId ? pageState.page : 1;
 
@@ -25,17 +23,57 @@ export function useChallengeSubmissions(
     [challengeId],
   );
 
+  const queryKey = useMemo(
+    () => queryKeys.submissions.byChallenge(challengeId, userId, page),
+    [challengeId, userId, page],
+  );
+
+  const query = useQuery({
+    queryKey,
+    queryFn: ({ signal }) =>
+      listSubmissions({ challengeId, limit: 10, page }, signal),
+    enabled: Boolean(userId),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
+
+  const { refetch } = query;
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
+    void refetch();
+  }, [refetch]);
 
   const handleRealtimeUpdate = useCallback(
-    (submission: Submission) => {
-      if (submission.challengeId === challengeId) {
-        setRequestId((prev) => prev + 1);
+    (updated: Submission) => {
+      if (updated.challengeId !== challengeId) return;
+      let shouldInvalidate = false;
+      queryClient.setQueryData<ListSubmissionsResponse>(queryKey, (prev) => {
+        if (!prev) return prev;
+        let found = false;
+        const nextItems = prev.items.map((item) => {
+          if (item.id !== updated.id) return item;
+          found = true;
+          return {
+            ...item,
+            codeLength: updated.codeLength,
+            status: updated.status,
+            matchPercent: updated.matchPercent,
+            executionMs: updated.executionMs,
+            errorMessage: updated.errorMessage,
+            createdAt: updated.createdAt,
+          };
+        });
+        if (!found) {
+          shouldInvalidate = true;
+          return prev;
+        }
+        return { ...prev, items: nextItems };
+      });
+      if (shouldInvalidate) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.submissions.byChallenge(challengeId, userId),
+        });
       }
     },
-    [challengeId],
+    [challengeId, queryClient, queryKey, userId],
   );
 
   useSubmissionRealtime({
@@ -44,42 +82,19 @@ export function useChallengeSubmissions(
     onUpdate: handleRealtimeUpdate,
   });
 
-  useEffect(() => {
-    if (!userId) {
-      setData(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+  const error =
+    userId && query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : "Failed to load submissions"
+      : null;
 
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await listSubmissions(
-          { challengeId, limit: 10, page },
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
-        setData(result);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load submissions",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [userId, challengeId, page, refreshKey, requestId]);
-
-  return { loading, error, data, page, setPage, retry };
+  return {
+    loading: Boolean(userId) && query.isPending,
+    error,
+    data: userId ? (query.data ?? null) : null,
+    page,
+    setPage,
+    retry,
+  };
 }

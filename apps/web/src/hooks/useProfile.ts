@@ -1,58 +1,49 @@
 import type { Profile } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { fetchMyProfile } from "../lib/profileValidation";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import { supabase } from "../lib/supabase";
 import type { UseProfileResult } from "../types/profile";
+import { useAuth } from "./useAuth";
 
 export function useProfile(): UseProfileResult {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
+  const query = useQuery({
+    queryKey: queryKeys.profile.me(user?.id),
+    queryFn: ({ signal }) => fetchMyProfile(signal),
+    enabled: Boolean(user?.id),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
+
+  const { refetch } = query;
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
+    void refetch();
+  }, [refetch]);
+
+  const setProfile = useCallback(
+    (profile: Profile) => {
+      queryClient.setQueryData<Profile>(queryKeys.profile.me(user?.id), profile);
+    },
+    [queryClient, user?.id],
+  );
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const data = await fetchMyProfile(signal);
-        if (signal.aborted) return;
-        setProfile(data);
-        setLoading(false);
-      } catch (err) {
-        if (signal.aborted || isAbortError(err)) {
-          return;
-        }
-        setError(
-          err instanceof Error ? err.message : "Failed to load profile",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [requestId]);
+  const error =
+    user?.id && query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : "Failed to load profile"
+      : null;
 
   return {
-    profile,
-    loading,
+    profile: user?.id ? (query.data ?? null) : null,
+    loading: Boolean(user?.id) && query.isPending,
     error,
     retry,
     setProfile,

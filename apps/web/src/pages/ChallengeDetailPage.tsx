@@ -1,5 +1,6 @@
 import { Tabs } from "@base-ui/react/tabs";
 import type { Submission } from "@mixiblox/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
@@ -43,6 +44,7 @@ import {
 } from "../lib/leaderboardData";
 import { isSourceTooLarge } from "../lib/luaWorkerProtocol";
 import { computeFrameDiff } from "../lib/pixelDiff";
+import { queryKeys } from "../lib/queryClient";
 import {
   PREVIEW_FPS,
   PREVIEW_VIEW_OPTIONS,
@@ -62,6 +64,7 @@ import type {
 function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const { user } = useAuth();
   const location = useLocation();
+  const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("preview");
   const [previewMode, setPreviewMode] = useState<PreviewViewMode>("output");
@@ -73,8 +76,6 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [activeSubmission, setActiveSubmission] =
     useState<GradingBannerSubmission | null>(null);
-  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
-  const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0);
 
   const insertRef = useRef<((text: string) => void) | null>(null);
   const lastTerminalIdRef = useRef<string | null>(null);
@@ -130,26 +131,33 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     return computeFrameDiff(userRunner.state.frame, referenceFrame);
   }, [userRunner.state.frame, referenceFrame]);
 
-  const handleRealtimeUpdate = useCallback((updated: Submission) => {
-    setActiveSubmission({
-      id: updated.id,
-      status: updated.status,
-      matchPercent: updated.matchPercent,
-      executionMs: updated.executionMs,
-      errorMessage: updated.errorMessage,
-    });
+  const handleRealtimeUpdate = useCallback(
+    (updated: Submission) => {
+      setActiveSubmission({
+        id: updated.id,
+        status: updated.status,
+        matchPercent: updated.matchPercent,
+        executionMs: updated.executionMs,
+        errorMessage: updated.errorMessage,
+      });
 
-    if (
-      updated.status !== "PENDING" &&
-      lastTerminalIdRef.current !== updated.id
-    ) {
-      lastTerminalIdRef.current = updated.id;
-      setSubmissionsRefreshKey((k) => k + 1);
-      if (updated.status === "PASSED") {
-        setLeaderboardRefreshKey((k) => k + 1);
+      if (
+        updated.status !== "PENDING" &&
+        lastTerminalIdRef.current !== updated.id
+      ) {
+        lastTerminalIdRef.current = updated.id;
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.submissions.all,
+        });
+        if (updated.status === "PASSED") {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.leaderboard.byChallenge(challenge.slug),
+          });
+        }
       }
-    }
-  }, []);
+    },
+    [challenge.slug, queryClient],
+  );
 
   useSubmissionRealtime({
     submissionId: activeSubmission?.id ?? null,
@@ -205,7 +213,9 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
         executionMs: null,
         errorMessage: null,
       });
-      setSubmissionsRefreshKey((k) => k + 1);
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.submissions.all,
+      });
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit solution",
@@ -213,7 +223,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     } finally {
       setSubmitting(false);
     }
-  }, [user, submitting, code, codeEmpty, codeTooLarge, challenge.id]);
+  }, [user, submitting, code, codeEmpty, codeTooLarge, challenge.id, queryClient]);
 
   const activeFrame =
     previewMode === "reference"
@@ -466,17 +476,11 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
       </Tabs.Panel>
 
       <Tabs.Panel value="leaderboard">
-        <ChallengeLeaderboard
-          slug={challenge.slug}
-          refreshKey={leaderboardRefreshKey}
-        />
+        <ChallengeLeaderboard slug={challenge.slug} />
       </Tabs.Panel>
 
       <Tabs.Panel value="submissions">
-        <ChallengeSubmissionsList
-          challengeId={challenge.id}
-          refreshKey={submissionsRefreshKey}
-        />
+        <ChallengeSubmissionsList challengeId={challenge.id} />
       </Tabs.Panel>
     </Tabs.Root>
   );

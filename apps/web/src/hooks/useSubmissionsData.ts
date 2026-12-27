@@ -1,6 +1,11 @@
-import { MAX_PAGE_LIMIT, type Submission, type SubmissionSummary } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import {
+  MAX_PAGE_LIMIT,
+  type ListSubmissionsResponse,
+  type Submission,
+} from "@mixiblox/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import { listSubmissions } from "../lib/submissionMeta";
 import type {
   SubmissionFilters,
@@ -13,84 +18,70 @@ export function useSubmissionsData(
   filters: SubmissionFilters,
 ): SubmissionsDataState {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [items, setItems] = useState<SubmissionSummary[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [requestId, setRequestId] = useState(0);
+  const queryClient = useQueryClient();
 
+  const params = useMemo(
+    () => ({
+      page: filters.page,
+      limit: MAX_PAGE_LIMIT,
+      challengeId: filters.challengeId.trim() || undefined,
+      status: filters.status === "all" ? undefined : filters.status,
+      sortBy: filters.sortBy,
+      order: filters.order,
+    }),
+    [
+      filters.challengeId,
+      filters.order,
+      filters.page,
+      filters.sortBy,
+      filters.status,
+    ],
+  );
+
+  const queryKey = useMemo(() => queryKeys.submissions.list(params), [params]);
+
+  const query = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => listSubmissions(params, signal),
+    enabled: Boolean(user?.id),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
+
+  const { refetch } = query;
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
+    void refetch();
+  }, [refetch]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const res = await listSubmissions(
-          {
-            page: filters.page,
-            limit: MAX_PAGE_LIMIT,
-            challengeId: filters.challengeId.trim() || undefined,
-            status: filters.status === "all" ? undefined : filters.status,
-            sortBy: filters.sortBy,
-            order: filters.order,
-          },
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
-
-        setItems(res.items);
-        setTotal(res.total);
-        setTotalPages(res.totalPages);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load submissions",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [
-    filters.challengeId,
-    filters.order,
-    filters.page,
-    filters.sortBy,
-    filters.status,
-    requestId,
-  ]);
-
+  const items = query.data?.items ?? [];
+  const total = query.data?.total ?? 0;
+  const totalPages = query.data?.totalPages ?? 0;
   const hasPending = items.some((item) => item.status === "PENDING");
 
-  const handleRealtimeUpdate = useCallback((updated: Submission) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === updated.id
+  const handleRealtimeUpdate = useCallback(
+    (updated: Submission) => {
+      queryClient.setQueryData<ListSubmissionsResponse>(queryKey, (prev) =>
+        prev
           ? {
-              ...item,
-              codeLength: updated.codeLength,
-              status: updated.status,
-              matchPercent: updated.matchPercent,
-              executionMs: updated.executionMs,
-              errorMessage: updated.errorMessage,
-              createdAt: updated.createdAt,
+              ...prev,
+              items: prev.items.map((item) =>
+                item.id === updated.id
+                  ? {
+                      ...item,
+                      codeLength: updated.codeLength,
+                      status: updated.status,
+                      matchPercent: updated.matchPercent,
+                      executionMs: updated.executionMs,
+                      errorMessage: updated.errorMessage,
+                      createdAt: updated.createdAt,
+                    }
+                  : item,
+              ),
             }
-          : item,
-      ),
-    );
-  }, []);
+          : prev,
+      );
+    },
+    [queryClient, queryKey],
+  );
 
   useSubmissionRealtime({
     userId: user?.id,
@@ -99,9 +90,15 @@ export function useSubmissionsData(
   });
 
   const effectivePage = totalPages > 0 ? Math.min(filters.page, totalPages) : 1;
+  const error =
+    user?.id && query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : "Failed to load submissions"
+      : null;
 
   return {
-    loading,
+    loading: Boolean(user?.id) && query.isPending,
     error,
     items,
     total,

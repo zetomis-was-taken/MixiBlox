@@ -1,28 +1,31 @@
 import {
   MAX_PAGE_LIMIT,
-  type LeaderboardResponse,
   type LeaderboardSortBy,
   type SortOrder,
 } from "@mixiblox/shared";
-import { useCallback, useEffect, useState } from "react";
-import { isAbortError } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
 import { getNextSortOrder } from "../lib/challengesData";
 import { fetchChallengeLeaderboard } from "../lib/leaderboardData";
+import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import type { LeaderboardState } from "../types/workspace";
 
 export function useLeaderboard(
   slug: string,
-  refreshKey = 0,
+  _refreshKey = 0,
 ): LeaderboardState {
   const [sortBy, setSortByState] = useState<LeaderboardSortBy>("codeLength");
   const [order, setOrder] = useState<SortOrder>("asc");
   const [pageState, setPageState] = useState({ slug, page: 1 });
-  const [data, setData] = useState<LeaderboardResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
 
   const page = pageState.slug === slug ? pageState.page : 1;
+  const params = { page, limit: MAX_PAGE_LIMIT, sortBy, order };
+
+  const { data, error, isPending, refetch } = useQuery({
+    queryKey: queryKeys.leaderboard.byChallenge(slug, params),
+    queryFn: ({ signal }) => fetchChallengeLeaderboard(slug, params, signal),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+  });
 
   const setPage = useCallback(
     (nextPage: number) => {
@@ -45,44 +48,17 @@ export function useLeaderboard(
   }, [slug]);
 
   const retry = useCallback(() => {
-    setRequestId((prev) => prev + 1);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await fetchChallengeLeaderboard(
-          slug,
-          { page, limit: MAX_PAGE_LIMIT, sortBy, order },
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
-        setData(result);
-        setLoading(false);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load leaderboard",
-        );
-        setLoading(false);
-      }
-    }
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [slug, sortBy, order, page, refreshKey, requestId]);
+    void refetch();
+  }, [refetch]);
 
   return {
-    loading,
-    error,
-    data,
+    loading: isPending,
+    error: error
+      ? error instanceof Error
+        ? error.message
+        : "Failed to load leaderboard"
+      : null,
+    data: data ?? null,
     sortBy,
     order,
     page,
