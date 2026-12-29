@@ -3,10 +3,13 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { validateEnv } from "./src/lib/env.ts";
 
+const WASMOON_NODE_BUILTINS = ["module", "url"];
+
 export default defineConfig({
   build: {
     assetsInlineLimit: 0,
     rolldownOptions: {
+      external: WASMOON_NODE_BUILTINS,
       output: {
         codeSplitting: {
           groups: [
@@ -21,6 +24,11 @@ export default defineConfig({
           ],
         },
       },
+    },
+  },
+  worker: {
+    rolldownOptions: {
+      external: WASMOON_NODE_BUILTINS,
     },
   },
   plugins: [
