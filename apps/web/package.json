@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "pnpm --filter @mixiblox/shared --filter @mixiblox/lua-runtime build && vite build"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
