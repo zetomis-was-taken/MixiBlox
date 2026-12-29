@@ -99,4 +99,32 @@ describe("verifyQstashSignature middleware", () => {
       upstashRegion: "us-east-1",
     });
   });
+
+  it("preserves a subpath configured in JUDGE_PUBLIC_URL", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.JUDGE_PUBLIC_URL = "https://judge.example.com/worker/";
+
+    let received: unknown;
+    mock.method(qstashReceiver, "verify", async (args: unknown) => {
+      received = args;
+      return true;
+    });
+
+    const res = await createTestApp().request("/grade", {
+      method: "POST",
+      headers: {
+        "upstash-signature": "valid-sig",
+        "upstash-region": "us-east-1",
+      },
+      body: '{"submissionId":"123"}',
+    });
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(received, {
+      signature: "valid-sig",
+      body: '{"submissionId":"123"}',
+      url: "https://judge.example.com/worker/grade",
+      upstashRegion: "us-east-1",
+    });
+  });
 });

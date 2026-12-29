@@ -19,6 +19,13 @@ if (process.env.NODE_ENV !== "development") {
 const { app } = await import("./app.js");
 const port = Number(process.env.PORT) || 4001;
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Judge worker listening on http://localhost:${info.port}`);
+const server = serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`Judge worker listening on port ${info.port}`);
 });
+
+const shutdown = () => {
+  server.close(() => process.exit(0));
+};
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

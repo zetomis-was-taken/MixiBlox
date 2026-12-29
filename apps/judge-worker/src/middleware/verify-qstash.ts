@@ -26,7 +26,7 @@ export const verifyQstashSignature = createMiddleware(async (c, next) => {
   }
 
   const body = await c.req.raw.clone().text();
-  const url = new URL(c.req.path, publicUrl).toString();
+  const url = `${publicUrl.replace(/\/+$/, "")}${c.req.path}`;
 
   try {
     await qstashReceiver.verify({
