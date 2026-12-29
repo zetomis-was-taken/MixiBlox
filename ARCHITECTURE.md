@@ -24,7 +24,7 @@ MixiBlox is an interactive web platform for learning **Fragment Shader** concept
        | (WebSocket) v                          v
        |     +-------+---------+   +------------+---------------+
        |     |  Supabase Auth  |   |  Core API (Hono)           |
-       |     +-----------------+   |  CF Workers / Vercel       |
+       |     +-----------------+   |  Node.js + Docker          |
        |                           +------+---------------+-----+
        |                                  |               |
        |                       Read/Write |               | 1. Enqueue Job
@@ -50,7 +50,7 @@ MixiBlox is an interactive web platform for learning **Fragment Shader** concept
 | Component | Technology | Free Hosting (No Card) | Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | React, Vite, TypeScript, CodeMirror 6, `wasmoon` | Cloudflare Pages / Vercel | Code editor, 32x32 pixelated `<canvas>`, Web Worker running the 32x32 loop inside Lua WASM (returns one 4 KB RGBA buffer per frame). |
-| **Core API** | Node.js / TypeScript (Hono) | Cloudflare Workers / Vercel Functions | Stateless Supabase JWT verification, challenge and leaderboard APIs, submission creation (`PENDING`), and job publishing to QStash. |
+| **Core API** | Node.js / TypeScript (Hono, `@hono/node-server`) | Node.js 22 Docker (Render / Fly / Railway) | Stateless Supabase JWT verification, challenge and leaderboard APIs, submission creation (`PENDING`), and job publishing to QStash. |
 | **Message Queue** | Serverless HTTP Queue | Upstash QStash | Asynchronous job queue with retries, dead-letter queue, and cryptographic request signing between Core API and Judge Worker. |
 | **Judge Worker** | Node.js, `wasmoon`, Docker | Render / Hugging Face Spaces | Isolated Docker container that executes untrusted Lua code across test keyframes, compares pixel outputs, and updates highscores. |
 | **Auth / DB / Realtime** | PostgreSQL, Auth, Realtime | Supabase | User authentication (OAuth / Email), primary relational storage, and WebSocket push notifications when submission rows change. |
