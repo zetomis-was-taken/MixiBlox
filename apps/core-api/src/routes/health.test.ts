@@ -2,20 +2,23 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { createQueryMock, setFetchHandler } from "../test-utils.js";
 import { app } from "../app.js";
+import { REQUIRED_PROD_ENV_VARS } from "../lib/env.js";
 import { supabase } from "../lib/supabase.js";
 
 const origNodeEnv = process.env.NODE_ENV;
-const origQstashUrl = process.env.QSTASH_URL;
-const origQstashToken = process.env.QSTASH_TOKEN;
+const origProdEnv = Object.fromEntries(
+  REQUIRED_PROD_ENV_VARS.map((key) => [key, process.env[key]]),
+);
 
 afterEach(() => {
   mock.restoreAll();
   setFetchHandler(null);
   process.env.NODE_ENV = origNodeEnv;
-  if (origQstashUrl === undefined) delete process.env.QSTASH_URL;
-  else process.env.QSTASH_URL = origQstashUrl;
-  if (origQstashToken === undefined) delete process.env.QSTASH_TOKEN;
-  else process.env.QSTASH_TOKEN = origQstashToken;
+  for (const key of REQUIRED_PROD_ENV_VARS) {
+    const orig = origProdEnv[key];
+    if (orig === undefined) delete process.env[key];
+    else process.env[key] = orig;
+  }
 });
 
 describe("Health routes", () => {
@@ -62,8 +65,15 @@ describe("Health routes", () => {
 
   it("GET /health/ready checks QStash in production", async () => {
     process.env.NODE_ENV = "production";
+    process.env.SUPABASE_URL = "https://supabase.example.com";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
+    process.env.CORS_ORIGINS = "https://web.example.com";
     process.env.QSTASH_URL = "https://qstash.example.com";
     process.env.QSTASH_TOKEN = "secret";
+    process.env.QSTASH_CURRENT_SIGNING_KEY = "sig-current";
+    process.env.QSTASH_NEXT_SIGNING_KEY = "sig-next";
+    process.env.CORE_API_PUBLIC_URL = "https://api.example.com";
+    process.env.JUDGE_WORKER_URL = "https://judge.example.com";
     mock.method(supabase, "from", () => createQueryMock({ error: null }));
     setFetchHandler(async () => new Response("{}", { status: 200 }));
 

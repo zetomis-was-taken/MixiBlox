@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { getMissingRequiredEnvVars, isDevelopment } from "../lib/env.js";
 import { checkQstash, checkSupabase } from "../lib/health.js";
 
 export const healthRoute = new Hono();
@@ -22,6 +23,12 @@ healthRoute.get("/ready", async (c) => {
   ]);
 
   const errors: string[] = [];
+  if (!isDevelopment()) {
+    const missingEnv = getMissingRequiredEnvVars();
+    if (missingEnv.length > 0) {
+      errors.push(`env: Missing ${missingEnv.join(", ")}`);
+    }
+  }
   if (supabaseCheck.status === "disconnected") {
     errors.push(`supabase: ${supabaseCheck.message}`);
   }
