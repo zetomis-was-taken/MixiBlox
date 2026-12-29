@@ -1,5 +1,5 @@
 import { MixiLuaFactory, type MixiLuaEngine } from "@mixiblox/lua-runtime";
-import wasmUri from "../../../../packages/lua-runtime/node_modules/wasmoon/dist/glue.wasm?url";
+import wasmUri from "@mixiblox/lua-runtime/glue.wasm?url";
 import type { LuaWorkerRequest, LuaWorkerResponse } from "../types/shader";
 
 const workerScope = self as unknown as {
