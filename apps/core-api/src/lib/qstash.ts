@@ -13,7 +13,7 @@ export function getGradeFailureCallbackUrl(): string {
   if (!publicUrl) {
     throw new Error("Missing CORE_API_PUBLIC_URL");
   }
-  return new URL(GRADE_FAILURE_WEBHOOK_PATH, publicUrl).toString();
+  return `${publicUrl.replace(/\/+$/, "")}${GRADE_FAILURE_WEBHOOK_PATH}`;
 }
 
 export function parseGradeFailureSubmissionId(body: unknown): string | null {

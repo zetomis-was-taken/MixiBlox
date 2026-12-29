@@ -35,6 +35,7 @@ export async function checkQstash(): Promise<DependencyCheck> {
   try {
     const res = await fetch(`${url.replace(/\/$/, "")}/v2/keys`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!res.ok) {

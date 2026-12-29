@@ -8,6 +8,18 @@ const { app } = await import("./app.js");
 
 const port = Number(process.env.PORT) || 4000;
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Core API listening on http://localhost:${info.port}`);
+const server = serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`Core API listening on port ${info.port}`);
 });
+
+let shuttingDown = false;
+function shutdown(): void {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+  server.close(() => process.exit(0));
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
