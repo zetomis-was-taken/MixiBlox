@@ -68,7 +68,7 @@ async function main() {
   }
 
   const rowPattern =
-    /(    '([^']+)',\r?\n    '[^']+',\r?\n    '[^']+',\r?\n    \d+,\r?\n    (true|false),\r?\n    \$lua\$([\s\S]*?)\$lua\$,\r?\n    '[^']*'::jsonb,\r?\n)(?:    '[^']*'::jsonb,\r?\n)?(    \d+\r?\n  \))/g;
+    /(    '([^']+)',\r?\n    '[^']+',\r?\n    '[^']+',\r?\n    \d+,\r?\n    (true|false),\r?\n    \$lua\$([\s\S]*?)\$lua\$,\r?\n    '[^']*'::jsonb,\r?\n)(?:    '[^']*'::jsonb,\r?\n(    '[^']*'::jsonb,\r?\n)?)?(    \d+\r?\n  \))/g;
 
   const matches = [...output.matchAll(rowPattern)];
   if (matches.length === 0) {
@@ -92,7 +92,7 @@ async function main() {
     replacements.push({
       start: match.index!,
       end: match.index! + match[0].length,
-      text: `${match[1]}    '${json}'::jsonb,${eol}${match[5]}`,
+      text: `${match[1]}    '${json}'::jsonb,${eol}${match[5] ?? ""}${match[6]}`,
     });
   }
 
