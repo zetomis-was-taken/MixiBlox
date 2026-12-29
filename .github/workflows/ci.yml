@@ -22,15 +22,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm typecheck
-
       - name: Build
         run: pnpm build
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
           VITE_API_URL: https://api.example.com
+
+      - name: Typecheck
+        run: pnpm typecheck
 
       - name: Test
         run: pnpm -r --if-present test
