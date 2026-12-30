@@ -93,7 +93,7 @@ export function DocsToc({ items }: DocsTocProps) {
                       href={`#${item.id}`}
                       onClick={() => setActiveId(item.id)}
                       className={cn(
-                        "-ml-px block border-l-2 py-1 pr-2 text-xs leading-snug transition-colors duration-100 ease-vh",
+                        "-ml-px flex min-h-9 items-center border-l-2 py-1 pr-2 text-xs leading-snug transition-colors duration-100 ease-vh",
                         item.level === 3 ? "pl-5" : "pl-3",
                         isActive
                           ? "border-vh-teal font-medium text-vh-teal-text"

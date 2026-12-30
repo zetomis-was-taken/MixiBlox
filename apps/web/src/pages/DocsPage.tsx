@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { DocsBlockRenderer } from "../components/docs/DocsBlockRenderer";
 import { DocsToc } from "../components/docs/DocsToc";
+import { Heading } from "../components/ui";
 import { useClipboard } from "../hooks/useClipboard";
 import { buttonClassName } from "../lib/buttonStyles";
 import { getDocsPage } from "../lib/docsContent";
@@ -58,9 +59,9 @@ export function DocsPage() {
         <div className="font-mono text-xs text-vh-ink-muted tabular-nums">
           404 · DOCS
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-vh-ink">
+        <Heading as="h1" variant="display">
           Page not found
-        </h1>
+        </Heading>
         <p className="text-[15px] leading-7 text-vh-ink-secondary">
           No documentation page exists for{" "}
           <code className="border border-vh-border bg-vh-surface px-1.5 py-0.5 font-mono text-xs text-vh-ink">
@@ -98,13 +99,13 @@ export function DocsPage() {
 
           <header className="mb-8 border-b border-vh-border pb-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <h1 className="text-3xl font-semibold tracking-tight text-vh-ink sm:text-4xl">
+              <Heading as="h1" variant="display">
                 {page.title}
-              </h1>
+              </Heading>
               <button
                 type="button"
                 onClick={handleCopyPage}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 border border-vh-border bg-vh-surface px-2.5 font-hud text-[11px] font-bold tracking-[0.06em] uppercase text-vh-ink-secondary transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:text-vh-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 border border-vh-border bg-vh-surface px-2.5 font-hud text-[11px] font-bold tracking-[0.06em] uppercase text-vh-ink-secondary transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:text-vh-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
               >
                 {copied ? (
                   <>

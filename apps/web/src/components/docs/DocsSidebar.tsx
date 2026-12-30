@@ -56,7 +56,7 @@ export function DocsSidebar({ activeSlug, onNavigate }: DocsSidebarProps) {
                 type="button"
                 onClick={() => toggleSection(section.id)}
                 aria-expanded={!isCollapsed}
-                className="flex cursor-pointer items-center justify-between px-2 py-1 text-left font-hud text-[11px] font-bold tracking-[0.08em] uppercase text-vh-ink transition-colors duration-100 ease-vh hover:text-vh-teal-text"
+                className="flex min-h-9 cursor-pointer items-center justify-between px-2 py-1 text-left font-hud text-[11px] font-bold tracking-[0.08em] uppercase text-vh-ink transition-colors duration-100 ease-vh hover:text-vh-teal-text"
               >
                 <span>{section.title}</span>
                 {isCollapsed ? (
@@ -77,7 +77,7 @@ export function DocsSidebar({ activeSlug, onNavigate }: DocsSidebarProps) {
                           onClick={onNavigate}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
-                            "-ml-px block border-l-2 py-1.5 pl-3 pr-2 text-sm leading-snug transition-colors duration-100 ease-vh",
+                            "-ml-px flex min-h-9 items-center border-l-2 py-1.5 pl-3 pr-2 text-sm leading-snug transition-colors duration-100 ease-vh",
                             "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-vh-teal",
                             isActive
                               ? "border-vh-teal bg-vh-teal-tint font-medium text-vh-teal-text"

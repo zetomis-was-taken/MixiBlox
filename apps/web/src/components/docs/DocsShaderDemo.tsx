@@ -104,7 +104,7 @@ function DemoHeader({
           variant="primary"
           disabled={isLoading}
           onClick={onRun}
-          className="min-h-8 px-2.5 text-[10px]"
+          className="min-h-9 px-2.5 text-[10px]"
         >
           <Play className="h-3 w-3" aria-hidden="true" />
           {isLoading ? "Loading" : "Run"}
@@ -113,7 +113,7 @@ function DemoHeader({
           size="sm"
           variant="ghost"
           onClick={onReset}
-          className="min-h-8 px-2 text-[10px]"
+          className="min-h-9 px-2.5 text-[10px]"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Reset
@@ -123,7 +123,7 @@ function DemoHeader({
           variant="ghost"
           onClick={onCopy}
           aria-label="Copy shader code"
-          className="min-h-8 px-2 text-[10px]"
+          className="min-h-9 px-2.5 text-[10px]"
         >
           {copied ? (
             <>
@@ -148,7 +148,7 @@ function DemoHeader({
           className={buttonClassName({
             variant: "secondary",
             size: "sm",
-            className: "min-h-8 px-2.5 text-[10px]",
+            className: "min-h-9 px-2.5 text-[10px]",
           })}
         >
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

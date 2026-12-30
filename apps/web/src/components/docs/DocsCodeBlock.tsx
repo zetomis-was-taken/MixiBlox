@@ -65,7 +65,7 @@ export function DocsCodeBlock({
               className={buttonClassName({
                 variant: "ghost",
                 size: "sm",
-                className: "min-h-7 px-2 text-[10px]",
+                className: "min-h-9 px-2.5 text-[10px]",
               })}
             >
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function DocsCodeBlock({
             variant="ghost"
             onClick={handleCopy}
             aria-label="Copy code"
-            className="min-h-7 px-2 text-[10px]"
+            className="min-h-9 px-2.5 text-[10px]"
           >
             {copied ? (
               <>

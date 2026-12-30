@@ -32,7 +32,7 @@ export function DocsLayout() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close docs menu" : "Open docs menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-vh-border bg-vh-surface text-vh-ink hover:border-vh-border-strong lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border border-vh-border bg-vh-surface text-vh-ink hover:border-vh-border-strong lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function DocsLayout() {
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               className={cn(
-                "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-vh-border bg-vh-surface text-vh-ink-secondary",
+                "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border border-vh-border bg-vh-surface text-vh-ink-secondary",
                 "transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:text-vh-ink",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
               )}
@@ -89,7 +89,7 @@ export function DocsLayout() {
               aria-label="MixiBlox on GitHub"
               title="GitHub"
               className={cn(
-                "inline-flex h-8 w-8 shrink-0 items-center justify-center border border-vh-border bg-vh-surface text-vh-ink-secondary",
+                "inline-flex h-9 w-9 shrink-0 items-center justify-center border border-vh-border bg-vh-surface text-vh-ink-secondary",
                 "transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:text-vh-ink",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
               )}
@@ -102,7 +102,7 @@ export function DocsLayout() {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-14 z-40 flex bg-vh-ink-surface/70 lg:hidden"
+          className="fixed inset-0 top-14 z-40 flex bg-vh-ink-surface lg:hidden"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setMobileOpen(false);

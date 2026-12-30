@@ -87,7 +87,7 @@ export function DocsSearch() {
         onClick={() => setOpen(true)}
         aria-label="Search documentation"
         className={cn(
-          "inline-flex h-8 cursor-pointer items-center gap-2 border border-vh-border bg-vh-surface px-2.5 text-xs text-vh-ink-muted",
+          "inline-flex h-9 cursor-pointer items-center gap-2 border border-vh-border bg-vh-surface px-2.5 text-xs text-vh-ink-muted",
           "transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:text-vh-ink",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
           "sm:w-52 sm:justify-between md:w-60",
@@ -107,7 +107,7 @@ export function DocsSearch() {
           role="dialog"
           aria-modal="true"
           aria-label="Search documentation"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-vh-ink-surface/70 px-4 pt-[12vh]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-vh-ink-surface px-4 pt-[12vh]"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setOpen(false);
@@ -131,7 +131,7 @@ export function DocsSearch() {
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="cursor-pointer p-1 text-vh-ink-muted hover:text-vh-ink"
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-vh-ink-muted hover:text-vh-ink"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -139,7 +139,7 @@ export function DocsSearch() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="cursor-pointer border border-vh-border bg-vh-surface px-1.5 py-0.5 font-mono text-[10px] text-vh-ink-muted hover:border-vh-border-strong hover:text-vh-ink"
+                className="inline-flex min-h-9 shrink-0 cursor-pointer items-center border border-vh-border bg-vh-surface px-2 font-mono text-[10px] text-vh-ink-muted hover:border-vh-border-strong hover:text-vh-ink"
               >
                 ESC
               </button>

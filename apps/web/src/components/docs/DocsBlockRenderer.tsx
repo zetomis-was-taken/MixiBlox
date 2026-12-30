@@ -16,7 +16,7 @@ import {
 } from "../../lib/docsInlineText";
 import type { DocsInlineToken } from "../../lib/docsInlineText";
 import type { DocsBlock, DocsCalloutTone } from "../../types/docs";
-import { Badge } from "../ui";
+import { Badge, Heading } from "../ui";
 import { DocsCodeBlock } from "./DocsCodeBlock";
 import { DocsPaletteGrid } from "./DocsPaletteGrid";
 import { DocsShaderDemo } from "./DocsShaderDemo";
@@ -55,7 +55,7 @@ function renderInlineToken(token: DocsInlineToken, idx: number): ReactNode {
       );
     case "strong":
       return (
-        <strong key={idx} className="font-semibold text-vh-ink">
+        <strong key={idx} className="font-bold text-vh-ink">
           {token.children.map(renderInlineToken)}
         </strong>
       );
@@ -105,16 +105,18 @@ function renderInline(text: string): ReactNode {
 function renderBlock(block: DocsBlock, index: number): ReactNode {
   switch (block.type) {
     case "heading": {
-      const Tag = block.level === 2 ? "h2" : "h3";
+      const as = block.level === 2 ? "h2" : "h3";
       return (
-        <Tag
+        <Heading
           key={block.id}
           id={block.id}
+          as={as}
+          variant="section"
           className={cn(
-            "group scroll-mt-20 font-semibold tracking-tight text-vh-ink",
+            "group scroll-mt-20",
             block.level === 2
-              ? "mt-10 border-t border-vh-border pt-8 text-xl first:mt-0 first:border-t-0 first:pt-0 sm:text-2xl"
-              : "mt-7 text-lg",
+              ? "mt-10 border-t border-vh-border pt-8 first:mt-0 first:border-t-0 first:pt-0"
+              : "mt-7 text-xl",
           )}
         >
           <a
@@ -127,7 +129,7 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
               aria-hidden="true"
             />
           </a>
-        </Tag>
+        </Heading>
       );
     }
 
@@ -264,7 +266,7 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
               <>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold text-vh-ink group-hover:text-vh-teal-text">
+                    <span className="font-bold text-vh-ink group-hover:text-vh-teal-text">
                       {card.title}
                     </span>
                     {card.badge ? (
