@@ -406,6 +406,9 @@ importers:
 
   packages/redis:
     dependencies:
+      '@mixiblox/logger':
+        specifier: workspace:*
+        version: link:../logger
       '@upstash/redis':
         specifier: ^1.41.1
         version: 1.41.1
