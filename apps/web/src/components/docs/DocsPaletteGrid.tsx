@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, Check, Copy } from "lucide-react";
 import {
   COLORS,
   COLOR_NAMES,
   PALETTE_HEX,
   PALETTE_RGB,
 } from "@mixiblox/lua-runtime";
+import { useClipboard } from "../../hooks/useClipboard";
 import { cn } from "../../lib/cn";
 import { SegmentedFilter } from "../ui";
 
@@ -52,18 +53,10 @@ const PALETTE_RAMPS = [
 
 export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
   const [copyMode, setCopyMode] = useState<CopyMode>("constant");
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const { copiedKey: copiedIndex, errorKey: failedIndex, copy } =
+    useClipboard<number>({ resetMs: 1500 });
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCopyColor = async (index: number) => {
+  const handleCopyColor = (index: number) => {
     const token =
       copyMode === "constant"
         ? COLOR_NAMES[index]
@@ -71,16 +64,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
           ? String(index)
           : PALETTE_HEX[index];
 
-    try {
-      await navigator.clipboard.writeText(token);
-      setCopiedIndex(index);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => setCopiedIndex(null), 1500);
-    } catch {
-      setCopiedIndex(null);
-    }
+    void copy(token, index);
   };
 
   return (
@@ -108,6 +92,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
           const hex = PALETTE_HEX[index];
           const [r, g, b] = PALETTE_RGB[index];
           const isCopied = copiedIndex === index;
+          const isFailed = failedIndex === index;
 
           return (
             <button
@@ -120,7 +105,9 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal",
                 isCopied
                   ? "border-vh-teal bg-vh-teal-tint"
-                  : "border-vh-border bg-vh-canvas hover:border-vh-border-strong",
+                  : isFailed
+                    ? "border-vh-danger bg-vh-danger-tint"
+                    : "border-vh-border bg-vh-canvas hover:border-vh-border-strong",
               )}
             >
               <div
@@ -133,6 +120,12 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
                     Copied
                   </span>
                 )}
+                {isFailed && (
+                  <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 border border-vh-danger bg-vh-canvas px-1.5 py-0.5 font-hud text-[9px] font-bold uppercase tracking-[0.08em] text-vh-danger">
+                    <AlertCircle className="h-2.5 w-2.5" aria-hidden="true" />
+                    Failed
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-col gap-0.5 p-2.5">
@@ -143,6 +136,11 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
                   {isCopied ? (
                     <Check
                       className="h-3 w-3 shrink-0 text-vh-success"
+                      aria-hidden="true"
+                    />
+                  ) : isFailed ? (
+                    <AlertCircle
+                      className="h-3 w-3 shrink-0 text-vh-danger"
                       aria-hidden="true"
                     />
                   ) : (
@@ -197,6 +195,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
                   const name = COLOR_NAMES[index];
                   const hex = PALETTE_HEX[index];
                   const isCopied = copiedIndex === index;
+                  const isFailed = failedIndex === index;
 
                   return (
                     <button
@@ -220,7 +219,9 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
                           "block w-full border-t border-vh-border py-1 text-center font-mono text-[10px] tabular-nums",
                           isCopied
                             ? "bg-vh-teal-tint font-bold text-vh-teal-text"
-                            : "bg-vh-surface text-vh-ink-secondary hover:bg-vh-surface-alt hover:text-vh-ink",
+                            : isFailed
+                              ? "bg-vh-danger-tint font-bold text-vh-danger"
+                              : "bg-vh-surface text-vh-ink-secondary hover:bg-vh-surface-alt hover:text-vh-ink",
                         )}
                       >
                         {String(index).padStart(2, "0")}

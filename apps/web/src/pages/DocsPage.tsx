@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { DocsBlockRenderer } from "../components/docs/DocsBlockRenderer";
 import { DocsToc } from "../components/docs/DocsToc";
+import { useClipboard } from "../hooks/useClipboard";
 import { buttonClassName } from "../lib/buttonStyles";
 import { getDocsPage } from "../lib/docsContent";
 import {
@@ -22,16 +24,7 @@ export function DocsPage() {
   const { slug = "" } = useParams();
   const { hash } = useLocation();
   const page = getDocsPage(slug);
-  const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+  const { copied, error: copyError, copy, reset: resetCopy } = useClipboard();
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -41,7 +34,7 @@ export function DocsPage() {
   }, []);
 
   useEffect(() => {
-    setCopied(false);
+    resetCopy();
     document.title = page
       ? `${page.title} — MixiBlox Docs`
       : "Page Not Found — MixiBlox Docs";
@@ -57,7 +50,7 @@ export function DocsPage() {
     }
 
     window.scrollTo({ top: 0 });
-  }, [slug, hash, page]);
+  }, [slug, hash, page, resetCopy]);
 
   if (!page) {
     return (
@@ -84,17 +77,8 @@ export function DocsPage() {
 
   const { prev, next } = getPrevNextDocs(page.slug);
 
-  const handleCopyPage = async () => {
-    try {
-      await navigator.clipboard.writeText(pageToMarkdown(page));
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+  const handleCopyPage = () => {
+    void copy(pageToMarkdown(page));
   };
 
   return (
@@ -126,6 +110,11 @@ export function DocsPage() {
                   <>
                     <Check className="h-3.5 w-3.5 text-vh-success" aria-hidden="true" />
                     <span className="text-vh-success">Copied</span>
+                  </>
+                ) : copyError ? (
+                  <>
+                    <AlertCircle className="h-3.5 w-3.5 text-vh-danger" aria-hidden="true" />
+                    <span className="text-vh-danger">Failed</span>
                   </>
                 ) : (
                   <>

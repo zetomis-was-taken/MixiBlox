@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Check, Copy, ExternalLink, Play, RotateCcw } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  ExternalLink,
+  Play,
+  RotateCcw,
+} from "lucide-react";
+import { useClipboard } from "../../hooks/useClipboard";
 import { useLuaRunner } from "../../hooks/useLuaRunner";
 import { buttonClassName } from "../../lib/buttonStyles";
 import { cn } from "../../lib/cn";
@@ -32,6 +40,7 @@ interface DemoHeaderProps {
   isLive: boolean;
   isLoading: boolean;
   copied: boolean;
+  copyError: boolean;
   onRun: () => void;
   onReset: () => void;
   onCopy: () => void;
@@ -49,6 +58,7 @@ interface ActiveShaderDemoProps {
   sandboxTitle?: string;
   editorHeight: number;
   copied: boolean;
+  copyError: boolean;
   onReset: () => void;
   onCopy: () => void;
 }
@@ -67,6 +77,7 @@ function DemoHeader({
   isLive,
   isLoading,
   copied,
+  copyError,
   onRun,
   onReset,
   onCopy,
@@ -119,6 +130,11 @@ function DemoHeader({
               <Check className="h-3 w-3 text-vh-success" aria-hidden="true" />
               <span className="text-vh-success">Copied</span>
             </>
+          ) : copyError ? (
+            <>
+              <AlertCircle className="h-3 w-3 text-vh-danger" aria-hidden="true" />
+              <span className="text-vh-danger">Failed</span>
+            </>
           ) : (
             <>
               <Copy className="h-3 w-3" aria-hidden="true" />
@@ -155,6 +171,7 @@ function ActiveShaderDemo({
   sandboxTitle,
   editorHeight,
   copied,
+  copyError,
   onReset,
   onCopy,
 }: ActiveShaderDemoProps) {
@@ -188,6 +205,7 @@ function ActiveShaderDemo({
         isLive
         isLoading={state.status === "loading"}
         copied={copied}
+        copyError={copyError}
         onRun={handleRun}
         onReset={handleReset}
         onCopy={onCopy}
@@ -278,21 +296,13 @@ export function DocsShaderDemo({
 }: DocsShaderDemoProps) {
   const [draftCode, setDraftCode] = useState(code);
   const [activated, setActivated] = useState(autoLoad);
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const { copied, error: copyError, copy, reset: resetCopy } = useClipboard();
 
   useEffect(() => {
     setDraftCode(code);
     setActivated(autoLoad);
-  }, [code, autoLoad]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
+    resetCopy();
+  }, [code, autoLoad, resetCopy]);
 
   const lineCount = draftCode.split(/\r?\n/).length;
   const editorHeight = Math.min(
@@ -300,17 +310,8 @@ export function DocsShaderDemo({
     Math.max(180, Math.ceil(lineCount * 20.5 + 28)),
   );
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(draftCode);
-      setCopied(true);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+  const handleCopy = () => {
+    void copy(draftCode);
   };
 
   const handleReset = () => {
@@ -337,6 +338,7 @@ export function DocsShaderDemo({
           sandboxTitle={sandboxTitle}
           editorHeight={editorHeight}
           copied={copied}
+          copyError={copyError}
           onReset={handleReset}
           onCopy={handleCopy}
         />
@@ -350,6 +352,7 @@ export function DocsShaderDemo({
             isLive={false}
             isLoading={false}
             copied={copied}
+            copyError={copyError}
             onRun={() => setActivated(true)}
             onReset={handleReset}
             onCopy={handleCopy}

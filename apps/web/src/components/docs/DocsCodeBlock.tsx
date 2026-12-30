@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
-import { Check, Code2, Copy, ExternalLink } from "lucide-react";
+import { AlertCircle, Check, Code2, Copy, ExternalLink } from "lucide-react";
+import { useClipboard } from "../../hooks/useClipboard";
 import { buttonClassName } from "../../lib/buttonStyles";
 import { cn } from "../../lib/cn";
 import { Badge, Button } from "../ui";
@@ -23,33 +24,19 @@ export function DocsCodeBlock({
   sandboxTitle,
   className,
 }: DocsCodeBlockProps) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const { copied, error: copyError, copy, reset } = useClipboard();
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
+    reset();
+  }, [code, reset]);
 
   const normalizedLang = language.toLowerCase();
   const isLua = normalizedLang === "lua";
   const lineCount = code.split(/\r?\n/).length;
   const editorHeight = Math.min(420, Math.max(96, Math.ceil(lineCount * 20.5 + 28)));
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+  const handleCopy = () => {
+    void copy(code);
   };
 
   return (
@@ -96,6 +83,11 @@ export function DocsCodeBlock({
               <>
                 <Check className="h-3 w-3 text-vh-success" aria-hidden="true" />
                 <span className="text-vh-success">Copied</span>
+              </>
+            ) : copyError ? (
+              <>
+                <AlertCircle className="h-3 w-3 text-vh-danger" aria-hidden="true" />
+                <span className="text-vh-danger">Failed</span>
               </>
             ) : (
               <>
