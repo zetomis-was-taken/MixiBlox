@@ -3,6 +3,9 @@ import { Redis } from "@upstash/redis";
 
 type RedisLogger = ReturnType<typeof createLogger>;
 
+const REDIS_TIMEOUT_MS = 2000;
+const COMMAND_SUFFIX = ", command was: ";
+
 let client: Redis | null | undefined;
 let logger: RedisLogger | undefined;
 
@@ -11,6 +14,18 @@ export function getRedisLogger(): RedisLogger {
     logger = createLogger("redis");
   }
   return logger;
+}
+
+export function sanitizeRedisError(err: unknown): {
+  name: string;
+  message: string;
+} {
+  if (err instanceof Error) {
+    const idx = err.message.indexOf(COMMAND_SUFFIX);
+    const message = idx === -1 ? err.message : err.message.slice(0, idx);
+    return { name: err.name, message };
+  }
+  return { name: "Error", message: String(err) };
 }
 
 export function getRedis(): Redis | null {
@@ -29,6 +44,22 @@ export function getRedis(): Redis | null {
     return null;
   }
 
-  client = new Redis({ url, token });
+  try {
+    client = new Redis({
+      url,
+      token,
+      retry: { retries: 1, backoff: () => 50 },
+      readYourWrites: false,
+      automaticDeserialization: false,
+      signal: () => AbortSignal.timeout(REDIS_TIMEOUT_MS),
+    });
+  } catch (err) {
+    getRedisLogger().warn(
+      { err: sanitizeRedisError(err) },
+      "Upstash Redis disabled: failed to initialize client",
+    );
+    client = null;
+  }
+
   return client;
 }

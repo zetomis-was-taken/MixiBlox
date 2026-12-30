@@ -8,6 +8,7 @@ export {
 export {
   deleteCache,
   getCache,
+  incrementCache,
   setCache,
   withCache,
   type WithCacheOptions,

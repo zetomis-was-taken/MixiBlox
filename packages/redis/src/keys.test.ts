@@ -10,6 +10,17 @@ describe("buildCacheKey", () => {
     );
   });
 
+  it("returns CACHE_KEY_PREFIX when parts array is empty", () => {
+    assert.equal(buildCacheKey([]), CACHE_KEY_PREFIX);
+  });
+
+  it("preserves falsy non-null values in parts and params", () => {
+    assert.equal(
+      buildCacheKey(["items", 0, false], { page: 0, active: false }),
+      `${CACHE_KEY_PREFIX}:items:0:false:active=false&page=0`,
+    );
+  });
+
   it("trims strings and filters out null, undefined, and empty parts", () => {
     assert.equal(
       buildCacheKey(["  challenges  ", "", "   ", null, undefined, "detail"]),
@@ -17,17 +28,29 @@ describe("buildCacheKey", () => {
     );
   });
 
-  it("encodes delimiter characters in parts and params", () => {
+  it("encodes delimiter and percent characters in parts and params", () => {
     assert.equal(
-      buildCacheKey(["user:profile", "a b"], { filter: "x:y=z" }),
-      `${CACHE_KEY_PREFIX}:user%3Aprofile:a%20b:filter=x%3Ay%3Dz`,
+      buildCacheKey(["user:profile", "a=1&b=2", "a%3Ab"], {
+        " k:1 ": "x:y=z",
+      }),
+      `${CACHE_KEY_PREFIX}:user%3Aprofile:a%3D1%26b%3D2:a%253Ab:k%3A1=x%3Ay%3Dz`,
+    );
+    assert.notEqual(
+      buildCacheKey(["challenges", "a=1&b=2"]),
+      buildCacheKey(["challenges"], { a: 1, b: 2 }),
+    );
+    assert.notEqual(
+      buildCacheKey(["a:b"]),
+      buildCacheKey(["a%3Ab"]),
     );
   });
 
-  it("sorts params deterministically and ignores empty values", () => {
+  it("trims param keys, skips empty keys, and sorts deterministically after trimming", () => {
     const a = buildCacheKey(["leaderboard"], {
-      sort: "asc",
+      " sort ": "asc",
       page: 2,
+      "": "ignored",
+      "   ": "also-ignored",
       empty: "   ",
       missing: undefined,
       nothing: null,
@@ -43,7 +66,7 @@ describe("buildCacheKey", () => {
 
   it("omits trailing colon when params has no valid entries", () => {
     assert.equal(
-      buildCacheKey(["challenges"], { a: "", b: null, c: undefined }),
+      buildCacheKey(["challenges"], { a: "", b: null, c: undefined, "  ": 1 }),
       `${CACHE_KEY_PREFIX}:challenges`,
     );
   });

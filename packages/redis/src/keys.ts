@@ -27,14 +27,18 @@ export function buildCacheKey(
   }
 
   const query = Object.keys(params)
-    .sort()
     .map((key) => {
+      const normalizedKey = key.trim();
       const value = normalizePart(params[key]);
-      return value === null
+      return normalizedKey.length === 0 || value === null
         ? null
-        : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+        : ([normalizedKey, value] as const);
     })
-    .filter((entry): entry is string => entry !== null)
+    .filter((entry): entry is readonly [string, string] => entry !== null)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(
+      ([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+    )
     .join("&");
 
   return query.length > 0 ? `${baseKey}:${query}` : baseKey;
