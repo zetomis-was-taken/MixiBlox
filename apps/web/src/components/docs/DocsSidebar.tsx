@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronDown, ChevronRight, Cpu, Palette } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -6,16 +5,17 @@ import { DOCS_SECTIONS, getDocsHref } from "../../lib/docsNav";
 
 interface DocsSidebarProps {
   activeSlug: string;
+  collapsed: Record<string, boolean>;
+  onToggleSection: (id: string) => void;
   onNavigate?: () => void;
 }
 
-export function DocsSidebar({ activeSlug, onNavigate }: DocsSidebarProps) {
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-
-  const toggleSection = (id: string) => {
-    setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
+export function DocsSidebar({
+  activeSlug,
+  collapsed,
+  onToggleSection,
+  onNavigate,
+}: DocsSidebarProps) {
   return (
     <nav aria-label="Documentation" className="flex flex-col gap-6 px-4 py-6">
       <div className="flex flex-col border border-vh-border bg-vh-surface">
@@ -54,9 +54,9 @@ export function DocsSidebar({ activeSlug, onNavigate }: DocsSidebarProps) {
             <div key={section.id} className="flex flex-col gap-1">
               <button
                 type="button"
-                onClick={() => toggleSection(section.id)}
+                onClick={() => onToggleSection(section.id)}
                 aria-expanded={!isCollapsed}
-                className="flex min-h-9 cursor-pointer items-center justify-between px-2 py-1 text-left font-hud text-[11px] font-bold tracking-[0.08em] uppercase text-vh-ink transition-colors duration-100 ease-vh hover:text-vh-teal-text"
+                className="flex min-h-9 cursor-pointer items-center justify-between px-2 py-1 text-left font-hud text-[11px] font-bold tracking-[0.08em] uppercase text-vh-ink transition-colors duration-100 ease-vh hover:text-vh-teal-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal"
               >
                 <span>{section.title}</span>
                 {isCollapsed ? (

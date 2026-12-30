@@ -132,6 +132,14 @@ export function getDocsHref(slug: string): string {
   return slug === "" ? "/docs" : `/docs/${slug}`;
 }
 
+export function getDocsSearchShortcutLabel(): string {
+  if (typeof navigator === "undefined") {
+    return "Ctrl K";
+  }
+  const platform = navigator.platform || navigator.userAgent;
+  return /mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl K";
+}
+
 export function decodeDocsHash(hash: string): string {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   try {

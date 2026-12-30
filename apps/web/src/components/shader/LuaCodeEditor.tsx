@@ -16,6 +16,7 @@ export function LuaCodeEditor({
   className,
   height = "420px",
   label = "Lua",
+  hideHeader = false,
   onRunShortcut,
 }: LuaCodeEditorProps) {
   const { theme } = useTheme();
@@ -92,22 +93,24 @@ export function LuaCodeEditor({
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-vh-border bg-vh-surface px-3 py-2">
-        <div className="flex items-center gap-3">
-          <span className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary">
-            {label}
+      {!hideHeader && (
+        <div className="flex items-center justify-between gap-2 border-b border-vh-border bg-vh-surface px-3 py-2">
+          <div className="flex items-center gap-3">
+            <span className="font-hud text-xs font-bold uppercase tracking-[0.08em] text-vh-ink-secondary">
+              {label}
+            </span>
+            {readOnly && <Badge variant="neutral">Read only</Badge>}
+          </div>
+          <span
+            className={cn(
+              "font-mono text-[11px] tabular-nums",
+              isOverLimit ? "text-vh-danger font-bold" : "text-vh-ink-muted",
+            )}
+          >
+            {byteCount} / {MAX_SOURCE_SIZE_BYTES} B
           </span>
-          {readOnly && <Badge variant="neutral">Read only</Badge>}
         </div>
-        <span
-          className={cn(
-            "font-mono text-[11px] tabular-nums",
-            isOverLimit ? "text-vh-danger font-bold" : "text-vh-ink-muted",
-          )}
-        >
-          {byteCount} / {MAX_SOURCE_SIZE_BYTES} B
-        </span>
-      </div>
+      )}
       <div ref={containerRef} className="w-full overflow-hidden" />
     </div>
   );

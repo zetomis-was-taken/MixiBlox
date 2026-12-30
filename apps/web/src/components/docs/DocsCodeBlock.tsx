@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { AlertCircle, Check, Code2, Copy, ExternalLink } from "lucide-react";
+import { MAX_SOURCE_SIZE_BYTES } from "@mixiblox/lua-runtime";
 import { useClipboard } from "../../hooks/useClipboard";
 import { buttonClassName } from "../../lib/buttonStyles";
 import { cn } from "../../lib/cn";
+import { countUtf8Bytes } from "../../lib/luaWorkerProtocol";
 import { Badge, Button } from "../ui";
 import { LuaCodeEditor } from "../shader";
 
@@ -32,6 +34,7 @@ export function DocsCodeBlock({
 
   const normalizedLang = language.toLowerCase();
   const isLua = normalizedLang === "lua";
+  const byteCount = isLua ? countUtf8Bytes(code) : 0;
   const lineCount = code.split(/\r?\n/).length;
   const editorHeight = Math.min(420, Math.max(96, Math.ceil(lineCount * 20.5 + 28)));
 
@@ -54,7 +57,12 @@ export function DocsCodeBlock({
               {title}
             </span>
           )}
-          <Badge variant="neutral">{language}</Badge>
+          <Badge variant="neutral">{isLua ? "Lua 5.4" : language}</Badge>
+          {isLua && (
+            <span className="hidden font-mono text-[11px] tabular-nums text-vh-ink-muted sm:inline">
+              {byteCount} / {MAX_SOURCE_SIZE_BYTES} B
+            </span>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -103,6 +111,7 @@ export function DocsCodeBlock({
         <LuaCodeEditor
           value={code}
           readOnly
+          hideHeader
           label="Lua 5.4"
           height={`${editorHeight}px`}
           className="border-0"

@@ -327,6 +327,7 @@ export function DocsShaderDemo({
     >
       {activated ? (
         <ActiveShaderDemo
+          key={code}
           title={title}
           description={description}
           initialCode={code}
