@@ -9,13 +9,14 @@ import {
   MAX_MEMORY_BYTES,
   MAX_PRINTS_PER_SECOND,
   MAX_SOURCE_SIZE_BYTES,
+  PIXEL_COUNT,
 } from "@mixiblox/lua-runtime";
 import type { DocsPageData } from "../types/docs";
 import { createDocsPage } from "./docsNav";
 import { LUA_HELPER_DOCS, SANDBOX_TEMPLATES } from "./luaWorkerProtocol";
 
 const HELPER_FORMULAS: Record<string, string> = {
-  clamp: "min(max(v, lo), hi)",
+  clamp: "min(max(v, lo), hi) (returns lo if lo > hi)",
   mix: "a + (b - a) * k",
   step: "0 if x < edge else 1",
   smoothstep: "t = clamp((x - e0) / (e1 - e0), 0, 1); t*t*(3 - 2*t)",
@@ -132,7 +133,7 @@ function main(x, y, t)
   local col = colorFor(x, y, t)
   -- Print once at pixel (16, 16) on frame t == 0
   if x == 16 and y == 16 and t == 0 then
-    print("center color:", col, "at t =", t)
+    print("pixel (16, 16) color:", col, "at t =", t)
   end
   return col
 end`;
@@ -332,7 +333,7 @@ export const luaSubsetAndMathPage: DocsPageData = createDocsPage(
       type: "code",
       language: "text",
       title: "Global Math Shortcuts",
-      code: LUA_MATH_SHORTCUTS.join(", "),
+      code: LUA_MATH_SHORTCUTS.filter((name) => name !== "round").join(", "),
     },
     {
       type: "callout",
@@ -358,7 +359,7 @@ export const luaSubsetAndMathPage: DocsPageData = createDocsPage(
     },
     {
       type: "paragraph",
-      text: "Note that this includes `tostring`, `pcall`, `xpcall`, `warn`, and `_VERSION`, as well as `string`, `table`, `io`, `os`, and `math.random` / `math.randomseed`.",
+      text: "Note that this includes `tostring`, `pcall`, `xpcall`, `warn`, and `_VERSION`, as well as `string`, `table`, `io`, and `os`. Non-deterministic `math.random` / `math.randomseed` are stripped separately from `math.*` via `LUA_FORBIDDEN_MATH`.",
     },
   ],
 );
@@ -385,7 +386,7 @@ export const limitsAndErrorsPage: DocsPageData = createDocsPage(
           ["Init instructions", `${INIT_INSTRUCTION_LIMIT.toLocaleString()} instructions`, "Top-level script load (`INSTRUCTION_LIMIT`)"],
           ["Frame instructions", `${FRAME_INSTRUCTION_LIMIT.toLocaleString()} instructions`, "Per rendered frame (`INSTRUCTION_LIMIT`)"],
           ["Memory ceiling", `${MAX_MEMORY_BYTES / (1024 * 1024)} MB`, "Lua VM via `setMemoryMax` (`RUNTIME_ERROR`)"],
-          ["Hard timeout", `${HARD_TIMEOUT_MS.toLocaleString()} ms`, "Judge worker thread (`TIMEOUT`)"],
+          ["Hard timeout", `${HARD_TIMEOUT_MS.toLocaleString()} ms`, "Judge worker thread (`TIMEOUT`; includes worker startup and all test frames)"],
           ["print() rate limit", `${MAX_PRINTS_PER_SECOND} calls / sec`, "Preview only; silent no-op in Judge"],
         ],
         monoColumns: [1],
@@ -408,11 +409,11 @@ export const limitsAndErrorsPage: DocsPageData = createDocsPage(
       table: {
         headers: ["Code", "Cause", "How to Fix"],
         rows: [
-          ["SOURCE_TOO_LARGE", "UTF-8 byte length exceeds 16,384 bytes.", "Shorten code, remove unused comments, or reuse helper functions."],
+          ["SOURCE_TOO_LARGE", `UTF-8 byte length exceeds ${MAX_SOURCE_SIZE_BYTES.toLocaleString()} bytes.`, "Shorten code, remove unused comments, or reuse helper functions."],
           ["SYNTAX_ERROR", "Lua parser failed (missing `end`, bad token, typo).", "Check the reported line number for unclosed blocks, strings, or parentheses."],
           ["MISSING_MAIN", "No global `main` function was defined (or it was overwritten with a non-function).", "Define `function main(x, y, t) ... end` at top level (not `local function main`)."],
-          ["INSTRUCTION_LIMIT", "Init exceeded 100k instructions or a frame exceeded 4M instructions.", "Fix infinite loops, move invariant math out of `main`, or simplify inner loops."],
-          ["TIMEOUT", "Judge worker hit the 2,000 ms wall-clock cap.", "Reduce heavy per-pixel loops or trig calls so frames render much faster."],
+          ["INSTRUCTION_LIMIT", `Init exceeded ${INIT_INSTRUCTION_LIMIT.toLocaleString()} instructions or a frame exceeded ${FRAME_INSTRUCTION_LIMIT.toLocaleString()} instructions.`, "Fix infinite loops, move invariant math out of `main`, or simplify inner loops."],
+          ["TIMEOUT", `Judge worker hit the ${HARD_TIMEOUT_MS.toLocaleString()} ms wall-clock cap (including worker startup and all test frames).`, "Reduce heavy per-pixel loops or trig calls so frames render much faster."],
           ["RUNTIME_ERROR", "Runtime exception, calling a `nil` forbidden global (like `tostring` or `math.round`), or OOM (`not enough memory`).", "Check spelling of globals, avoid allocating tables per pixel, and review [Allowed Lua & Math](/docs/lua-subset-and-math)."],
         ],
         monoColumns: [0],
@@ -430,7 +431,7 @@ export const limitsAndErrorsPage: DocsPageData = createDocsPage(
         "Do **not** write `local function main(x, y, t)` — `main` must be global so the engine can find it.",
         "Do **not** call `math.round(x)` — call global `round(x)` instead.",
         "If you see `attempt to index a nil value (global 'table')` or `global 'string'`, remember those standard libraries are disabled.",
-        "Do **not** allocate large tables inside `main`; staying well under the 16 MB memory cap keeps both preview and judge happy.",
+        `Do **not** allocate large tables inside \`main\`; staying well under the ${MAX_MEMORY_BYTES / (1024 * 1024)} MB memory cap keeps both preview and judge happy.`,
       ],
     },
   ],
@@ -590,12 +591,12 @@ export const solvingChallengesPage: DocsPageData = createDocsPage(
     },
     {
       type: "paragraph",
-      text: "Because `main(x, y, t)` runs 1,024 times per frame, **always gate `print()` calls** to a single pixel (for example `if x == 16 and y == 16`). Otherwise you will immediately hit the **64 prints/sec** limit.",
+      text: `Because \`main(x, y, t)\` runs ${PIXEL_COUNT.toLocaleString()} times per frame, **always gate \`print()\` calls** to a single pixel (for example \`if x == 16 and y == 16\`). Otherwise you will immediately hit the **${MAX_PRINTS_PER_SECOND} prints/sec** limit.`,
     },
     {
       type: "demo",
       title: "Gated print() Console Demo",
-      description: "Logs pixel (16, 16)'s color index once on frame t = 0 without hitting the 64 prints/sec limit.",
+      description: `Logs pixel (16, 16)'s color index once on frame t = 0 without hitting the ${MAX_PRINTS_PER_SECOND} prints/sec limit.`,
       code: DEBUG_DEMO_CODE,
       autoLoad: true,
       defaultPlaying: false,

@@ -1,4 +1,9 @@
-import { GRID_HEIGHT, GRID_WIDTH } from "@mixiblox/lua-runtime";
+import {
+  GRID_HEIGHT,
+  GRID_WIDTH,
+  INIT_INSTRUCTION_LIMIT,
+  PIXEL_COUNT,
+} from "@mixiblox/lua-runtime";
 import type { DocsPageData } from "../types/docs";
 import { createDocsPage } from "./docsNav";
 
@@ -44,9 +49,9 @@ local BLUE_R = {DARK_BLUE, BLUE, SKY_BLUE, CYAN}
 
 function main(x, y, t)
   local row = y // 8
-  if row == 0 then return GRAY[(x // 7) + 1] end
+  if row == 0 then return GRAY[(x * #GRAY // W) + 1] end
   if row == 1 then return WARM[(x // 8) + 1] end
-  if row == 2 then return GREEN_R[(x // 11) + 1] end
+  if row == 2 then return GREEN_R[(x * #GREEN_R // W) + 1] end
   return BLUE_R[(x // 8) + 1]
 end`;
 
@@ -72,7 +77,7 @@ export const introductionPage: DocsPageData = createDocsPage("", [
       rows: [
         ["Language", "Restricted Lua 5.4", "No I/O, OS, string, table, or RNG libraries"],
         ["Entry Point", "main(x, y, t)", "Global function called once per pixel per frame"],
-        ["Resolution", `${GRID_WIDTH}×${GRID_HEIGHT} (1,024 px)`, "Origin (0, 0) at top-left, (31, 31) at bottom-right"],
+        ["Resolution", `${GRID_WIDTH}×${GRID_HEIGHT} (${PIXEL_COUNT.toLocaleString()} px)`, `Origin (0, 0) at top-left, (${GRID_WIDTH - 1}, ${GRID_HEIGHT - 1}) at bottom-right`],
         ["Palette", "Sweetie 16 (0..15)", "0 = BLACK, 1 = WHITE, plus 4 dark-to-light ramps"],
         ["Time t", "Seconds (float)", "0 for static frames; increases smoothly in animations"],
       ],
@@ -229,7 +234,7 @@ export const howShadersWorkPage: DocsPageData = createDocsPage(
       ordered: true,
       items: [
         "**Init phase (runs once):** Your top-level Lua code executes inside an isolated environment (`_ENV`). It must define a global function `main(x, y, t)`. If `main` is missing or not a function, loading fails with `MISSING_MAIN`.",
-        "**Frame loop (runs per frame):** For each requested time `t`, the engine runs `y = 0..H-1` (outer loop) and `x = 0..W-1` (inner loop), calling `main(x, y, t)` **1,024 times** on a 32×32 canvas.",
+        `**Frame loop (runs per frame):** For each requested time \`t\`, the engine runs \`y = 0..H-1\` (outer loop) and \`x = 0..W-1\` (inner loop), calling \`main(x, y, t)\` **${PIXEL_COUNT.toLocaleString()} times** on a ${GRID_WIDTH}×${GRID_HEIGHT} canvas.`,
         "**Normalization & rendering:** Each return value is converted to a color index `0..15` and mapped to its Sweetie 16 RGBA tuple.",
         "**Single-use instance:** Each engine instance accepts one `load()` call (`idle -> ready | failed -> disposed`). Whenever you re-run edited code in the browser, a fresh engine is created.",
       ],
@@ -269,12 +274,12 @@ end`,
     },
     {
       type: "paragraph",
-      text: "Anything created **outside** `main` runs once during the init phase (up to 100,000 instructions). Anything created **inside** `main` runs **1,024 times per frame**. Moving color ramps, grid centers, or precomputed math tables to the top level keeps frame times fast and saves memory.",
+      text: `Anything created **outside** \`main\` runs once during the init phase (up to ${INIT_INSTRUCTION_LIMIT.toLocaleString()} instructions). Anything created **inside** \`main\` runs **${PIXEL_COUNT.toLocaleString()} times per frame**. Moving color ramps, grid centers, or precomputed math tables to the top level keeps frame times fast and saves memory.`,
     },
     {
       type: "demo",
       title: "Top-Level Constants & Color Table",
-      description: "STRIPE_COLORS and BAND_WIDTH are computed once during init instead of recreated 1,024 times every frame.",
+      description: `STRIPE_COLORS and BAND_WIDTH are computed once during init instead of recreated ${PIXEL_COUNT.toLocaleString()} times every frame.`,
       code: PRECOMPUTED_CONSTANTS_CODE,
       autoLoad: true,
       defaultPlaying: false,
@@ -285,7 +290,7 @@ end`,
       type: "list",
       items: [
         "**Good at top level:** `local RAMP = {...}`, `local CX = (W - 1) / 2`, lookup tables indexed by `x` or `y`, and small helper functions.",
-        "**Avoid inside `main`:** Creating new tables like `{RED, ORANGE, YELLOW}[i]` on every pixel — it allocates 1,024 tables per frame!",
+        `**Avoid inside \`main\`:** Creating new tables like \`{RED, ORANGE, YELLOW}[i]\` on every pixel — it allocates ${PIXEL_COUNT.toLocaleString()} tables per frame!`,
         "**Note on `local` helpers:** In Lua, calling a `local` function or `local` variable is faster than looking up a global.",
       ],
     },
