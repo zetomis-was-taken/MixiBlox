@@ -24,22 +24,41 @@ function signOutLocallyOnce(): Promise<void> {
   return pendingSignOut;
 }
 
-class ApiError extends Error {
+function parseRetryAfterSeconds(header: string | null): number | undefined {
+  if (!header) {
+    return undefined;
+  }
+  const seconds = Number(header.trim());
+  if (Number.isFinite(seconds) && seconds > 0) {
+    return Math.ceil(seconds);
+  }
+  const dateMs = Date.parse(header);
+  if (!Number.isNaN(dateMs)) {
+    const diff = Math.ceil((dateMs - Date.now()) / 1000);
+    return diff > 0 ? diff : undefined;
+  }
+  return undefined;
+}
+
+export class ApiError extends Error {
   readonly code: string;
   readonly status?: number;
   readonly details?: ApiErrorDetail[];
+  readonly retryAfterSeconds?: number;
 
   constructor(
     code: string,
     message: string,
     details?: ApiErrorDetail[],
     status?: number,
+    retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.details = details;
     this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -120,6 +139,11 @@ async function apiRequest<T = void>(
       await signOutLocallyOnce();
     }
 
+    const retryAfterSeconds =
+      response.status === 429
+        ? parseRetryAfterSeconds(response.headers.get("Retry-After"))
+        : undefined;
+
     const parsedError = ApiErrorResponseSchema.safeParse(data);
     if (parsedError.success) {
       throw new ApiError(
@@ -127,6 +151,7 @@ async function apiRequest<T = void>(
         parsedError.data.message,
         parsedError.data.details,
         response.status,
+        retryAfterSeconds,
       );
     }
 
@@ -135,6 +160,7 @@ async function apiRequest<T = void>(
       response.statusText || `Request failed with status ${response.status}`,
       undefined,
       response.status,
+      retryAfterSeconds,
     );
   }
 
