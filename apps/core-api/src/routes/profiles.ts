@@ -13,6 +13,7 @@ import {
   notFound,
   unauthorized,
 } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
 import {
   AvatarNotFoundError,
   InvalidAvatarPathError,
@@ -25,8 +26,11 @@ import {
   updateUsername,
 } from "../lib/profiles.js";
 import { authMiddleware, type AuthVariables } from "../middleware/auth.js";
+import type { RequestIdVariables } from "../middleware/request-logger.js";
 
-export const profilesRoute = new Hono<{ Variables: AuthVariables }>();
+export const profilesRoute = new Hono<{
+  Variables: AuthVariables & RequestIdVariables;
+}>();
 
 profilesRoute.get("/me", authMiddleware, async (c) => {
   const user = c.get("user");
@@ -37,7 +41,11 @@ profilesRoute.get("/me", authMiddleware, async (c) => {
       return c.json(notFound("Profile not found"), 404);
     }
     return c.json(profile, 200);
-  } catch {
+  } catch (err) {
+    logger.error(
+      { err, requestId: c.get("requestId"), userId: user.id },
+      "Failed to fetch profile",
+    );
     return c.json(internalError("Failed to fetch profile"), 500);
   }
 });
@@ -71,6 +79,10 @@ profilesRoute.patch("/me/username", authMiddleware, async (c) => {
     if (err instanceof ProfileConflictError) {
       return c.json(conflict(err.message), 409);
     }
+    logger.error(
+      { err, requestId: c.get("requestId"), userId: user.id },
+      "Failed to update username",
+    );
     return c.json(internalError("Failed to update username"), 500);
   }
 });
@@ -112,6 +124,10 @@ profilesRoute.patch("/me/password", authMiddleware, async (c) => {
     if (err instanceof InvalidCurrentPasswordError) {
       return c.json(unauthorized(err.message), 401);
     }
+    logger.error(
+      { err, requestId: c.get("requestId"), userId: user.id },
+      "Failed to update password",
+    );
     return c.json(internalError("Failed to update password"), 500);
   }
 });
@@ -138,7 +154,11 @@ profilesRoute.post("/me/avatar/upload-url", authMiddleware, async (c) => {
   try {
     const result = await createAvatarUploadUrl(user.id, parsed.data.contentType);
     return c.json(result, 200);
-  } catch {
+  } catch (err) {
+    logger.error(
+      { err, requestId: c.get("requestId"), userId: user.id },
+      "Failed to create avatar upload URL",
+    );
     return c.json(internalError("Failed to create avatar upload URL"), 500);
   }
 });
@@ -175,6 +195,10 @@ profilesRoute.patch("/me/avatar", authMiddleware, async (c) => {
     if (err instanceof AvatarNotFoundError) {
       return c.json(notFound(err.message), 404);
     }
+    logger.error(
+      { err, requestId: c.get("requestId"), userId: user.id },
+      "Failed to confirm avatar upload",
+    );
     return c.json(internalError("Failed to confirm avatar upload"), 500);
   }
 });

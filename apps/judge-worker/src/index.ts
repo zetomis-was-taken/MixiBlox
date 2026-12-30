@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { serve } from "@hono/node-server";
+import { logger } from "./lib/logger.js";
 
 const REQUIRED_PROD_ENV = [
   "SUPABASE_URL",
@@ -20,7 +21,7 @@ const { app } = await import("./app.js");
 const port = Number(process.env.PORT) || 4001;
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Judge worker listening on port ${info.port}`);
+  logger.info({ port: info.port }, "Judge worker listening");
 });
 
 const shutdown = () => {

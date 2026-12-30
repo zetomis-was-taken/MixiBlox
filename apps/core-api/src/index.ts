@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { serve } from "@hono/node-server";
 import { assertRequiredEnv } from "./lib/env.js";
+import { logger } from "./lib/logger.js";
 
 assertRequiredEnv();
 
@@ -9,7 +10,7 @@ const { app } = await import("./app.js");
 const port = Number(process.env.PORT) || 4000;
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Core API listening on port ${info.port}`);
+  logger.info({ port: info.port }, "Core API listening");
 });
 
 let shuttingDown = false;

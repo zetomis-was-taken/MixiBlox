@@ -9,12 +9,14 @@ import {
 import { QUEUE_RETRY_AFTER_SECONDS } from "../lib/constants.js";
 import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
+import { logger } from "../lib/logger.js";
 import { runLuaInWorker } from "../lib/lua-runner.js";
 import { QueueFullError, gradeSemaphore } from "../lib/semaphore.js";
 import { supabase } from "../lib/supabase.js";
 import { verifyQstashSignature } from "../middleware/verify-qstash.js";
+import type { RequestIdVariables } from "../middleware/request-logger.js";
 
-export const gradeRoute = new Hono();
+export const gradeRoute = new Hono<{ Variables: RequestIdVariables }>();
 
 gradeRoute.post("/", verifyQstashSignature, async (c) => {
   let body: unknown;
@@ -51,6 +53,10 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     .maybeSingle();
 
   if (submissionError) {
+    logger.error(
+      { err: submissionError, requestId: c.get("requestId"), submissionId },
+      "Failed to load submission",
+    );
     return c.json<ApiErrorResponse>(
       { code: "INTERNAL_ERROR", message: submissionError.message },
       500,
@@ -82,6 +88,15 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     .maybeSingle();
 
   if (challengeError) {
+    logger.error(
+      {
+        err: challengeError,
+        requestId: c.get("requestId"),
+        submissionId,
+        challengeId: submission.challenge_id,
+      },
+      "Failed to load challenge",
+    );
     return c.json<ApiErrorResponse>(
       { code: "INTERNAL_ERROR", message: challengeError.message },
       500,
@@ -126,6 +141,10 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       );
     } catch (err) {
       if (err instanceof QueueFullError) {
+        logger.warn(
+          { requestId: c.get("requestId"), submissionId },
+          "Grade queue is full",
+        );
         c.header("Retry-After", QUEUE_RETRY_AFTER_SECONDS);
         return c.json<ApiErrorResponse>(
           { code: "SERVICE_UNAVAILABLE", message: err.message },
@@ -178,11 +197,27 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
   });
 
   if (updateError) {
+    logger.error(
+      { err: updateError, requestId: c.get("requestId"), submissionId, status },
+      "Failed to save grade result",
+    );
     return c.json<ApiErrorResponse>(
       { code: "INTERNAL_ERROR", message: updateError.message },
       500,
     );
   }
+
+  logger.info(
+    {
+      requestId: c.get("requestId"),
+      submissionId,
+      challengeId: submission.challenge_id,
+      status,
+      matchPercent,
+      executionMs,
+    },
+    "Submission graded",
+  );
 
   return c.json<GradeJobResponse>(
     {

@@ -1,6 +1,12 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { isDevelopment } from "./lib/env.js";
+import { internalError } from "./lib/errors.js";
+import { logger } from "./lib/logger.js";
+import {
+  requestLogger,
+  type RequestIdVariables,
+} from "./middleware/request-logger.js";
 import { challengesRoute } from "./routes/challenges.js";
 import { healthRoute } from "./routes/health.js";
 import { leaderboardRoute } from "./routes/leaderboard.js";
@@ -15,14 +21,25 @@ const allowedOrigins = (
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-export const app = new Hono();
+export const app = new Hono<{ Variables: RequestIdVariables }>();
+
+app.use("*", requestLogger);
+
+app.onError((err, c) => {
+  logger.error(
+    { err, requestId: c.get("requestId"), method: c.req.method, path: c.req.path },
+    "Unhandled error",
+  );
+  return c.json(internalError("Internal server error"), 500);
+});
 
 app.use(
   "*",
   cors({
     origin: allowedOrigins,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "x-request-id"],
+    exposeHeaders: ["x-request-id"],
     credentials: true,
   }),
 );

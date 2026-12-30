@@ -2,8 +2,10 @@ import { Hono } from "hono";
 import { LeaderboardQuerySchema } from "@mixiblox/shared";
 import { badRequest, internalError, notFound } from "../lib/errors.js";
 import { getChallengeLeaderboard } from "../lib/leaderboard.js";
+import { logger } from "../lib/logger.js";
+import type { RequestIdVariables } from "../middleware/request-logger.js";
 
-export const leaderboardRoute = new Hono();
+export const leaderboardRoute = new Hono<{ Variables: RequestIdVariables }>();
 
 leaderboardRoute.get("/:slug", async (c) => {
   const parsed = LeaderboardQuerySchema.safeParse(c.req.query());
@@ -23,7 +25,8 @@ leaderboardRoute.get("/:slug", async (c) => {
       return c.json(notFound("Challenge not found"), 404);
     }
     return c.json(result, 200);
-  } catch {
+  } catch (err) {
+    logger.error({ err, requestId: c.get("requestId"), slug }, "Failed to fetch leaderboard");
     return c.json(internalError("Failed to fetch leaderboard"), 500);
   }
 });

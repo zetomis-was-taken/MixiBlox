@@ -2,8 +2,10 @@ import { Hono } from "hono";
 import { ListChallengesQuerySchema } from "@mixiblox/shared";
 import { getChallengeBySlug, listChallenges } from "../lib/challenges.js";
 import { badRequest, internalError, notFound } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
+import type { RequestIdVariables } from "../middleware/request-logger.js";
 
-export const challengesRoute = new Hono();
+export const challengesRoute = new Hono<{ Variables: RequestIdVariables }>();
 
 challengesRoute.get("/", async (c) => {
   const parsed = ListChallengesQuerySchema.safeParse(c.req.query());
@@ -18,7 +20,8 @@ challengesRoute.get("/", async (c) => {
   try {
     const result = await listChallenges(parsed.data);
     return c.json(result, 200);
-  } catch {
+  } catch (err) {
+    logger.error({ err, requestId: c.get("requestId") }, "Failed to fetch challenges");
     return c.json(internalError("Failed to fetch challenges"), 500);
   }
 });
@@ -32,7 +35,8 @@ challengesRoute.get("/:slug", async (c) => {
       return c.json(notFound("Challenge not found"), 404);
     }
     return c.json(challenge, 200);
-  } catch {
+  } catch (err) {
+    logger.error({ err, requestId: c.get("requestId"), slug }, "Failed to fetch challenge");
     return c.json(internalError("Failed to fetch challenge"), 500);
   }
 });
