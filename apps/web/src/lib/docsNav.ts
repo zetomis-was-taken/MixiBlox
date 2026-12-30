@@ -9,6 +9,8 @@ import type {
   DocsTocItem,
 } from "../types/docs";
 
+export const DOCS_GITHUB_URL = "https://github.com/zetomis-was-taken/MixiBlox";
+
 export const DOCS_SECTIONS: readonly DocsNavSection[] = [
   {
     id: "getting-started",

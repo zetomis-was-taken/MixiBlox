@@ -223,7 +223,7 @@ sign(x - 15.5)     -- -1 on left half, 1 on right half`,
     type: "code",
     title: "Vectors & Distance",
     language: "lua",
-    code: `length(x - 15.5, y - 15.5)   -- distance from origin (0, 0)
+    code: `length(x - 15.5, y - 15.5)   -- distance from center (15.5, 15.5)
 dist(x, y, 15.5, 15.5)       -- distance between two points
 dot(x, y, 1, 0)              -- projects onto x-axis (= x)`,
   },

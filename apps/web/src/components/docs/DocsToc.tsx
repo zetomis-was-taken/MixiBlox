@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, Play, Trophy } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { DOCS_GITHUB_URL } from "../../lib/docsNav";
 import type { DocsTocItem } from "../../types/docs";
-
-const GITHUB_URL = "https://github.com/zetomis-was-taken/MixiBlox";
 
 interface DocsTocProps {
   items: readonly DocsTocItem[];
@@ -102,7 +101,7 @@ export function DocsToc({ items }: DocsTocProps) {
             <span>Browse Challenges</span>
           </Link>
           <a
-            href={GITHUB_URL}
+            href={DOCS_GITHUB_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-vh-ink-secondary transition-colors duration-100 ease-vh hover:text-vh-teal-text"

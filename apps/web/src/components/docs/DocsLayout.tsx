@@ -4,11 +4,10 @@ import { Code2, Menu, Moon, Sun, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
+import { DOCS_GITHUB_URL } from "../../lib/docsNav";
 import { Badge, BrandMark } from "../ui";
 import { DocsSearch } from "./DocsSearch";
 import { DocsSidebar } from "./DocsSidebar";
-
-const GITHUB_URL = "https://github.com/zetomis-was-taken/MixiBlox";
 
 export function DocsLayout() {
   const { slug = "" } = useParams();
@@ -84,7 +83,7 @@ export function DocsLayout() {
             </button>
 
             <a
-              href={GITHUB_URL}
+              href={DOCS_GITHUB_URL}
               target="_blank"
               rel="noreferrer"
               aria-label="MixiBlox on GitHub"

@@ -72,7 +72,8 @@ end
 ### Math Library
 - Standard Lua 5.4 `math.*` table **excluding** `math.random` and `math.randomseed`.
 - **Global Math Shortcuts** (exposed directly for concise shader code):
-  `abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `sin`, `cos`, `tan`, `atan`, `exp`, `log`.
+  `abs`, `min`, `max`, `floor`, `ceil`, `sqrt`, `sin`, `cos`, `tan`, `atan`, `exp`, `log`.
+- **Global Rounding Helper:** `round(x)` (`floor(x + 0.5)`) is exposed as a custom global function (`math.round` does **not** exist in Lua 5.4).
 
 ---
 
@@ -106,8 +107,9 @@ The following globals and libraries are stripped from the user `_ENV` for securi
 | **Debug & GC** | `debug`, `collectgarbage`, host `_G` | `debug.sethook` is reserved for host instruction limiting; user access would break the sandbox. |
 | **Coroutines** | `coroutine` | Unneeded for shaders and bypasses main-thread instruction hooks if unhandled. |
 | **Non-deterministic RNG** | `math.random`, `math.randomseed` | Stateful PRNG breaks pixel-order independence; use `hash(x, y)` instead. |
-| **Strings & Table Lib** | `string`, `utf8`, `table.*` | Prevents OOM/ReDoS (`string.rep`, pattern matching) and keeps the API minimal. |
+| **Strings & Table Lib** | `string`, `utf8`, `table.*`, `tostring` | Prevents OOM/ReDoS (`string.rep`, pattern matching) and keeps the API minimal. |
 | **Metatables** | `setmetatable`, `getmetatable`, `rawget`, `rawset`, `rawequal`, `rawlen` | Prevents metatable sandbox escapes (primitive metatables are also locked). |
+| **Protected Calls & Misc** | `pcall`, `xpcall`, `warn`, `_VERSION` | Disallows catching internal `INSTRUCTION_LIMIT` aborts and strips unneeded host globals. |
 
 ---
 
@@ -118,5 +120,6 @@ The following globals and libraries are stripped from the user `_ENV` for securi
 | **Max Source Size** | `16 KB` | Rejected before compilation. |
 | **Init Instruction Limit** | `100,000` VM instructions | Enforced via host `debug.sethook`. |
 | **Per-Frame Instruction Limit** | `4,000,000` VM instructions | Covers all 1,024 calls to `main(x, y, t)`. |
+| **Max Memory** | `16 MB` | Enforced via `setMemoryMax` (`RUNTIME_ERROR` on OOM). |
 | **Hard Timeout (Judge)** | `2,000 ms` | Per submission (includes worker startup and all test frames); enforced via Node.js `worker_threads` termination. |
-| **Debug `print(...)`** | Preview only (rate-limited) | No-op in Judge Worker. |
+| **Debug `print(...)`** | Preview only (`64 calls / sec`) | Formats with an internal closed-over `_tostring`; no-op in Judge Worker. |
