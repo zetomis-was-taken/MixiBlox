@@ -143,6 +143,10 @@ export async function listChallenges(
 export async function getChallengeBySlug(
   slug: string,
 ): Promise<ChallengeDetail | null> {
+  if (!slug || slug !== slug.trim()) {
+    return null;
+  }
+
   return withCache({
     key: buildCacheKey(["challenges", "detail", slug]),
     ttlSeconds: CHALLENGE_CACHE_TTL_SECONDS,

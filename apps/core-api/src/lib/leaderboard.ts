@@ -1,4 +1,4 @@
-import { buildCacheKey, withCache } from "@mixiblox/redis";
+import { buildCacheKey, getCache, withCache } from "@mixiblox/redis";
 import type {
   LeaderboardEntry,
   LeaderboardQuery,
@@ -6,6 +6,7 @@ import type {
 } from "@mixiblox/shared";
 import { supabase } from "./supabase.js";
 
+const CHALLENGE_ID_CACHE_TTL_SECONDS = 300;
 const LEADERBOARD_CACHE_TTL_SECONDS = 60;
 
 interface LeaderboardRow {
@@ -35,17 +36,13 @@ export async function getChallengeLeaderboard(
   slug: string,
   query: LeaderboardQuery,
 ): Promise<LeaderboardResponse | null> {
-  const { page, limit, sortBy, order } = query;
-  const key = buildCacheKey(["leaderboard", slug], {
-    page,
-    limit,
-    sortBy,
-    order,
-  });
+  if (!slug || slug !== slug.trim()) {
+    return null;
+  }
 
-  return withCache({
-    key,
-    ttlSeconds: LEADERBOARD_CACHE_TTL_SECONDS,
+  const challengeId = await withCache({
+    key: buildCacheKey(["challenges", "id", slug]),
+    ttlSeconds: CHALLENGE_ID_CACHE_TTL_SECONDS,
     fetcher: async () => {
       const { data: challenge, error: challengeError } = await supabase
         .from("challenges")
@@ -57,14 +54,34 @@ export async function getChallengeLeaderboard(
         throw new Error(challengeError.message);
       }
 
-      if (!challenge) {
-        return null;
-      }
+      return challenge ? (challenge.id as string) : null;
+    },
+  });
 
+  if (!challengeId) {
+    return null;
+  }
+
+  const version =
+    (await getCache<number>(buildCacheKey(["leaderboard", "ver", challengeId]))) ??
+    0;
+
+  const { page, limit, sortBy, order } = query;
+  const key = buildCacheKey(["leaderboard", challengeId, version], {
+    page,
+    limit,
+    sortBy,
+    order,
+  });
+
+  return withCache({
+    key,
+    ttlSeconds: LEADERBOARD_CACHE_TTL_SECONDS,
+    fetcher: async () => {
       const offset = (page - 1) * limit;
 
       const { data, error } = await supabase.rpc("get_challenge_leaderboard", {
-        p_challenge_id: challenge.id,
+        p_challenge_id: challengeId,
         p_sort_by: sortBy,
         p_order: order,
         p_limit: limit,
@@ -82,7 +99,7 @@ export async function getChallengeLeaderboard(
         const { count, error: countError } = await supabase
           .from("highscores")
           .select("user_id", { count: "exact", head: true })
-          .eq("challenge_id", challenge.id);
+          .eq("challenge_id", challengeId);
 
         if (countError) {
           throw new Error(countError.message);

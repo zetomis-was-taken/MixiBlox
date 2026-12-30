@@ -1,12 +1,13 @@
 import { Hono } from "hono";
 import { HARD_TIMEOUT_MS } from "@mixiblox/lua-runtime";
-import { buildCacheKey, withCache } from "@mixiblox/redis";
+import { buildCacheKey, incrementCache } from "@mixiblox/redis";
 import {
   GradeJobRequestSchema,
   type ApiErrorResponse,
   type GradeJobResponse,
   type SubmissionStatus,
 } from "@mixiblox/shared";
+import { getJudgeChallenge, type JudgeChallengeRow } from "../lib/challenges.js";
 import { QUEUE_RETRY_AFTER_SECONDS } from "../lib/constants.js";
 import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
@@ -16,8 +17,6 @@ import { QueueFullError, gradeSemaphore } from "../lib/semaphore.js";
 import { supabase } from "../lib/supabase.js";
 import { verifyQstashSignature } from "../middleware/verify-qstash.js";
 import type { RequestIdVariables } from "../middleware/request-logger.js";
-
-const CHALLENGE_CACHE_TTL_SECONDS = 300;
 
 export const gradeRoute = new Hono<{ Variables: RequestIdVariables }>();
 
@@ -84,35 +83,9 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     );
   }
 
-  let challenge: {
-    id: string;
-    grid_size: number;
-    test_timestamps: number[];
-    test_frames: string[];
-  } | null;
+  let challenge: JudgeChallengeRow | null;
   try {
-    challenge = await withCache({
-      key: buildCacheKey(["challenges", "judge", submission.challenge_id]),
-      ttlSeconds: CHALLENGE_CACHE_TTL_SECONDS,
-      fetcher: async () => {
-        const { data, error } = await supabase
-          .from("challenges")
-          .select("id, grid_size, test_timestamps, test_frames")
-          .eq("id", submission.challenge_id)
-          .maybeSingle();
-
-        if (error) {
-          throw error;
-        }
-
-        return data as {
-          id: string;
-          grid_size: number;
-          test_timestamps: number[];
-          test_frames: string[];
-        } | null;
-      },
-    });
+    challenge = await getJudgeChallenge(submission.challenge_id);
   } catch (challengeError) {
     logger.error(
       {
@@ -127,8 +100,9 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       {
         code: "INTERNAL_ERROR",
         message:
-          (challengeError as { message?: string })?.message ??
-          "Failed to load challenge",
+          challengeError instanceof Error
+            ? challengeError.message
+            : "Failed to load challenge",
       },
       500,
     );
@@ -235,6 +209,12 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     return c.json<ApiErrorResponse>(
       { code: "INTERNAL_ERROR", message: updateError.message },
       500,
+    );
+  }
+
+  if (status === "PASSED") {
+    await incrementCache(
+      buildCacheKey(["leaderboard", "ver", submission.challenge_id]),
     );
   }
 

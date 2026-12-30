@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { createQueryMock } from "../test-utils.js";
+import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import { createQueryMock, mockRedisFetch, setFetchHandler } from "../test-utils.js";
 import { app } from "../app.js";
 import { supabase } from "../lib/supabase.js";
+
+const origRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const origRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+
+after(() => {
+  if (origRedisUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+  else process.env.UPSTASH_REDIS_REST_URL = origRedisUrl;
+  if (origRedisToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  else process.env.UPSTASH_REDIS_REST_TOKEN = origRedisToken;
+});
 
 function encodeTestFrame(
   pixelFn: (x: number, y: number) => number,
@@ -25,10 +37,16 @@ const origNodeEnv = process.env.NODE_ENV;
 
 beforeEach(() => {
   process.env.NODE_ENV = "development";
+  mockRedisFetch((cmd) => {
+    if (cmd[0] === "get") return { result: null };
+    if (cmd[0] === "incr") return { result: 1 };
+    return { result: "OK" };
+  });
 });
 
 afterEach(() => {
   mock.restoreAll();
+  setFetchHandler(null);
   process.env.NODE_ENV = origNodeEnv;
 });
 
@@ -336,5 +354,183 @@ describe("POST /grade", () => {
     });
     assert.equal(rpcArgs?.p_status, "PASSED");
     assert.equal(rpcArgs?.p_match_percent, 100);
+  });
+
+  it("caches challenge on miss, serves on hit, and increments leaderboard version on PASSED", async () => {
+    const store = new Map<string, string>();
+    const redisCalls = mockRedisFetch((cmd) => {
+      if (cmd[0] === "get") {
+        return { result: store.get(String(cmd[1])) ?? null };
+      }
+      if (cmd[0] === "set") {
+        store.set(String(cmd[1]), String(cmd[2]));
+        return { result: "OK" };
+      }
+      if (cmd[0] === "incr") {
+        const next = Number(store.get(String(cmd[1])) ?? "0") + 1;
+        store.set(String(cmd[1]), String(next));
+        return { result: next };
+      }
+      return { result: null };
+    });
+
+    const submissionRow = {
+      id: SUBMISSION_ID,
+      challenge_id: CHALLENGE_ID,
+      lua_code: "function main(x, y, t) return (x + y) % 2 end",
+      status: "PENDING",
+    };
+    const challengeRow = {
+      grid_size: 32,
+      test_timestamps: [0],
+      test_frames: [encodeTestFrame((x, y) => (x + y) % 2)],
+    };
+
+    const fromMock = mock.method(supabase, "from", (table: string) =>
+      createQueryMock({
+        data: table === "submissions" ? submissionRow : challengeRow,
+      }),
+    );
+    mock.method(supabase, "rpc", async () => ({ data: null, error: null }));
+
+    const expectedChallengeKey = `mixiblox:v1:challenges:judge:${CHALLENGE_ID}`;
+    const expectedVerKey = `mixiblox:v1:leaderboard:ver:${CHALLENGE_ID}`;
+
+    const missRes = await postGrade(
+      JSON.stringify({ submissionId: SUBMISSION_ID }),
+    );
+    assert.equal(missRes.status, 200);
+    assert.equal(fromMock.mock.callCount(), 2);
+    assert.deepEqual(redisCalls[0], ["get", expectedChallengeKey]);
+    assert.equal(redisCalls[1][0], "set");
+    assert.equal(redisCalls[1][1], expectedChallengeKey);
+    assert.equal(redisCalls[1][3], "ex");
+    assert.equal(redisCalls[1][4], 300);
+    assert.deepEqual(redisCalls[2], ["incr", expectedVerKey]);
+
+    const callsBeforeHit = redisCalls.length;
+    const hitRes = await postGrade(
+      JSON.stringify({ submissionId: SUBMISSION_ID }),
+    );
+    assert.equal(hitRes.status, 200);
+    assert.equal(fromMock.mock.callCount(), 3);
+    assert.deepEqual(redisCalls.slice(callsBeforeHit), [
+      ["get", expectedChallengeKey],
+      ["incr", expectedVerKey],
+    ]);
+  });
+
+  it("does not cache 404 challenge or DB 500 error, and skips incr on FAILED", async () => {
+    const redisCalls = mockRedisFetch((cmd) => {
+      if (cmd[0] === "get") return { result: null };
+      if (cmd[0] === "incr") return { result: 1 };
+      return { result: "OK" };
+    });
+
+    const expectedChallengeKey = `mixiblox:v1:challenges:judge:${CHALLENGE_ID}`;
+
+    // 404 challenge
+    mock.method(supabase, "from", (table: string) =>
+      createQueryMock({
+        data:
+          table === "submissions"
+            ? {
+                id: SUBMISSION_ID,
+                challenge_id: CHALLENGE_ID,
+                lua_code: "function main() return 0 end",
+                status: "PENDING",
+              }
+            : null,
+      }),
+    );
+    const notFoundRes = await postGrade(
+      JSON.stringify({ submissionId: SUBMISSION_ID }),
+    );
+    assert.equal(notFoundRes.status, 404);
+    assert.deepEqual(redisCalls, [["get", expectedChallengeKey]]);
+
+    // DB 500 error
+    mock.restoreAll();
+    const callsBeforeErr = redisCalls.length;
+    mock.method(supabase, "from", (table: string) =>
+      table === "submissions"
+        ? createQueryMock({
+            data: {
+              id: SUBMISSION_ID,
+              challenge_id: CHALLENGE_ID,
+              lua_code: "function main() return 0 end",
+              status: "PENDING",
+            },
+          })
+        : createQueryMock({ error: { message: "challenge db down" } }),
+    );
+    const errRes = await postGrade(
+      JSON.stringify({ submissionId: SUBMISSION_ID }),
+    );
+    assert.equal(errRes.status, 500);
+    assert.deepEqual(redisCalls.slice(callsBeforeErr), [
+      ["get", expectedChallengeKey],
+    ]);
+
+    // FAILED submission does not call incr
+    mock.restoreAll();
+    const callsBeforeFail = redisCalls.length;
+    mock.method(supabase, "from", (table: string) =>
+      createQueryMock({
+        data:
+          table === "submissions"
+            ? {
+                id: SUBMISSION_ID,
+                challenge_id: CHALLENGE_ID,
+                lua_code: "function main() return 0 end",
+                status: "PENDING",
+              }
+            : {
+                grid_size: 32,
+                test_timestamps: [0],
+                test_frames: [encodeTestFrame(() => 1)],
+              },
+      }),
+    );
+    mock.method(supabase, "rpc", async () => ({ data: null, error: null }));
+    const failRes = await postGrade(
+      JSON.stringify({ submissionId: SUBMISSION_ID }),
+    );
+    assert.equal(failRes.status, 200);
+    const failCalls = redisCalls.slice(callsBeforeFail);
+    assert.equal(failCalls[0][0], "get");
+    assert.equal(failCalls[1][0], "set");
+    assert.equal(failCalls.length, 2);
+  });
+
+  it("fails open to database when Redis errors during grading", async () => {
+    mockRedisFetch(() => ({ error: "redis down" }));
+    const fromMock = mock.method(supabase, "from", (table: string) =>
+      createQueryMock({
+        data:
+          table === "submissions"
+            ? {
+                id: SUBMISSION_ID,
+                challenge_id: CHALLENGE_ID,
+                lua_code: "function main(x, y, t) return (x + y) % 2 end",
+                status: "PENDING",
+              }
+            : {
+                grid_size: 32,
+                test_timestamps: [0],
+                test_frames: [encodeTestFrame((x, y) => (x + y) % 2)],
+              },
+      }),
+    );
+    mock.method(supabase, "rpc", async () => ({ data: null, error: null }));
+
+    const res = await postGrade(JSON.stringify({ submissionId: SUBMISSION_ID }));
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {
+      ok: true,
+      submissionId: SUBMISSION_ID,
+      status: "PASSED",
+    });
+    assert.equal(fromMock.mock.callCount(), 2);
   });
 });

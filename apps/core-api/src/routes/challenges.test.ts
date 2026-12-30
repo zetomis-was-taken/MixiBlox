@@ -1,35 +1,20 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { createQueryMock, setFetchHandler } from "../test-utils.js";
+import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import { createQueryMock, mockRedisFetch, setFetchHandler } from "../test-utils.js";
 import { app } from "../app.js";
 import { supabase } from "../lib/supabase.js";
 
+const origRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const origRedisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
 process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
 
-type RedisResponseEntry = { result: unknown } | { error: string };
-
-function mockRedisFetch(
-  handler: (command: unknown[]) => RedisResponseEntry,
-): unknown[][] {
-  const calls: unknown[][] = [];
-
-  setFetchHandler(async (_input, init) => {
-    const body = JSON.parse(String(init?.body ?? "[]"));
-    const commands = Array.isArray(body[0]) ? body : [body];
-    const results = commands.map((command: unknown[]) => {
-      calls.push(command);
-      return handler(command);
-    });
-
-    return new Response(
-      JSON.stringify(Array.isArray(body[0]) ? results : results[0]),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    );
-  });
-
-  return calls;
-}
+after(() => {
+  if (origRedisUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+  else process.env.UPSTASH_REDIS_REST_URL = origRedisUrl;
+  if (origRedisToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  else process.env.UPSTASH_REDIS_REST_TOKEN = origRedisToken;
+});
 
 const CHALLENGE_1 = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -188,10 +173,77 @@ describe("Challenges routes", () => {
     assert.equal(redisCalls[1][3], "ex");
     assert.equal(redisCalls[1][4], 300);
 
+    const callsBeforeHit = redisCalls.length;
     const hitRes = await app.request("/api/challenges?page=1&limit=10");
     assert.equal(hitRes.status, 200);
     assert.deepEqual(await hitRes.json(), missBody);
     assert.equal(fromMock.mock.callCount(), 1);
+    assert.deepEqual(redisCalls.slice(callsBeforeHit), [["get", expectedKey]]);
+  });
+
+  it("GET /api/challenges caches sortBy=difficulty on miss and serves on hit", async () => {
+    const store = new Map<string, string>();
+    const redisCalls = mockRedisFetch((cmd) => {
+      if (cmd[0] === "get") {
+        return { result: store.get(String(cmd[1])) ?? null };
+      }
+      if (cmd[0] === "set") {
+        store.set(String(cmd[1]), String(cmd[2]));
+        return { result: "OK" };
+      }
+      return { result: null };
+    });
+
+    const fromMock = mock.method(supabase, "from", () =>
+      createQueryMock({ data: [CHALLENGE_1, CHALLENGE_2] }),
+    );
+
+    const expectedKey =
+      "mixiblox:v1:challenges:list:limit=10&order=asc&page=1&sortBy=difficulty";
+    const missRes = await app.request(
+      "/api/challenges?sortBy=difficulty&order=asc",
+    );
+    assert.equal(missRes.status, 200);
+    const missBody = (await missRes.json()) as {
+      items: Array<{ slug: string }>;
+    };
+    assert.deepEqual(
+      missBody.items.map((item) => item.slug),
+      ["easy-one", "hard-one"],
+    );
+    assert.equal(fromMock.mock.callCount(), 1);
+    assert.deepEqual(redisCalls[0], ["get", expectedKey]);
+    assert.equal(redisCalls[1][0], "set");
+    assert.equal(redisCalls[1][1], expectedKey);
+    assert.equal(redisCalls[1][3], "ex");
+    assert.equal(redisCalls[1][4], 300);
+
+    const callsBeforeHit = redisCalls.length;
+    const hitRes = await app.request(
+      "/api/challenges?sortBy=difficulty&order=asc",
+    );
+    assert.equal(hitRes.status, 200);
+    assert.deepEqual(await hitRes.json(), missBody);
+    assert.equal(fromMock.mock.callCount(), 1);
+    assert.deepEqual(redisCalls.slice(callsBeforeHit), [["get", expectedKey]]);
+  });
+
+  it("GET /api/challenges skips redis.set on database 500 error", async () => {
+    const redisCalls = mockRedisFetch((cmd) =>
+      cmd[0] === "get" ? { result: null } : { result: "OK" },
+    );
+    mock.method(supabase, "from", () =>
+      createQueryMock({ error: { message: "db failure" } }),
+    );
+
+    const res = await app.request("/api/challenges?page=1&limit=10");
+    assert.equal(res.status, 500);
+    assert.deepEqual(redisCalls, [
+      [
+        "get",
+        "mixiblox:v1:challenges:list:limit=10&order=asc&page=1&sortBy=orderIndex",
+      ],
+    ]);
   });
 
   it("GET /api/challenges/:slug caches on miss, serves on hit, and skips caching 404", async () => {
@@ -242,6 +294,12 @@ describe("Challenges routes", () => {
     assert.deepEqual(redisCalls.slice(callsBefore404), [
       ["get", "mixiblox:v1:challenges:detail:does-not-exist"],
     ]);
+
+    const callsBeforeWhitespace = redisCalls.length;
+    const paddedRes = await app.request("/api/challenges/easy-one%20");
+    assert.equal(paddedRes.status, 404);
+    assert.equal(missingFromMock.mock.callCount(), 1);
+    assert.deepEqual(redisCalls.slice(callsBeforeWhitespace), []);
   });
 
   it("GET /api/challenges falls back to database when Redis errors", async () => {
@@ -257,5 +315,19 @@ describe("Challenges routes", () => {
       body.items.map((item) => item.slug),
       ["easy-one"],
     );
+  });
+
+  it("GET /api/challenges still returns 200 when only redis.set fails", async () => {
+    const redisCalls = mockRedisFetch((cmd) =>
+      cmd[0] === "get" ? { result: null } : { error: "set down" },
+    );
+    const query = createQueryMock({ data: [CHALLENGE_2], count: 1 });
+    const fromMock = mock.method(supabase, "from", () => query);
+
+    const res = await app.request("/api/challenges?page=1&limit=10");
+    assert.equal(res.status, 200);
+    assert.equal(fromMock.mock.callCount(), 1);
+    assert.equal(redisCalls[0][0], "get");
+    assert.equal(redisCalls[1][0], "set");
   });
 });
