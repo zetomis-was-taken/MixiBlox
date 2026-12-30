@@ -11,6 +11,7 @@ import {
 import { cn } from "../../lib/cn";
 import {
   isExternalDocsHref,
+  isSafeDocsHref,
   parseDocsInlineText,
 } from "../../lib/docsInlineText";
 import type { DocsInlineToken } from "../../lib/docsInlineText";
@@ -255,7 +256,8 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
           )}
         >
           {block.cards.map((card) => {
-            const external = isExternalDocsHref(card.to);
+            const safe = isSafeDocsHref(card.to);
+            const external = safe && isExternalDocsHref(card.to);
             const cardClass =
               "group flex flex-col justify-between gap-3 border border-vh-border bg-vh-surface p-4 transition-colors duration-100 ease-vh hover:border-vh-border-strong hover:bg-vh-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vh-teal";
             const content = (
@@ -271,9 +273,9 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
                       </Badge>
                     ) : external ? (
                       <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-vh-ink-muted group-hover:text-vh-teal-text" aria-hidden="true" />
-                    ) : (
+                    ) : safe ? (
                       <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-vh-ink-muted transition-transform duration-100 group-hover:translate-x-0.5 group-hover:text-vh-teal-text" aria-hidden="true" />
-                    )}
+                    ) : null}
                   </div>
                   <p className="text-sm leading-6 text-vh-ink-secondary">
                     {card.description}
@@ -281,6 +283,17 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
                 </div>
               </>
             );
+
+            if (!safe) {
+              return (
+                <div
+                  key={`${card.title}-${card.to}`}
+                  className="flex flex-col justify-between gap-3 border border-vh-border bg-vh-surface p-4"
+                >
+                  {content}
+                </div>
+              );
+            }
 
             return external ? (
               <a
