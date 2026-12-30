@@ -13,6 +13,7 @@ import {
   isExternalDocsHref,
   parseDocsInlineText,
 } from "../../lib/docsInlineText";
+import type { DocsInlineToken } from "../../lib/docsInlineText";
 import type { DocsBlock, DocsCalloutTone } from "../../types/docs";
 import { Badge } from "../ui";
 import { DocsCodeBlock } from "./DocsCodeBlock";
@@ -40,62 +41,64 @@ const CALLOUT_STYLES: Record<
   },
 };
 
-function renderInline(text: string): ReactNode {
-  return parseDocsInlineText(text).map((token, idx) => {
-    switch (token.type) {
-      case "code":
+function renderInlineToken(token: DocsInlineToken, idx: number): ReactNode {
+  switch (token.type) {
+    case "code":
+      return (
+        <code
+          key={idx}
+          className="border border-vh-border bg-vh-surface px-1 py-0.5 font-mono text-[0.85em] text-vh-ink"
+        >
+          {token.value}
+        </code>
+      );
+    case "strong":
+      return (
+        <strong key={idx} className="font-semibold text-vh-ink">
+          {token.children.map(renderInlineToken)}
+        </strong>
+      );
+    case "link":
+      if (token.external) {
         return (
-          <code
+          <a
             key={idx}
-            className="border border-vh-border bg-vh-surface px-1 py-0.5 font-mono text-[0.85em] text-vh-ink"
-          >
-            {token.value}
-          </code>
-        );
-      case "strong":
-        return (
-          <strong key={idx} className="font-semibold text-vh-ink">
-            {token.value}
-          </strong>
-        );
-      case "link":
-        if (token.external) {
-          return (
-            <a
-              key={idx}
-              href={token.href}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-vh-teal-text underline underline-offset-4 transition-opacity duration-100 hover:opacity-80"
-            >
-              {token.label}
-            </a>
-          );
-        }
-        if (token.href.startsWith("#")) {
-          return (
-            <a
-              key={idx}
-              href={token.href}
-              className="font-medium text-vh-teal-text underline underline-offset-4 transition-opacity duration-100 hover:opacity-80"
-            >
-              {token.label}
-            </a>
-          );
-        }
-        return (
-          <Link
-            key={idx}
-            to={token.href}
+            href={token.href}
+            target="_blank"
+            rel="noreferrer"
             className="font-medium text-vh-teal-text underline underline-offset-4 transition-opacity duration-100 hover:opacity-80"
           >
             {token.label}
-          </Link>
+          </a>
         );
-      default:
-        return token.value;
-    }
-  });
+      }
+      if (token.href.startsWith("#")) {
+        return (
+          <a
+            key={idx}
+            href={token.href}
+            className="font-medium text-vh-teal-text underline underline-offset-4 transition-opacity duration-100 hover:opacity-80"
+          >
+            {token.label}
+          </a>
+        );
+      }
+      return (
+        <Link
+          key={idx}
+          to={token.href}
+          className="font-medium text-vh-teal-text underline underline-offset-4 transition-opacity duration-100 hover:opacity-80"
+        >
+          {token.label}
+        </Link>
+      );
+    default:
+      return token.value;
+  }
+}
+
+function renderInline(text: string): ReactNode {
+  return parseDocsInlineText(text).map(renderInlineToken);
 }
 
 function renderBlock(block: DocsBlock, index: number): ReactNode {
