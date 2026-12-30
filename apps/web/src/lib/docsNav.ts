@@ -175,13 +175,17 @@ export function createDocsPage(
   };
 }
 
+function escapeMarkdownCell(cell: string): string {
+  return cell.replace(/\|/g, "\\|");
+}
+
 function tableToMarkdown(
   headers: readonly string[],
   rows: readonly (readonly string[])[],
 ): string {
-  const headerLine = `| ${headers.join(" | ")} |`;
+  const headerLine = `| ${headers.map(escapeMarkdownCell).join(" | ")} |`;
   const sepLine = `| ${headers.map(() => "---").join(" | ")} |`;
-  const bodyLines = rows.map((row) => `| ${row.join(" | ")} |`);
+  const bodyLines = rows.map((row) => `| ${row.map(escapeMarkdownCell).join(" | ")} |`);
   return [headerLine, sepLine, ...bodyLines].join("\n");
 }
 
