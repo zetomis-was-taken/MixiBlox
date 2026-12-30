@@ -37,7 +37,10 @@ describe("createRateLimitMiddleware", () => {
     assert.equal(res.status, 202);
     assert.equal(res.headers.get("X-RateLimit-Limit"), "5");
     assert.equal(res.headers.get("X-RateLimit-Remaining"), "4");
-    assert.equal(res.headers.get("X-RateLimit-Reset"), String(reset));
+    assert.equal(
+      res.headers.get("X-RateLimit-Reset"),
+      String(Math.ceil(reset / 1000)),
+    );
     assert.equal(res.headers.get("Retry-After"), null);
   });
 
@@ -58,6 +61,10 @@ describe("createRateLimitMiddleware", () => {
     assert.equal(res.headers.get("Retry-After"), "45");
     assert.equal(res.headers.get("X-RateLimit-Limit"), "5");
     assert.equal(res.headers.get("X-RateLimit-Remaining"), "0");
+    assert.equal(
+      res.headers.get("X-RateLimit-Reset"),
+      String(Math.ceil(reset / 1000)),
+    );
     assert.deepEqual(await res.json(), {
       code: "TOO_MANY_REQUESTS",
       message: "Too many submissions. Please retry in 45s.",

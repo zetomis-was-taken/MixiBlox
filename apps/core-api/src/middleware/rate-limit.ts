@@ -1,7 +1,9 @@
 import { createRateLimiter, type RateLimiter } from "@mixiblox/ratelimit";
 import type { MiddlewareHandler } from "hono";
 import { tooManyRequests } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
 import type { AuthVariables } from "./auth.js";
+import type { RequestIdVariables } from "./request-logger.js";
 
 export const SUBMISSIONS_RATE_LIMIT_PREFIX = "mixiblox:v1:rl:submissions";
 export const SUBMISSIONS_RATE_LIMIT = 5;
@@ -15,7 +17,7 @@ const submissionsLimiter = createRateLimiter({
 
 export function createRateLimitMiddleware(
   limiter: RateLimiter,
-): MiddlewareHandler<{ Variables: AuthVariables }> {
+): MiddlewareHandler<{ Variables: AuthVariables & Partial<RequestIdVariables> }> {
   return async (c, next) => {
     const user = c.get("user");
     const result = await limiter.check(user.id);
@@ -27,9 +29,17 @@ export function createRateLimitMiddleware(
 
     c.header("X-RateLimit-Limit", String(result.limit));
     c.header("X-RateLimit-Remaining", String(result.remaining));
-    c.header("X-RateLimit-Reset", String(result.reset));
+    c.header("X-RateLimit-Reset", String(Math.ceil(result.reset / 1000)));
 
     if (!result.success) {
+      logger.warn(
+        {
+          requestId: c.get("requestId"),
+          userId: user.id,
+          retryAfterSeconds: result.retryAfterSeconds,
+        },
+        "Rate limit exceeded",
+      );
       c.header("Retry-After", String(result.retryAfterSeconds));
       return c.json(
         tooManyRequests(
