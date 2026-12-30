@@ -200,6 +200,9 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
+      '@mixiblox/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@mixiblox/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -243,6 +246,9 @@ importers:
       '@mixiblox/lua-runtime':
         specifier: workspace:*
         version: link:../../packages/lua-runtime
+      '@mixiblox/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@mixiblox/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -383,6 +389,19 @@ importers:
       wasmoon:
         specifier: ^1.16.0
         version: 1.16.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+
+  packages/redis:
+    dependencies:
+      '@upstash/redis':
+        specifier: ^1.41.1
+        version: 1.41.1
     devDependencies:
       '@types/node':
         specifier: ^26.6.11
@@ -1172,6 +1191,9 @@ packages:
 
   '@upstash/qstash@2.13.0':
     resolution: {integrity: sha512-0ZWXXRZLAW68F6pmsJ7fl+D6O6DJJG67SYkOWUJYU+/3dJbigJEPFqCxLXfScwNAlmizHx6vF9nbFLPHwVlgBg==}
+
+  '@upstash/redis@1.41.1':
+    resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
 
   '@vitejs/plugin-react@6.3.1':
     resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
@@ -2130,6 +2152,10 @@ snapshots:
     dependencies:
       jose: 5.10.0
       neverthrow: 7.2.0
+      uncrypto: 0.1.3
+
+  '@upstash/redis@1.41.1':
+    dependencies:
       uncrypto: 0.1.3
 
   '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
