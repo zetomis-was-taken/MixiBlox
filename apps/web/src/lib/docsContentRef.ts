@@ -30,15 +30,10 @@ const HELPER_FORMULAS: Record<string, string> = {
 const HELPERS_SDF_DEMO_CODE = `local CX, CY = 15.5, 15.5
 
 function main(x, y, t)
-  local r = 9 + sin(t * 2.5) * 2
   local d = dist(x, y, CX, CY)
-  local shade = smoothstep(r + 3, r - 3, d)
-  if abs(d - r) < 1.1 then
-    return CYAN
-  end
-  local dir = dot(x - CX, y - CY, -0.7, -0.7)
-  local lit = clamp(shade + dir * 0.025, 0, 1)
-  return mix(DARK_BLUE, WHITE, lit > 0.65 and 1 or 0)
+  local r = 10 + sin(t * 2) * 2
+  local glow = smoothstep(r + 3, r - 3, d)
+  return mix(DARK_BLUE, CYAN, glow)
 end`;
 
 const HASH_NOISE_DEMO_CODE = `local RAMP = {BLACK, DARK_GRAY, GRAY, LIGHT_GRAY, WHITE}
@@ -172,22 +167,83 @@ export const helpersPage: DocsPageData = createDocsPage("helpers", [
   },
   {
     type: "heading",
+    id: "quick-examples",
+    text: "Quick Examples",
+    level: 2,
+  },
+  {
+    type: "heading",
+    id: "clamp-and-mix",
+    text: "clamp & mix",
+    level: 3,
+  },
+  {
+    type: "code",
+    title: "Range Limiting & Linear Blending",
+    language: "lua",
+    code: `clamp(12, 0, 10)                    -- 10 (keeps v inside [0, 10])
+mix(0, 10, 0.5)                     -- 5 (halfway from 0 to 10)
+mix(DARK_BLUE, CYAN, x / (W - 1))   -- blends indices 12..15`,
+  },
+  {
+    type: "heading",
+    id: "step-and-smoothstep",
+    text: "step & smoothstep",
+    level: 3,
+  },
+  {
+    type: "code",
+    title: "Hard & Smooth Thresholds",
+    language: "lua",
+    code: `step(16, x)            -- 0 on left half, 1 on right half
+smoothstep(0, 31, x)   -- smooth 0 -> 1 curve across x
+smoothstep(12, 4, d)   -- inverted: 1 near center, 0 outside`,
+  },
+  {
+    type: "heading",
+    id: "fract-and-sign",
+    text: "fract & sign",
+    level: 3,
+  },
+  {
+    type: "code",
+    title: "Repeating & Direction",
+    language: "lua",
+    code: `fract(x / 8)       -- repeats 0..0.875 every 8 pixels
+sign(x - 15.5)     -- -1 on left half, 1 on right half`,
+  },
+  {
+    type: "heading",
+    id: "geometry-helpers",
+    text: "length, dist & dot",
+    level: 3,
+  },
+  {
+    type: "code",
+    title: "Vectors & Distance",
+    language: "lua",
+    code: `length(x - 15.5, y - 15.5)   -- distance from origin (0, 0)
+dist(x, y, 15.5, 15.5)       -- distance between two points
+dot(x, y, 1, 0)              -- projects onto x-axis (= x)`,
+  },
+  {
+    type: "heading",
     id: "shape-helpers-demo",
-    text: "Using dist, smoothstep, dot, clamp & mix",
+    text: "Combining dist, smoothstep & mix",
     level: 2,
   },
   {
     type: "paragraph",
-    text: "Combine `dist`, `smoothstep`, and `dot` to build shaded 2D shapes in just a few lines:",
+    text: "Put `dist`, `smoothstep`, and `mix` together to turn distance from the center into a soft pulsing glow across the blue ramp (`12..15`):",
   },
   {
     type: "demo",
-    title: "Shaded Pulsing Ring",
-    description: "Uses dist for the ring radius, smoothstep for radial falloff, dot for directional lighting, and clamp/mix for shading.",
+    title: "Pulsing Blue Glow",
+    description: "Uses dist for center distance, smoothstep for a soft 0..1 falloff, and mix to blend DARK_BLUE (12) through CYAN (15).",
     code: HELPERS_SDF_DEMO_CODE,
     autoLoad: true,
     defaultPlaying: true,
-    sandboxTitle: "Helper Shapes Showcase",
+    sandboxTitle: "Helper Glow Showcase",
   },
   {
     type: "heading",

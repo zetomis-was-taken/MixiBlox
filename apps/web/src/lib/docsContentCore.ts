@@ -17,15 +17,12 @@ const SIMPLE_ANIMATION_CODE = `function main(x, y, t)
   return BLACK
 end`;
 
-const PRECOMPUTED_CONSTANTS_CODE = `local CX = (W - 1) / 2
-local CY = (H - 1) / 2
-local RAMP = {DARK_BLUE, BLUE, SKY_BLUE, CYAN}
+const PRECOMPUTED_CONSTANTS_CODE = `local STRIPE_COLORS = {DARK_BLUE, BLUE, SKY_BLUE, CYAN}
+local BAND_WIDTH = W // #STRIPE_COLORS
 
 function main(x, y, t)
-  local d = dist(x, y, CX, CY)
-  local ring = sin(d * 0.65 - t * 3) * 0.5 + 0.5
-  local idx = clamp(floor(ring * #RAMP) + 1, 1, #RAMP)
-  return RAMP[idx]
+  local band = (x // BAND_WIDTH) + 1
+  return STRIPE_COLORS[band]
 end`;
 
 const COORDINATES_DEMO_CODE = `function main(x, y, t)
@@ -42,18 +39,12 @@ local WARM = {PURPLE, RED, ORANGE, YELLOW}
 local GREEN_R = {DARK_TEAL, GREEN, LIME}
 local BLUE_R = {DARK_BLUE, BLUE, SKY_BLUE, CYAN}
 
-local function pick(ramp, k)
-  local i = clamp(floor(k * #ramp) + 1, 1, #ramp)
-  return ramp[i]
-end
-
 function main(x, y, t)
-  local u = fract(x / W + t * 0.2)
-  local band = floor((y / H) * 4)
-  if band == 0 then return pick(GRAY, u) end
-  if band == 1 then return pick(WARM, u) end
-  if band == 2 then return pick(GREEN_R, u) end
-  return pick(BLUE_R, u)
+  local row = y // 8
+  if row == 0 then return GRAY[(x // 7) + 1] end
+  if row == 1 then return WARM[(x // 8) + 1] end
+  if row == 2 then return GREEN_R[(x // 11) + 1] end
+  return BLUE_R[(x // 8) + 1]
 end`;
 
 export const introductionPage: DocsPageData = createDocsPage("", [
@@ -279,11 +270,12 @@ end`,
     },
     {
       type: "demo",
-      title: "Top-Level Constants & Ramp Table",
-      description: "CX, CY, and RAMP are allocated once during init instead of recreated 1,024 times every frame.",
+      title: "Top-Level Constants & Color Table",
+      description: "STRIPE_COLORS and BAND_WIDTH are computed once during init instead of recreated 1,024 times every frame.",
       code: PRECOMPUTED_CONSTANTS_CODE,
       autoLoad: true,
-      defaultPlaying: true,
+      defaultPlaying: false,
+      staticOnly: true,
       sandboxTitle: "Precomputed Constants",
     },
     {
@@ -456,11 +448,12 @@ export const palettePage: DocsPageData = createDocsPage("palette", [
   },
   {
     type: "demo",
-    title: "All Four Ramps in Motion",
-    description: "Four horizontal bands scrolling through Grayscale, Warm / Fire, Green / Foliage, and Blue / Water / Sky.",
+    title: "All Four Ramps Side by Side",
+    description: "Four horizontal bands displaying Grayscale, Warm / Fire, Green / Foliage, and Blue / Water / Sky from dark to light.",
     code: PALETTE_RAMPS_DEMO_CODE,
     autoLoad: true,
-    defaultPlaying: true,
+    defaultPlaying: false,
+    staticOnly: true,
     sandboxTitle: "Sweetie 16 Ramps",
   },
 ]);
