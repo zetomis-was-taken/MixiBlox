@@ -231,6 +231,47 @@ export function pageToMarkdown(page: DocsPageData): string {
   return parts.join("\n\n");
 }
 
+function blockSearchText(block: DocsBlock): string {
+  switch (block.type) {
+    case "heading":
+      return block.text;
+    case "paragraph":
+      return block.text;
+    case "list":
+      return block.items.join(" ");
+    case "table":
+      return [...block.table.headers, ...block.table.rows.flat()].join(" ");
+    case "callout":
+      return `${block.title} ${block.body}`;
+    case "code":
+      return `${block.title ?? ""} ${block.code}`;
+    case "demo":
+      return `${block.title} ${block.description ?? ""} ${block.code}`;
+    case "palette":
+      return `${COLOR_NAMES.join(" ")} ${PALETTE_HEX.join(" ")}`;
+    case "cards":
+      return block.cards
+        .map((card) => `${card.title} ${card.description}`)
+        .join(" ");
+  }
+}
+
+function findBodyMatchHeading(
+  blocks: readonly DocsBlock[],
+  normalized: string,
+): { matched: boolean; heading?: string } {
+  let currentHeading: string | undefined;
+  for (const block of blocks) {
+    if (block.type === "heading") {
+      currentHeading = block.text;
+    }
+    if (blockSearchText(block).toLowerCase().includes(normalized)) {
+      return { matched: true, heading: currentHeading };
+    }
+  }
+  return { matched: false };
+}
+
 export function searchDocs(
   pages: readonly DocsPageData[],
   query: string,
@@ -240,7 +281,8 @@ export function searchDocs(
     return [];
   }
 
-  const results: DocsSearchResult[] = [];
+  const directResults: DocsSearchResult[] = [];
+  const bodyResults: DocsSearchResult[] = [];
   for (const page of pages) {
     const titleMatch = page.title.toLowerCase().includes(normalized);
     const descMatch = page.description.toLowerCase().includes(normalized);
@@ -250,7 +292,7 @@ export function searchDocs(
     );
 
     if (titleMatch || descMatch || sectionMatch || headingMatch) {
-      results.push({
+      directResults.push({
         slug: page.slug,
         href: getDocsHref(page.slug),
         title: page.title,
@@ -258,8 +300,21 @@ export function searchDocs(
         description: page.description,
         matchedHeading: !titleMatch ? headingMatch?.text : undefined,
       });
+      continue;
+    }
+
+    const bodyMatch = findBodyMatchHeading(page.blocks, normalized);
+    if (bodyMatch.matched) {
+      bodyResults.push({
+        slug: page.slug,
+        href: getDocsHref(page.slug),
+        title: page.title,
+        sectionTitle: page.sectionTitle,
+        description: page.description,
+        matchedHeading: bodyMatch.heading,
+      });
     }
   }
 
-  return results;
+  return [...directResults, ...bodyResults];
 }
