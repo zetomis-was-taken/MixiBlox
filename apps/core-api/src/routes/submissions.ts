@@ -16,6 +16,7 @@ import {
   markSubmissionError,
 } from "../lib/submissions.js";
 import { authMiddleware, type AuthVariables } from "../middleware/auth.js";
+import { submissionsRateLimit } from "../middleware/rate-limit.js";
 import type { RequestIdVariables } from "../middleware/request-logger.js";
 
 export const submissionsRoute = new Hono<{
@@ -69,7 +70,7 @@ submissionsRoute.get("/:id", authMiddleware, async (c) => {
   }
 });
 
-submissionsRoute.post("/", authMiddleware, async (c) => {
+submissionsRoute.post("/", authMiddleware, submissionsRateLimit, async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();

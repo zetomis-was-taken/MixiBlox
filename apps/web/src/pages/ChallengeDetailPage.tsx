@@ -28,6 +28,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useChallengeDetail } from "../hooks/useChallengeDetail";
 import { useLuaRunner } from "../hooks/useLuaRunner";
 import { useSubmissionRealtime } from "../hooks/useSubmissionRealtime";
+import { ApiError } from "../lib/api";
 import { buttonClassName } from "../lib/buttonStyles";
 import {
   DIFFICULTY_BADGE,
@@ -74,6 +75,8 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [rateLimitUntilMs, setRateLimitUntilMs] = useState<number | null>(null);
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
   const [activeSubmission, setActiveSubmission] =
     useState<GradingBannerSubmission | null>(null);
 
@@ -196,8 +199,42 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const codeTooLarge = useMemo(() => isSourceTooLarge(code), [code]);
   const codeEmpty = code.trim().length === 0;
 
+  useEffect(() => {
+    if (rateLimitUntilMs === null) {
+      return;
+    }
+
+    let timer: number | undefined;
+
+    const tick = () => {
+      const remainingMs = rateLimitUntilMs - Date.now();
+      if (remainingMs <= 0) {
+        setRateLimitUntilMs(null);
+        setRetryAfterSeconds(0);
+        setSubmitError(null);
+        return;
+      }
+
+      const nextSeconds = Math.ceil(remainingMs / 1000);
+      setRetryAfterSeconds(nextSeconds);
+      const delayMs = remainingMs - (nextSeconds - 1) * 1000;
+      timer = window.setTimeout(tick, Math.max(50, delayMs));
+    };
+
+    const initialRemainingMs = rateLimitUntilMs - Date.now();
+    const initialSeconds = Math.ceil(initialRemainingMs / 1000);
+    const initialDelayMs = initialRemainingMs - (initialSeconds - 1) * 1000;
+    timer = window.setTimeout(tick, Math.max(50, initialDelayMs));
+
+    return () => {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [rateLimitUntilMs]);
+
   const handleSubmit = useCallback(async () => {
-    if (!user || submitting || codeEmpty || codeTooLarge) {
+    if (!user || submitting || retryAfterSeconds > 0 || codeEmpty || codeTooLarge) {
       return;
     }
 
@@ -217,13 +254,31 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
         queryKey: queryKeys.submissions.all,
       });
     } catch (err) {
+      if (
+        err instanceof ApiError &&
+        err.status === 429 &&
+        err.retryAfterSeconds !== undefined &&
+        err.retryAfterSeconds > 0
+      ) {
+        setRateLimitUntilMs(Date.now() + err.retryAfterSeconds * 1000);
+        setRetryAfterSeconds(err.retryAfterSeconds);
+      }
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit solution",
       );
     } finally {
       setSubmitting(false);
     }
-  }, [user, submitting, code, codeEmpty, codeTooLarge, challenge.id, queryClient]);
+  }, [
+    user,
+    submitting,
+    retryAfterSeconds,
+    code,
+    codeEmpty,
+    codeTooLarge,
+    challenge.id,
+    queryClient,
+  ]);
 
   const activeFrame =
     previewMode === "reference"
@@ -323,10 +378,16 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                   <Button
                     size="sm"
                     variant="accent"
-                    disabled={submitting || codeEmpty || codeTooLarge}
+                    disabled={
+                      submitting || retryAfterSeconds > 0 || codeEmpty || codeTooLarge
+                    }
                     onClick={() => void handleSubmit()}
                   >
-                    {submitting ? "Submitting..." : "Submit"}
+                    {submitting
+                      ? "Submitting..."
+                      : retryAfterSeconds > 0
+                        ? `Retry in ${retryAfterSeconds}s`
+                        : "Submit"}
                   </Button>
                 ) : (
                   <Link
@@ -454,7 +515,16 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
               )}
             </div>
 
-            {submitError && <AuthAlert tone="danger" message={submitError} />}
+            {(retryAfterSeconds > 0 || submitError) && (
+              <AuthAlert
+                tone="danger"
+                message={
+                  retryAfterSeconds > 0
+                    ? "Too many submissions. Please retry after the cooldown."
+                    : submitError!
+                }
+              />
+            )}
 
             {userRunner.state.error && (
               <Panel
