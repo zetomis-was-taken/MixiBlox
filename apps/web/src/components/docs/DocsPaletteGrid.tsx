@@ -40,7 +40,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-vh-ink-secondary">
           Click any swatch or ramp stop to copy its{" "}
-          <span className="font-mono font-semibold text-vh-ink">
+          <span className="font-mono font-bold text-vh-ink">
             {copyMode}
           </span>
           .
