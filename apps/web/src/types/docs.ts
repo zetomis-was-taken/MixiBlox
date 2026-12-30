@@ -31,6 +31,8 @@ export interface DocsTableData {
 
 export type DocsCalloutTone = "info" | "tip" | "warning";
 
+export type DocsPaletteCopyMode = "constant" | "index" | "hex";
+
 export interface DocsLinkCard {
   title: string;
   description: string;

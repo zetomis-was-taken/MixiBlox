@@ -12,6 +12,7 @@ import { useClipboard } from "../../hooks/useClipboard";
 import { useLuaRunner } from "../../hooks/useLuaRunner";
 import { buttonClassName } from "../../lib/buttonStyles";
 import { cn } from "../../lib/cn";
+import { DOCS_PREVIEW_GRID_STYLE } from "../../lib/docsUi";
 import {
   LuaCodeEditor,
   PlaybackControls,
@@ -62,12 +63,6 @@ interface ActiveShaderDemoProps {
   onReset: () => void;
   onCopy: () => void;
 }
-
-const PREVIEW_GRID_STYLE = {
-  backgroundImage:
-    "linear-gradient(to right, var(--vh-border) 1px, transparent 1px), linear-gradient(to bottom, var(--vh-border) 1px, transparent 1px)",
-  backgroundSize: "16px 16px",
-};
 
 function DemoHeader({
   title,
@@ -372,7 +367,7 @@ export function DocsShaderDemo({
             <div className="flex flex-col border-t border-vh-border bg-vh-surface lg:border-t-0">
               <div
                 className="flex aspect-square w-full flex-col items-center justify-center gap-3 p-4"
-                style={PREVIEW_GRID_STYLE}
+                style={DOCS_PREVIEW_GRID_STYLE}
               >
                 <Button
                   size="md"

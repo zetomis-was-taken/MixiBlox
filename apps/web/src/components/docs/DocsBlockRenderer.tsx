@@ -15,32 +15,23 @@ import {
   parseDocsInlineText,
 } from "../../lib/docsInlineText";
 import type { DocsInlineToken } from "../../lib/docsInlineText";
+import { DOCS_CALLOUT_STYLES } from "../../lib/docsUi";
 import type { DocsBlock, DocsCalloutTone } from "../../types/docs";
 import { Badge, Heading } from "../ui";
 import { DocsCodeBlock } from "./DocsCodeBlock";
 import { DocsPaletteGrid } from "./DocsPaletteGrid";
 import { DocsShaderDemo } from "./DocsShaderDemo";
 
-const CALLOUT_STYLES: Record<
-  DocsCalloutTone,
-  { container: string; title: string; Icon: typeof Info }
-> = {
-  info: {
-    container: "border-vh-border border-l-vh-teal bg-vh-teal-tint",
-    title: "text-vh-teal-text",
-    Icon: Info,
-  },
-  tip: {
-    container: "border-vh-border border-l-vh-success bg-vh-success-tint",
-    title: "text-vh-success",
-    Icon: Lightbulb,
-  },
-  warning: {
-    container: "border-vh-border border-l-vh-amber bg-vh-amber-tint",
-    title: "text-vh-amber-deep",
-    Icon: AlertTriangle,
-  },
-};
+function CalloutIcon({ tone }: { tone: DocsCalloutTone }) {
+  switch (tone) {
+    case "info":
+      return <Info className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case "tip":
+      return <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case "warning":
+      return <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+}
 
 function renderInlineToken(token: DocsInlineToken, idx: number): ReactNode {
   switch (token.type) {
@@ -200,15 +191,14 @@ function renderBlock(block: DocsBlock, index: number): ReactNode {
     }
 
     case "callout": {
-      const style = CALLOUT_STYLES[block.tone];
-      const Icon = style.Icon;
+      const style = DOCS_CALLOUT_STYLES[block.tone];
       return (
         <div
           key={index}
           className={cn("border border-l-4 px-4 py-3.5", style.container)}
         >
           <div className={cn("flex items-center gap-2 font-hud text-xs font-bold tracking-[0.06em] uppercase", style.title)}>
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <CalloutIcon tone={block.tone} />
             <span>{block.title}</span>
           </div>
           <p className="mt-1.5 text-sm leading-6 text-vh-ink-secondary">

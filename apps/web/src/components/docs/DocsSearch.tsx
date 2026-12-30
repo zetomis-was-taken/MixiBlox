@@ -5,19 +5,10 @@ import { cn } from "../../lib/cn";
 import { DOCS_PAGES } from "../../lib/docsContent";
 import { trapDialogTab } from "../../lib/docsFocus";
 import {
-  getDocsHref,
   getDocsSearchShortcutLabel,
   searchDocs,
 } from "../../lib/docsNav";
-import type { DocsSearchResult } from "../../types/docs";
-
-const DEFAULT_RESULTS: DocsSearchResult[] = DOCS_PAGES.map((page) => ({
-  slug: page.slug,
-  href: getDocsHref(page.slug),
-  title: page.title,
-  sectionTitle: page.sectionTitle,
-  description: page.description,
-}));
+import { DEFAULT_DOCS_SEARCH_RESULTS } from "../../lib/docsUi";
 
 export function DocsSearch() {
   const [open, setOpen] = useState(false);
@@ -34,7 +25,7 @@ export function DocsSearch() {
 
   const results = useMemo(() => {
     const trimmed = query.trim();
-    return trimmed ? searchDocs(DOCS_PAGES, trimmed) : DEFAULT_RESULTS;
+    return trimmed ? searchDocs(DOCS_PAGES, trimmed) : DEFAULT_DOCS_SEARCH_RESULTS;
   }, [query]);
 
   useEffect(() => {

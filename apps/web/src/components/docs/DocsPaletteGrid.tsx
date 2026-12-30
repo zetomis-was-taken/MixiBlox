@@ -8,51 +8,19 @@ import {
 } from "@mixiblox/lua-runtime";
 import { useClipboard } from "../../hooks/useClipboard";
 import { cn } from "../../lib/cn";
+import {
+  DOCS_COPY_MODE_OPTIONS,
+  DOCS_PALETTE_RAMPS,
+} from "../../lib/docsUi";
+import type { DocsPaletteCopyMode } from "../../types/docs";
 import { SegmentedFilter } from "../ui";
-
-type CopyMode = "constant" | "index" | "hex";
 
 interface DocsPaletteGridProps {
   className?: string;
 }
 
-const COPY_MODE_OPTIONS = [
-  { value: "constant", label: "Constant" },
-  { value: "index", label: "Index" },
-  { value: "hex", label: "Hex" },
-] as const;
-
-const PALETTE_RAMPS = [
-  {
-    name: "Grayscale",
-    range: "0, 2..4, 1",
-    indices: [
-      COLORS.BLACK,
-      COLORS.DARK_GRAY,
-      COLORS.GRAY,
-      COLORS.LIGHT_GRAY,
-      COLORS.WHITE,
-    ],
-  },
-  {
-    name: "Warm / Fire",
-    range: "5..8",
-    indices: [COLORS.PURPLE, COLORS.RED, COLORS.ORANGE, COLORS.YELLOW],
-  },
-  {
-    name: "Green / Foliage",
-    range: "9..11",
-    indices: [COLORS.DARK_TEAL, COLORS.GREEN, COLORS.LIME],
-  },
-  {
-    name: "Blue / Water / Sky",
-    range: "12..15",
-    indices: [COLORS.DARK_BLUE, COLORS.BLUE, COLORS.SKY_BLUE, COLORS.CYAN],
-  },
-] as const;
-
 export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
-  const [copyMode, setCopyMode] = useState<CopyMode>("constant");
+  const [copyMode, setCopyMode] = useState<DocsPaletteCopyMode>("constant");
   const { copiedKey: copiedIndex, errorKey: failedIndex, copy } =
     useClipboard<number>({ resetMs: 1500 });
 
@@ -80,7 +48,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
         <SegmentedFilter
           label="Copy mode"
           hideLabel
-          options={COPY_MODE_OPTIONS}
+          options={DOCS_COPY_MODE_OPTIONS}
           value={copyMode}
           onChange={setCopyMode}
         />
@@ -176,7 +144,7 @@ export function DocsPaletteGrid({ className }: DocsPaletteGridProps) {
         </div>
 
         <div className="flex flex-col gap-3">
-          {PALETTE_RAMPS.map((ramp) => (
+          {DOCS_PALETTE_RAMPS.map((ramp) => (
             <div
               key={ramp.name}
               className="grid grid-cols-1 gap-2 sm:grid-cols-[176px_minmax(0,1fr)] sm:items-center"
