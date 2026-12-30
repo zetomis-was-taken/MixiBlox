@@ -91,6 +91,7 @@ export interface LuaCodeEditorProps {
   className?: string;
   height?: string;
   label?: string;
+  hideHeader?: boolean;
   onRunShortcut?: () => void;
 }
 

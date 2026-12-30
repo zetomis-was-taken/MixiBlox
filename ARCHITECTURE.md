@@ -87,7 +87,7 @@ MixiBlox is an interactive web platform for learning **Fragment Shader** concept
 ## 5. Sandbox Security & Grading Strategy
 
 - **Deterministic Shared Runtime (`packages/lua-runtime`):** Both the frontend Web Worker and backend Judge Worker share the same `wasmoon` version, coordinate system, and shader math helpers so browser previews match server grading pixel-for-pixel.
-- **Restricted Lua Environment:** Strip `io`, `os`, `package`, `dofile`, `loadfile`, and `require`; expose only safe math, string, and table operations plus built-in shader helpers.
+- **Restricted Lua Environment:** Strip `io`, `os`, `package`, `dofile`, `loadfile`, `require`, `string`, `table`, and `math.random`/`math.randomseed` (keeping table literals, indexing, and `#t`); expose only safe base globals, `math.*` (without RNG), and built-in shader helpers.
 - **Execution Guards:** Enforce per-frame instruction limits via Lua `debug.sethook`, execute each job inside a Node.js `worker_threads` worker with a 2-second hard timeout, cap source code size (16 KB), and enforce Docker CPU/RAM limits with a non-root read-only container.
 - **Keyframe Grading:** Static challenges evaluate `t = 0`; animated challenges evaluate 4–6 fixed timestamps instead of running 24 FPS continuously on the server.
 - **Highscore Ranking:** Passing submissions (`100%` pixel match within allowed rounding tolerance) are ranked by shortest code length (code golf) and lowest execution time.

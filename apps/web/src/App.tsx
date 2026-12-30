@@ -38,6 +38,14 @@ const SubmissionDetailPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
 );
+const DocsLayout = lazy(() =>
+  import("./components/docs/DocsLayout").then((m) => ({
+    default: m.DocsLayout,
+  })),
+);
+const DocsPage = lazy(() =>
+  import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })),
+);
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
@@ -51,6 +59,10 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+          </Route>
+          <Route element={<DocsLayout />}>
+            <Route path="/docs" element={<DocsPage />} />
+            <Route path="/docs/:slug" element={<DocsPage />} />
           </Route>
           <Route element={<AppLayout />}>
             <Route path="/sandbox" element={<SandboxPage />} />

@@ -47,6 +47,7 @@ export function useLuaRunner(
   const activeLoadIdRef = useRef(0);
   const inFlightRenderRef = useRef(false);
   const timeRef = useRef(fixedTime ?? 0);
+  const statusRef = useRef<LuaRunnerState["status"]>("idle");
   const staticOnlyRef = useRef(staticOnly);
   const fixedTimeRef = useRef(fixedTime);
   const loopDurationRef = useRef(loopDuration);
@@ -56,6 +57,7 @@ export function useLuaRunner(
   const initialCodeRef = useRef(initialCode);
   const autoLoadRef = useRef(autoLoad);
 
+  statusRef.current = state.status;
   staticOnlyRef.current = staticOnly;
   fixedTimeRef.current = fixedTime;
   loopDurationRef.current = loopDuration;
@@ -75,6 +77,7 @@ export function useLuaRunner(
     activeLoadIdRef.current = requestId;
     inFlightRenderRef.current = false;
     lastFrameTimeRef.current = null;
+    statusRef.current = "loading";
     const codeBytes = countUtf8Bytes(code);
 
     setState((prev) => ({
@@ -120,6 +123,7 @@ export function useLuaRunner(
           ? (fixedTimeRef.current ?? 0)
           : timeRef.current;
         timeRef.current = renderT;
+        statusRef.current = "ready";
         setState((prev) => ({
           ...prev,
           status: "ready",
@@ -162,6 +166,7 @@ export function useLuaRunner(
         if (msg.requestId < activeLoadIdRef.current) return;
         inFlightRenderRef.current = false;
         lastFrameTimeRef.current = null;
+        statusRef.current = "error";
         setState((prev) => ({
           ...prev,
           status: "error",
@@ -174,6 +179,7 @@ export function useLuaRunner(
 
     worker.onerror = (event) => {
       inFlightRenderRef.current = false;
+      statusRef.current = "error";
       setState((prev) => ({
         ...prev,
         status: "error",
@@ -253,11 +259,11 @@ export function useLuaRunner(
       const nextT = Math.max(0, t);
       timeRef.current = nextT;
       setState((prev) => ({ ...prev, t: nextT }));
-      if (state.status === "ready") {
+      if (statusRef.current === "ready") {
         sendRender(nextT);
       }
     },
-    [state.status, sendRender],
+    [sendRender],
   );
 
   const resetTime = useCallback(() => {
