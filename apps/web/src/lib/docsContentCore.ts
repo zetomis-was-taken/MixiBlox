@@ -1,10 +1,17 @@
 import { GRID_HEIGHT, GRID_WIDTH } from "@mixiblox/lua-runtime";
 import type { DocsPageData } from "../types/docs";
 import { createDocsPage } from "./docsNav";
-import { STARTER_LUA_CODE } from "./luaWorkerProtocol";
 
 const MINIMAL_STATIC_CODE = `function main(x, y, t)
   if x == y or x + y == W - 1 then
+    return CYAN
+  end
+  return BLACK
+end`;
+
+const SIMPLE_ANIMATION_CODE = `function main(x, y, t)
+  local offset = floor(t * 8)
+  if (x - offset) % W < 4 then
     return CYAN
   end
   return BLACK
@@ -90,7 +97,7 @@ export const introductionPage: DocsPageData = createDocsPage("", [
     cards: [
       {
         title: "Quick Start",
-        description: "Run your first animated shader and learn the anatomy of main(x, y, t).",
+        description: "Run your first shader and learn the anatomy of main(x, y, t).",
         to: "/docs/quick-start",
         badge: "START",
       },
@@ -136,21 +143,22 @@ export const quickStartPage: DocsPageData = createDocsPage("quick-start", [
   {
     type: "heading",
     id: "your-first-shader",
-    text: "Your First Animated Shader",
+    text: "Your First Shader",
     level: 2,
   },
   {
     type: "paragraph",
-    text: "Edit the code below and press **Run** (or `Ctrl+Enter`) to see your changes immediately. This is the same starter ripple shader used in the [Sandbox](/sandbox).",
+    text: "Start with a static example that ignores `t` so it renders the same image on every frame. Edit the code below and press **Run** (or `Ctrl+Enter`) to see your changes immediately.",
   },
   {
     type: "demo",
-    title: "Concentric Ripples",
-    description: "Computes distance from the canvas center (15.5, 15.5) and maps a moving sine wave onto a blue-to-white ramp.",
-    code: STARTER_LUA_CODE,
+    title: "Diagonal Cross",
+    description: "Draws a crisp cyan X across a black canvas using x, y, and W.",
+    code: MINIMAL_STATIC_CODE,
     autoLoad: true,
-    defaultPlaying: true,
-    sandboxTitle: "Quick Start Ripples",
+    defaultPlaying: false,
+    staticOnly: true,
+    sandboxTitle: "Diagonal Cross",
   },
   {
     type: "heading",
@@ -162,27 +170,29 @@ export const quickStartPage: DocsPageData = createDocsPage("quick-start", [
     type: "list",
     ordered: true,
     items: [
-      "**Top-level setup:** Constants like `local RAMP = {...}` run once when the shader loads. Keep lookup tables and fixed numbers outside `main`.",
       "**Inputs (`x, y, t`):** `x` runs `0..31` left-to-right, `y` runs `0..31` top-to-bottom, and `t` is the frame time in seconds.",
       "**Return value:** Return an integer color index `0..15` (or a named constant like `CYAN`). You can also return a boolean (`true` = `WHITE`, `false` = `BLACK`).",
+      "**Top-level setup:** Constants or lookup tables declared outside `main` run once when the shader loads, which avoids rebuilding them for every pixel.",
     ],
   },
   {
     type: "heading",
-    id: "minimal-static",
-    text: "Minimal Static Example",
+    id: "adding-animation",
+    text: "Adding Animation",
     level: 2,
   },
   {
     type: "paragraph",
-    text: "When a shader ignores `t`, it produces the same image on every frame. Here is a crisp diagonal X using `W` and built-in color names:",
+    text: "Once you use `t`, the frame updates over time. This example shifts a 4-pixel-wide vertical stripe across the canvas at 8 pixels per second, using `% W` to wrap around:",
   },
   {
-    type: "code",
-    title: "Diagonal Cross",
-    code: MINIMAL_STATIC_CODE,
-    openInSandbox: true,
-    sandboxTitle: "Diagonal Cross",
+    type: "demo",
+    title: "Moving Stripe",
+    description: "Shifts a vertical cyan bar across the canvas using floor, subtraction, and % W.",
+    code: SIMPLE_ANIMATION_CODE,
+    autoLoad: false,
+    defaultPlaying: true,
+    sandboxTitle: "Moving Stripe",
   },
   {
     type: "heading",
