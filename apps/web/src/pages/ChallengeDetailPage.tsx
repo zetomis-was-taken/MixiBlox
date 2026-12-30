@@ -75,6 +75,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [rateLimitUntilMs, setRateLimitUntilMs] = useState<number | null>(null);
   const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
   const [activeSubmission, setActiveSubmission] =
     useState<GradingBannerSubmission | null>(null);
@@ -199,22 +200,38 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   const codeEmpty = code.trim().length === 0;
 
   useEffect(() => {
-    if (retryAfterSeconds <= 0) {
+    if (rateLimitUntilMs === null) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      setRetryAfterSeconds((prev) => {
-        if (prev <= 1) {
-          setSubmitError(null);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    let timer: number | undefined;
 
-    return () => window.clearTimeout(timer);
-  }, [retryAfterSeconds]);
+    const tick = () => {
+      const remainingMs = rateLimitUntilMs - Date.now();
+      if (remainingMs <= 0) {
+        setRateLimitUntilMs(null);
+        setRetryAfterSeconds(0);
+        setSubmitError(null);
+        return;
+      }
+
+      const nextSeconds = Math.ceil(remainingMs / 1000);
+      setRetryAfterSeconds(nextSeconds);
+      const delayMs = remainingMs - (nextSeconds - 1) * 1000;
+      timer = window.setTimeout(tick, Math.max(50, delayMs));
+    };
+
+    const initialRemainingMs = rateLimitUntilMs - Date.now();
+    const initialSeconds = Math.ceil(initialRemainingMs / 1000);
+    const initialDelayMs = initialRemainingMs - (initialSeconds - 1) * 1000;
+    timer = window.setTimeout(tick, Math.max(50, initialDelayMs));
+
+    return () => {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [rateLimitUntilMs]);
 
   const handleSubmit = useCallback(async () => {
     if (!user || submitting || retryAfterSeconds > 0 || codeEmpty || codeTooLarge) {
@@ -237,7 +254,13 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
         queryKey: queryKeys.submissions.all,
       });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429 && err.retryAfterSeconds) {
+      if (
+        err instanceof ApiError &&
+        err.status === 429 &&
+        err.retryAfterSeconds !== undefined &&
+        err.retryAfterSeconds > 0
+      ) {
+        setRateLimitUntilMs(Date.now() + err.retryAfterSeconds * 1000);
         setRetryAfterSeconds(err.retryAfterSeconds);
       }
       setSubmitError(
@@ -497,7 +520,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
                 tone="danger"
                 message={
                   retryAfterSeconds > 0
-                    ? `Too many submissions. Please wait ${retryAfterSeconds}s before trying again.`
+                    ? "Too many submissions. Please retry after the cooldown."
                     : submitError!
                 }
               />

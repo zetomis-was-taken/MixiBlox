@@ -24,18 +24,24 @@ function signOutLocallyOnce(): Promise<void> {
   return pendingSignOut;
 }
 
+const MAX_RETRY_AFTER_SECONDS = 3600;
+
 function parseRetryAfterSeconds(header: string | null): number | undefined {
   if (!header) {
     return undefined;
   }
-  const seconds = Number(header.trim());
-  if (Number.isFinite(seconds) && seconds > 0) {
-    return Math.ceil(seconds);
+  const trimmed = header.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    return seconds > 0 ? Math.min(seconds, MAX_RETRY_AFTER_SECONDS) : undefined;
   }
-  const dateMs = Date.parse(header);
+  if (Number.isFinite(Number(trimmed))) {
+    return undefined;
+  }
+  const dateMs = Date.parse(trimmed);
   if (!Number.isNaN(dateMs)) {
     const diff = Math.ceil((dateMs - Date.now()) / 1000);
-    return diff > 0 ? diff : undefined;
+    return diff > 0 ? Math.min(diff, MAX_RETRY_AFTER_SECONDS) : undefined;
   }
   return undefined;
 }
