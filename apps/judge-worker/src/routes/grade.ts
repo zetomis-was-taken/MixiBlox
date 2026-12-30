@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { HARD_TIMEOUT_MS } from "@mixiblox/lua-runtime";
+import { buildCacheKey, withCache } from "@mixiblox/redis";
 import {
   GradeJobRequestSchema,
   type ApiErrorResponse,
@@ -15,6 +16,8 @@ import { QueueFullError, gradeSemaphore } from "../lib/semaphore.js";
 import { supabase } from "../lib/supabase.js";
 import { verifyQstashSignature } from "../middleware/verify-qstash.js";
 import type { RequestIdVariables } from "../middleware/request-logger.js";
+
+const CHALLENGE_CACHE_TTL_SECONDS = 300;
 
 export const gradeRoute = new Hono<{ Variables: RequestIdVariables }>();
 
@@ -81,13 +84,36 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     );
   }
 
-  const { data: challenge, error: challengeError } = await supabase
-    .from("challenges")
-    .select("id, grid_size, test_timestamps, test_frames")
-    .eq("id", submission.challenge_id)
-    .maybeSingle();
+  let challenge: {
+    id: string;
+    grid_size: number;
+    test_timestamps: number[];
+    test_frames: string[];
+  } | null;
+  try {
+    challenge = await withCache({
+      key: buildCacheKey(["challenges", "judge", submission.challenge_id]),
+      ttlSeconds: CHALLENGE_CACHE_TTL_SECONDS,
+      fetcher: async () => {
+        const { data, error } = await supabase
+          .from("challenges")
+          .select("id, grid_size, test_timestamps, test_frames")
+          .eq("id", submission.challenge_id)
+          .maybeSingle();
 
-  if (challengeError) {
+        if (error) {
+          throw error;
+        }
+
+        return data as {
+          id: string;
+          grid_size: number;
+          test_timestamps: number[];
+          test_frames: string[];
+        } | null;
+      },
+    });
+  } catch (challengeError) {
     logger.error(
       {
         err: challengeError,
@@ -98,7 +124,12 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Failed to load challenge",
     );
     return c.json<ApiErrorResponse>(
-      { code: "INTERNAL_ERROR", message: challengeError.message },
+      {
+        code: "INTERNAL_ERROR",
+        message:
+          (challengeError as { message?: string })?.message ??
+          "Failed to load challenge",
+      },
       500,
     );
   }
