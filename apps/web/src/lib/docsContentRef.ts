@@ -43,7 +43,8 @@ function main(x, y, t)
   local cellY = floor(y / 2)
   local stepT = floor(t * 4)
   local n = hash(cellX + stepT * 13, cellY + stepT * 7)
-  return RAMP[floor(n * #RAMP) + 1]
+  local idx = clamp(floor(n * #RAMP) + 1, 1, #RAMP)
+  return RAMP[idx]
 end`;
 
 const RECIPE_GRADIENT_CODE = `local RAMP = {DARK_BLUE, BLUE, SKY_BLUE, CYAN, WHITE}
@@ -129,9 +130,9 @@ end
 
 function main(x, y, t)
   local col = colorFor(x, y, t)
-  -- Print only once per frame to avoid hitting 64 prints/sec!
-  if x == 16 and y == 16 and floor(t * 2) == 0 then
-    print("center color:", col, "at t =", round(t * 100) / 100)
+  -- Print once at pixel (16, 16) on frame t == 0
+  if x == 16 and y == 16 and t == 0 then
+    print("center color:", col, "at t =", t)
   end
   return col
 end`;
@@ -594,7 +595,7 @@ export const solvingChallengesPage: DocsPageData = createDocsPage(
     {
       type: "demo",
       title: "Gated print() Console Demo",
-      description: "Logs the center pixel's computed color index once per run without spamming the console.",
+      description: "Logs pixel (16, 16)'s color index once on frame t = 0 without hitting the 64 prints/sec limit.",
       code: DEBUG_DEMO_CODE,
       autoLoad: true,
       defaultPlaying: false,

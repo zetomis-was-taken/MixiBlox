@@ -28,10 +28,13 @@ end`;
 const COORDINATES_DEMO_CODE = `function main(x, y, t)
   local u = x / (W - 1)
   local v = y / (H - 1)
-  -- Top-left is dark (0,0), bottom-right is bright (31,31)
   if x < 2 and y < 2 then return WHITE end
   if x >= W - 2 and y >= H - 2 then return YELLOW end
-  return floor((u + v) * 0.5 * 3.999) + DARK_BLUE
+  local diag = (u + v) * 0.5 -- 0 at top-left, 1 at bottom-right
+  if diag < 0.25 then return DARK_BLUE end
+  if diag < 0.5 then return BLUE end
+  if diag < 0.75 then return SKY_BLUE end
+  return CYAN
 end`;
 
 const PALETTE_RAMPS_DEMO_CODE = `local GRAY = {BLACK, DARK_GRAY, GRAY, LIGHT_GRAY, WHITE}
@@ -388,9 +391,13 @@ export const coordinatesAndColorsPage: DocsPageData = createDocsPage(
       body: "Because `true` maps to `1` (`WHITE`) and `false` maps to `0` (`BLACK`), simple silhouettes can return a condition directly: `return dist(x, y, 15.5, 15.5) < 10`.",
     },
     {
+      type: "paragraph",
+      text: "You can either branch with `if ... then return COLOR end` for clear thresholds, or return a computed number directly when you want concise formula-based shading.",
+    },
+    {
       type: "demo",
       title: "Coordinate Corners & UV Gradient",
-      description: "WHITE marks top-left (0,0), YELLOW marks bottom-right (31,31), and the background steps through the blue ramp using u and v.",
+      description: "WHITE marks top-left (0,0), YELLOW marks bottom-right (31,31), and explicit if-thresholds step across the blue ramp using u and v.",
       code: COORDINATES_DEMO_CODE,
       autoLoad: true,
       staticOnly: true,
