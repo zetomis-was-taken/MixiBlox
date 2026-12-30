@@ -8,6 +8,7 @@ FROM pnpm-base AS builder
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/logger/package.json ./packages/logger/
 COPY packages/lua-runtime/package.json ./packages/lua-runtime/
+COPY packages/ratelimit/package.json ./packages/ratelimit/
 COPY packages/redis/package.json ./packages/redis/
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/judge-worker/package.json ./apps/judge-worker/
@@ -18,6 +19,8 @@ RUN pnpm install --frozen-lockfile --filter @mixiblox/core-api... --filter "{.}"
 
 COPY packages/logger/tsconfig.json packages/logger/tsconfig.build.json ./packages/logger/
 COPY packages/logger/src ./packages/logger/src
+COPY packages/ratelimit/tsconfig.json packages/ratelimit/tsconfig.build.json ./packages/ratelimit/
+COPY packages/ratelimit/src ./packages/ratelimit/src
 COPY packages/redis/tsconfig.json packages/redis/tsconfig.build.json ./packages/redis/
 COPY packages/redis/src ./packages/redis/src
 COPY packages/shared/tsconfig.json packages/shared/tsconfig.build.json ./packages/shared/
@@ -31,6 +34,7 @@ FROM pnpm-base AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/logger/package.json ./packages/logger/
 COPY packages/lua-runtime/package.json ./packages/lua-runtime/
+COPY packages/ratelimit/package.json ./packages/ratelimit/
 COPY packages/redis/package.json ./packages/redis/
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/judge-worker/package.json ./apps/judge-worker/
@@ -48,6 +52,10 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=prod-deps /app/packages/logger/package.json ./packages/logger/
 COPY --from=prod-deps /app/packages/logger/node_modules ./packages/logger/node_modules
 COPY --from=builder /app/packages/logger/dist ./packages/logger/dist
+
+COPY --from=prod-deps /app/packages/ratelimit/package.json ./packages/ratelimit/
+COPY --from=prod-deps /app/packages/ratelimit/node_modules ./packages/ratelimit/node_modules
+COPY --from=builder /app/packages/ratelimit/dist ./packages/ratelimit/dist
 
 COPY --from=prod-deps /app/packages/redis/package.json ./packages/redis/
 COPY --from=prod-deps /app/packages/redis/node_modules ./packages/redis/node_modules

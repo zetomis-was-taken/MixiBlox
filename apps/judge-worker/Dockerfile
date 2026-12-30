@@ -8,6 +8,7 @@ FROM pnpm-base AS builder
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/logger/package.json ./packages/logger/
 COPY packages/lua-runtime/package.json ./packages/lua-runtime/
+COPY packages/ratelimit/package.json ./packages/ratelimit/
 COPY packages/redis/package.json ./packages/redis/
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/judge-worker/package.json ./apps/judge-worker/
@@ -33,6 +34,7 @@ FROM pnpm-base AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/logger/package.json ./packages/logger/
 COPY packages/lua-runtime/package.json ./packages/lua-runtime/
+COPY packages/ratelimit/package.json ./packages/ratelimit/
 COPY packages/redis/package.json ./packages/redis/
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/judge-worker/package.json ./apps/judge-worker/
