@@ -23,7 +23,7 @@ local RAMP = {0, 1, 2, 12, 7}
 
 function main(x, y, t)
   local d = dist(x, y, 16, 16)
-  local idx = floor((sin(d * 0.3 - t * 4) * 0.5 + 0.5) * #RAMP) + 1
+  local idx = clamp(floor((sin(d * 0.3 - t * 4) * 0.5 + 0.5) * #RAMP) + 1, 1, #RAMP)
   return RAMP[idx]
 end
 ```
@@ -107,9 +107,9 @@ The following globals and libraries are stripped from the user `_ENV` for securi
 | **Debug & GC** | `debug`, `collectgarbage`, host `_G` | `debug.sethook` is reserved for host instruction limiting; user access would break the sandbox. |
 | **Coroutines** | `coroutine` | Unneeded for shaders and bypasses main-thread instruction hooks if unhandled. |
 | **Non-deterministic RNG** | `math.random`, `math.randomseed` | Stateful PRNG breaks pixel-order independence; use `hash(x, y)` instead. |
-| **Strings & Table Lib** | `string`, `utf8`, `table.*`, `tostring` | Prevents OOM/ReDoS (`string.rep`, pattern matching) and keeps the API minimal. |
+| **Strings & Table Lib** | `string`, `utf8`, `table.*` | Prevents OOM/ReDoS (`string.rep`, pattern matching) and keeps the API minimal. |
 | **Metatables** | `setmetatable`, `getmetatable`, `rawget`, `rawset`, `rawequal`, `rawlen` | Prevents metatable sandbox escapes (primitive metatables are also locked). |
-| **Protected Calls & Misc** | `pcall`, `xpcall`, `warn`, `_VERSION` | Disallows catching internal `INSTRUCTION_LIMIT` aborts and strips unneeded host globals. |
+| **Protected Calls & Misc** | `pcall`, `xpcall`, `tostring`, `warn`, `_VERSION` | Disallows catching internal `INSTRUCTION_LIMIT` aborts and strips unneeded Base/host globals (`print` uses a closed-over internal `_tostring`). |
 
 ---
 
