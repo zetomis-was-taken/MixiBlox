@@ -5,8 +5,9 @@ export type DocsInlineToken =
   | { type: "link"; label: string; href: string; external: boolean };
 
 const CODE_PATTERN = /(`[^`]+`)/g;
-const INLINE_PATTERN = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
-const LINK_PATTERN = /^\[([^\]]+)\]\(([^)]+)\)$/;
+const INLINE_PATTERN =
+  /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\((?:[^()]+|\([^()]*\))+\))/g;
+const LINK_PATTERN = /^\[([^\]]+)\]\((.+)\)$/;
 
 function parseInlineCode(input: string): DocsInlineToken[] {
   const tokens: DocsInlineToken[] = [];
@@ -32,6 +33,10 @@ export function isExternalDocsHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
+export function isSafeDocsHref(href: string): boolean {
+  return /^(https?:\/\/|\/(?!\/)|#|\.\.?\/)/i.test(href.trim());
+}
+
 export function parseDocsInlineText(input: string): DocsInlineToken[] {
   const tokens: DocsInlineToken[] = [];
   let lastIndex = 0;
@@ -49,11 +54,11 @@ export function parseDocsInlineText(input: string): DocsInlineToken[] {
       tokens.push({ type: "strong", children: parseInlineCode(raw.slice(2, -2)) });
     } else {
       const linkMatch = LINK_PATTERN.exec(raw);
-      if (linkMatch) {
-        const [, label, href] = linkMatch;
+      if (linkMatch && isSafeDocsHref(linkMatch[2])) {
+        const href = linkMatch[2].trim();
         tokens.push({
           type: "link",
-          label,
+          label: linkMatch[1],
           href,
           external: isExternalDocsHref(href),
         });
