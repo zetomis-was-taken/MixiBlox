@@ -30,6 +30,12 @@ export function HomePage() {
         </div>
         <div className="flex items-center gap-2">
           <Link
+            to="/docs"
+            className={buttonClassName({ variant: "secondary", size: "sm" })}
+          >
+            Docs
+          </Link>
+          <Link
             to="/sandbox"
             className={buttonClassName({ variant: "secondary", size: "sm" })}
           >

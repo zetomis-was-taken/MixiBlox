@@ -62,6 +62,17 @@ export function LandingSidebar({
 
       <div className="px-4 py-5 flex flex-col gap-3">
         <Link
+          to="/docs"
+          className={buttonClassName({
+            variant: "ghost",
+            size: "md",
+            tone: "dark",
+            className: "w-full",
+          })}
+        >
+          Docs
+        </Link>
+        <Link
           to="/login"
           className={buttonClassName({
             variant: "inverse",
