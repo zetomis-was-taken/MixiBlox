@@ -14,6 +14,11 @@ services:
     volumes:
       - ./apps/judge-worker:/app/apps/judge-worker
       - /app/apps/judge-worker/node_modules
+      # Bind mounts mask image-built dist/; run `pnpm build` on host to keep ./dist current
+      - ./packages/logger:/app/packages/logger
+      - /app/packages/logger/node_modules
+      - ./packages/redis:/app/packages/redis
+      - /app/packages/redis/node_modules
       - ./packages/shared:/app/packages/shared
       - /app/packages/shared/node_modules
       - ./packages/lua-runtime:/app/packages/lua-runtime
@@ -37,6 +42,11 @@ services:
     volumes:
       - ./apps/core-api:/app/apps/core-api
       - /app/apps/core-api/node_modules
+      # Bind mounts mask image-built dist/; run `pnpm build` on host to keep ./dist current
+      - ./packages/logger:/app/packages/logger
+      - /app/packages/logger/node_modules
+      - ./packages/redis:/app/packages/redis
+      - /app/packages/redis/node_modules
       - ./packages/shared:/app/packages/shared
       - /app/packages/shared/node_modules
       - ./packages/lua-runtime:/app/packages/lua-runtime

@@ -24,6 +24,30 @@ export function setFetchHandler(handler: FetchHandler | null): void {
   customFetchHandler = handler;
 }
 
+export type RedisResponseEntry = { result: unknown } | { error: string };
+
+export function mockRedisFetch(
+  handler: (command: unknown[]) => RedisResponseEntry,
+): unknown[][] {
+  const calls: unknown[][] = [];
+
+  setFetchHandler(async (_input, init) => {
+    const body = JSON.parse(String(init?.body ?? "[]"));
+    const commands = Array.isArray(body[0]) ? body : [body];
+    const results = commands.map((command: unknown[]) => {
+      calls.push(command);
+      return handler(command);
+    });
+
+    return new Response(
+      JSON.stringify(Array.isArray(body[0]) ? results : results[0]),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  });
+
+  return calls;
+}
+
 globalThis.fetch = async (input, init) => {
   const url =
     typeof input === "string"

@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import { HARD_TIMEOUT_MS } from "@mixiblox/lua-runtime";
+import { buildCacheKey, incrementCache } from "@mixiblox/redis";
 import {
   GradeJobRequestSchema,
   type ApiErrorResponse,
   type GradeJobResponse,
   type SubmissionStatus,
 } from "@mixiblox/shared";
+import { getJudgeChallenge, type JudgeChallengeRow } from "../lib/challenges.js";
 import { QUEUE_RETRY_AFTER_SECONDS } from "../lib/constants.js";
 import { unpackFrameBase64 } from "../lib/frames.js";
 import { saveGradeResult } from "../lib/grade-result.js";
@@ -81,13 +83,10 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     );
   }
 
-  const { data: challenge, error: challengeError } = await supabase
-    .from("challenges")
-    .select("id, grid_size, test_timestamps, test_frames")
-    .eq("id", submission.challenge_id)
-    .maybeSingle();
-
-  if (challengeError) {
+  let challenge: JudgeChallengeRow | null;
+  try {
+    challenge = await getJudgeChallenge(submission.challenge_id);
+  } catch (challengeError) {
     logger.error(
       {
         err: challengeError,
@@ -98,7 +97,13 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Failed to load challenge",
     );
     return c.json<ApiErrorResponse>(
-      { code: "INTERNAL_ERROR", message: challengeError.message },
+      {
+        code: "INTERNAL_ERROR",
+        message:
+          challengeError instanceof Error
+            ? challengeError.message
+            : "Failed to load challenge",
+      },
       500,
     );
   }
@@ -204,6 +209,12 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     return c.json<ApiErrorResponse>(
       { code: "INTERNAL_ERROR", message: updateError.message },
       500,
+    );
+  }
+
+  if (status === "PASSED") {
+    await incrementCache(
+      buildCacheKey(["leaderboard", "ver", submission.challenge_id]),
     );
   }
 
