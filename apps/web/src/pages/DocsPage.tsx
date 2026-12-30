@@ -11,7 +11,12 @@ import { DocsBlockRenderer } from "../components/docs/DocsBlockRenderer";
 import { DocsToc } from "../components/docs/DocsToc";
 import { buttonClassName } from "../lib/buttonStyles";
 import { getDocsPage } from "../lib/docsContent";
-import { getDocsHref, getPrevNextDocs, pageToMarkdown } from "../lib/docsNav";
+import {
+  decodeDocsHash,
+  getDocsHref,
+  getPrevNextDocs,
+  pageToMarkdown,
+} from "../lib/docsNav";
 
 export function DocsPage() {
   const { slug = "" } = useParams();
@@ -42,9 +47,11 @@ export function DocsPage() {
       : "Page Not Found — MixiBlox Docs";
 
     if (hash) {
-      const targetId = hash.slice(1);
+      const targetId = decodeDocsHash(hash);
       const frame = window.requestAnimationFrame(() => {
-        document.getElementById(targetId)?.scrollIntoView();
+        if (targetId) {
+          document.getElementById(targetId)?.scrollIntoView();
+        }
       });
       return () => window.cancelAnimationFrame(frame);
     }

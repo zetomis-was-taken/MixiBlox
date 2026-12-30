@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, Play, Trophy } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { DOCS_GITHUB_URL } from "../../lib/docsNav";
+import { DOCS_GITHUB_URL, decodeDocsHash } from "../../lib/docsNav";
 import type { DocsTocItem } from "../../types/docs";
 
 interface DocsTocProps {
@@ -10,46 +10,70 @@ interface DocsTocProps {
 }
 
 export function DocsToc({ items }: DocsTocProps) {
-  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
+  const [activeId, setActiveId] = useState<string>(() => {
+    const hashId = decodeDocsHash(window.location.hash);
+    return items.some((item) => item.id === hashId)
+      ? hashId
+      : (items[0]?.id ?? "");
+  });
 
   useEffect(() => {
-    setActiveId(items[0]?.id ?? "");
-    if (items.length === 0 || typeof IntersectionObserver === "undefined") {
+    if (items.length === 0) {
+      setActiveId("");
       return;
     }
 
-    const elements = items
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
+    const activationOffset = 120;
 
-    if (elements.length === 0) {
-      return;
+    const updateActive = () => {
+      const elements = items
+        .map((item) => ({ id: item.id, el: document.getElementById(item.id) }))
+        .filter((entry): entry is { id: string; el: HTMLElement } => entry.el !== null);
+
+      if (elements.length === 0) {
+        setActiveId(items[0].id);
+        return;
+      }
+
+      const hashId = decodeDocsHash(window.location.hash);
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+
+      if (atBottom && hashId && elements.some((entry) => entry.id === hashId)) {
+        setActiveId(hashId);
+        return;
+      }
+
+      let current = elements[0].id;
+      for (const { id, el } of elements) {
+        if (el.getBoundingClientRect().top <= activationOffset) {
+          current = id;
+        } else {
+          break;
+        }
+      }
+      setActiveId(current);
+    };
+
+    const initialHashId = decodeDocsHash(window.location.hash);
+    if (initialHashId && items.some((item) => item.id === initialHashId)) {
+      setActiveId(initialHashId);
+    } else {
+      updateActive();
     }
 
-    const visibleIds = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visibleIds.add(entry.target.id);
-          } else {
-            visibleIds.delete(entry.target.id);
-          }
-        }
+    const frame = window.requestAnimationFrame(updateActive);
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    window.addEventListener("hashchange", updateActive);
 
-        const firstVisible = items.find((item) => visibleIds.has(item.id));
-        if (firstVisible) {
-          setActiveId(firstVisible.id);
-        }
-      },
-      { rootMargin: "-72px 0px -65% 0px", threshold: 0 },
-    );
-
-    for (const el of elements) {
-      observer.observe(el);
-    }
-
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+      window.removeEventListener("hashchange", updateActive);
+    };
   }, [items]);
 
   return (

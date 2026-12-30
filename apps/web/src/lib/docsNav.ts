@@ -132,6 +132,15 @@ export function getDocsHref(slug: string): string {
   return slug === "" ? "/docs" : `/docs/${slug}`;
 }
 
+export function decodeDocsHash(hash: string): string {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export function getPrevNextDocs(slug: string): {
   prev: DocsNavItem | null;
   next: DocsNavItem | null;
