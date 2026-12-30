@@ -19,7 +19,9 @@ function shutdown(): void {
     return;
   }
   shuttingDown = true;
-  server.close(() => process.exit(0));
+  server.close(() => {
+    logger.flush(() => process.exit(0));
+  });
 }
 
 process.on("SIGTERM", shutdown);

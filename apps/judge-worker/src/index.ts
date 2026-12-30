@@ -25,7 +25,9 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
 });
 
 const shutdown = () => {
-  server.close(() => process.exit(0));
+  server.close(() => {
+    logger.flush(() => process.exit(0));
+  });
 };
 
 process.on("SIGTERM", shutdown);
