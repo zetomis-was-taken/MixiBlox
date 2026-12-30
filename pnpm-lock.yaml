@@ -194,12 +194,12 @@ importers:
 
   apps/core-api:
     dependencies:
-      '@axiomhq/pino':
-        specifier: ^2.0.0
-        version: 2.0.0
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
+      '@mixiblox/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
       '@mixiblox/redis':
         specifier: workspace:*
         version: link:../../packages/redis
@@ -221,28 +221,22 @@ importers:
       jose:
         specifier: ^6.3.1
         version: 6.3.1
-      pino:
-        specifier: ^10.4.0
-        version: 10.4.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
-      pino-pretty:
-        specifier: ^13.2.0
-        version: 13.2.0
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
 
   apps/judge-worker:
     dependencies:
-      '@axiomhq/pino':
-        specifier: ^2.0.0
-        version: 2.0.0
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
+      '@mixiblox/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
       '@mixiblox/lua-runtime':
         specifier: workspace:*
         version: link:../../packages/lua-runtime
@@ -264,16 +258,10 @@ importers:
       hono:
         specifier: ^4.13.23
         version: 4.13.23
-      pino:
-        specifier: ^10.4.0
-        version: 10.4.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
-      pino-pretty:
-        specifier: ^13.2.0
-        version: 13.2.0
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -383,6 +371,25 @@ importers:
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
+
+  packages/logger:
+    dependencies:
+      '@axiomhq/pino':
+        specifier: ^2.0.0
+        version: 2.0.0
+      pino:
+        specifier: ^10.4.0
+        version: 10.4.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      pino-pretty:
+        specifier: ^13.2.0
+        version: 13.2.0
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/lua-runtime:
     dependencies:
