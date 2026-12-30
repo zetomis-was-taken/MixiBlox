@@ -1,4 +1,4 @@
-export { getRedis } from "./client.js";
+export { getRedis, sanitizeRedisError } from "./client.js";
 export {
   CACHE_KEY_PREFIX,
   buildCacheKey,
