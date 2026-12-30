@@ -21,6 +21,10 @@ export function conflict(message: string): ApiErrorResponse {
   return { code: "CONFLICT", message };
 }
 
+export function tooManyRequests(message: string): ApiErrorResponse {
+  return { code: "TOO_MANY_REQUESTS", message };
+}
+
 export function internalError(message: string): ApiErrorResponse {
   return { code: "INTERNAL_ERROR", message };
 }

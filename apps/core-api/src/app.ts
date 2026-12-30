@@ -39,7 +39,13 @@ app.use(
     origin: allowedOrigins,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization", "x-request-id"],
-    exposeHeaders: ["x-request-id"],
+    exposeHeaders: [
+      "x-request-id",
+      "Retry-After",
+      "X-RateLimit-Limit",
+      "X-RateLimit-Remaining",
+      "X-RateLimit-Reset",
+    ],
     credentials: true,
   }),
 );
