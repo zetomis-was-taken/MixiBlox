@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { createQueryMock, setFetchHandler, signTestJwt } from "../test-utils.js";
 import { app } from "../app.js";
+import {
+  processStorageDeletionQueue,
+  sweepOrphanedAvatars,
+} from "../lib/profiles.js";
 import { supabase } from "../lib/supabase.js";
 import { logger } from "../lib/logger.js";
 
@@ -558,5 +562,105 @@ describe("Profiles routes", () => {
     });
     assert.equal(confirmRes.status, 200);
     assert.equal(warnMock.mock.callCount(), 3);
+  });
+
+  it("processStorageDeletionQueue removes queued objects and clears only succeeded rows", async () => {
+    const removed: Array<{ bucket: string; paths: string[] }> = [];
+    const deletedIds: unknown[] = [];
+
+    mock.method(supabase, "from", (table: string) => {
+      assert.equal(table, "storage_deletion_queue");
+      return {
+        select: () => ({
+          order: () => ({
+            limit: async () => ({
+              data: [
+                { id: 1, bucket_id: "avatars", object_path: `${USER_ID}/a.png` },
+                { id: 2, bucket_id: "avatars", object_path: `${USER_ID}/b.png` },
+              ],
+              error: null,
+            }),
+          }),
+        }),
+        delete: () => ({
+          in: async (_col: string, ids: number[]) => {
+            deletedIds.push(...ids);
+            return { error: null };
+          },
+        }),
+      };
+    });
+
+    mock.method(supabase.storage, "from", (bucket: string) => ({
+      remove: async (paths: string[]) => {
+        removed.push({ bucket, paths });
+        return { data: [], error: null };
+      },
+    }));
+
+    const count = await processStorageDeletionQueue();
+    assert.equal(count, 2);
+    assert.deepEqual(removed, [
+      { bucket: "avatars", paths: [`${USER_ID}/a.png`, `${USER_ID}/b.png`] },
+    ]);
+    assert.deepEqual(deletedIds, [1, 2]);
+  });
+
+  it("sweepOrphanedAvatars removes aged orphans and deleted users' avatars while keeping active and recent files", async () => {
+    const removedPaths: string[] = [];
+    const oldIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recentIso = new Date().toISOString();
+
+    mock.method(supabase, "from", (table: string) => {
+      assert.equal(table, "profiles");
+      return createQueryMock({
+        data: [
+          {
+            id: USER_ID,
+            avatar_url: `https://test.supabase.co/storage/v1/object/public/avatars/${USER_ID}/active.png`,
+          },
+        ],
+      });
+    });
+
+    mock.method(supabase.storage, "from", () => ({
+      list: async (folder: string) => {
+        if (folder === "") {
+          return {
+            data: [
+              { id: null, name: USER_ID },
+              { id: null, name: OTHER_USER_ID },
+              { id: "file", name: ".emptyFolderPlaceholder" },
+            ],
+            error: null,
+          };
+        }
+        if (folder === USER_ID) {
+          return {
+            data: [
+              { id: "1", name: "active.png", created_at: oldIso },
+              { id: "2", name: "orphan.png", created_at: oldIso },
+              { id: "3", name: "fresh.png", created_at: recentIso },
+            ],
+            error: null,
+          };
+        }
+        return {
+          data: [{ id: "4", name: "deleted.png", created_at: oldIso }],
+          error: null,
+        };
+      },
+      remove: async (paths: string[]) => {
+        removedPaths.push(...paths);
+        return { data: [], error: null };
+      },
+    }));
+
+    const removed = await sweepOrphanedAvatars();
+    assert.equal(removed, 2);
+    assert.deepEqual(removedPaths, [
+      `${USER_ID}/orphan.png`,
+      `${OTHER_USER_ID}/deleted.png`,
+    ]);
   });
 });

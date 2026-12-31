@@ -26,6 +26,9 @@ const AVATAR_FILENAME_REGEX = /^[a-zA-Z0-9_-]+\.(png|jpg|webp)$/;
 const AVATAR_PUBLIC_PREFIX = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
 const AVATAR_LIST_PAGE_SIZE = 100;
 const ORPHAN_AVATAR_GRACE_MS = 10 * 60 * 1000;
+const DELETION_QUEUE_BATCH_SIZE = 50;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface ProfileRow {
   id: string;
@@ -185,15 +188,10 @@ function isWithinGracePeriod(
   return now - parsed < ORPHAN_AVATAR_GRACE_MS;
 }
 
-async function cleanupUnusedAvatars(userId: string): Promise<void> {
-  const current = await getProfileById(userId);
-  if (!current) {
-    return;
-  }
-
-  const activePath = current.avatarUrl
-    ? extractAvatarStoragePath(current.avatarUrl)
-    : null;
+async function removeUnusedAvatarsForUser(
+  userId: string,
+  activePath: string | null,
+): Promise<number> {
   const now = Date.now();
   const unusedPaths: string[] = [];
   let offset = 0;
@@ -235,16 +233,184 @@ async function cleanupUnusedAvatars(userId: string): Promise<void> {
     offset += AVATAR_LIST_PAGE_SIZE;
   }
 
-  if (unusedPaths.length > 0) {
-    const { error } = await supabase.storage
-      .from(AVATAR_BUCKET)
-      .remove(unusedPaths);
+  if (unusedPaths.length === 0) {
+    return 0;
+  }
+
+  const { error } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .remove(unusedPaths);
+  if (error) {
+    logger.warn(
+      { err: error, userId, count: unusedPaths.length },
+      "Failed to remove unused avatars",
+    );
+    return 0;
+  }
+  return unusedPaths.length;
+}
+
+async function cleanupUnusedAvatars(userId: string): Promise<void> {
+  const current = await getProfileById(userId);
+  if (!current) {
+    return;
+  }
+
+  const activePath = current.avatarUrl
+    ? extractAvatarStoragePath(current.avatarUrl)
+    : null;
+  await removeUnusedAvatarsForUser(userId, activePath);
+}
+
+export async function processStorageDeletionQueue(): Promise<number> {
+  let deleted = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("storage_deletion_queue")
+      .select("id, bucket_id, object_path")
+      .order("id", { ascending: true })
+      .limit(DELETION_QUEUE_BATCH_SIZE);
+
     if (error) {
-      logger.warn(
-        { err: error, userId, count: unusedPaths.length },
-        "Failed to remove unused avatars",
+      logger.warn({ err: error }, "Failed to read storage deletion queue");
+      break;
+    }
+
+    const rows = (data ?? []) as Array<{
+      id: number;
+      bucket_id: string;
+      object_path: string;
+    }>;
+    if (rows.length === 0) {
+      break;
+    }
+
+    const byBucket = new Map<string, Array<{ id: number; path: string }>>();
+    for (const row of rows) {
+      const list = byBucket.get(row.bucket_id) ?? [];
+      list.push({ id: row.id, path: row.object_path });
+      byBucket.set(row.bucket_id, list);
+    }
+
+    const completedIds: number[] = [];
+    for (const [bucketId, items] of byBucket) {
+      const { error: removeError } = await supabase.storage
+        .from(bucketId)
+        .remove(items.map((item) => item.path));
+      if (removeError) {
+        logger.warn(
+          { err: removeError, bucketId, count: items.length },
+          "Failed to remove queued storage objects",
+        );
+        continue;
+      }
+      for (const item of items) {
+        completedIds.push(item.id);
+      }
+    }
+
+    if (completedIds.length > 0) {
+      const { error: deleteError } = await supabase
+        .from("storage_deletion_queue")
+        .delete()
+        .in("id", completedIds);
+      if (deleteError) {
+        logger.warn(
+          { err: deleteError, count: completedIds.length },
+          "Failed to clear processed storage deletion queue rows",
+        );
+        break;
+      }
+      deleted += completedIds.length;
+    }
+
+    if (rows.length < DELETION_QUEUE_BATCH_SIZE || completedIds.length === 0) {
+      break;
+    }
+  }
+
+  return deleted;
+}
+
+export async function sweepOrphanedAvatars(): Promise<number> {
+  let removed = 0;
+  let offset = 0;
+
+  while (true) {
+    const { data: folders, error } = await supabase.storage
+      .from(AVATAR_BUCKET)
+      .list("", { limit: AVATAR_LIST_PAGE_SIZE, offset });
+
+    if (error) {
+      logger.warn({ err: error, offset }, "Failed to list avatar folders");
+      break;
+    }
+
+    if (!folders || folders.length === 0) {
+      break;
+    }
+
+    const userIds = folders
+      .map((entry) => entry.name)
+      .filter((name) => UUID_REGEX.test(name));
+
+    if (userIds.length > 0) {
+      const { data: profiles, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, avatar_url")
+        .in("id", userIds);
+
+      if (profileError) {
+        logger.warn(
+          { err: profileError, count: userIds.length },
+          "Failed to load profiles for avatar sweep",
+        );
+        break;
+      }
+
+      const activePaths = new Map<string, string | null>();
+      for (const profile of (profiles ?? []) as Array<{
+        id: string;
+        avatar_url: string | null;
+      }>) {
+        activePaths.set(
+          profile.id,
+          profile.avatar_url
+            ? extractAvatarStoragePath(profile.avatar_url)
+            : null,
+        );
+      }
+
+      for (const userId of userIds) {
+        removed += await removeUnusedAvatarsForUser(
+          userId,
+          activePaths.get(userId) ?? null,
+        );
+      }
+    }
+
+    if (folders.length < AVATAR_LIST_PAGE_SIZE) {
+      break;
+    }
+    offset += AVATAR_LIST_PAGE_SIZE;
+  }
+
+  return removed;
+}
+
+export async function runAvatarMaintenance(): Promise<void> {
+  try {
+    const queuedRemoved = await processStorageDeletionQueue();
+    const sweptRemoved = await sweepOrphanedAvatars();
+    if (queuedRemoved > 0 || sweptRemoved > 0) {
+      logger.info(
+        { queuedRemoved, sweptRemoved },
+        "Completed avatar storage maintenance",
       );
     }
+  } catch (err) {
+    logger.warn({ err }, "Avatar storage maintenance failed");
   }
 }
 

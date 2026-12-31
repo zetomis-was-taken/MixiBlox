@@ -135,6 +135,8 @@ export function createQueryMock(result: MockQueryResult) {
     "update",
     "delete",
     "eq",
+    "in",
+    "limit",
     "order",
     "range",
     "single",
