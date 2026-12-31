@@ -137,6 +137,14 @@ describe("Profile API schemas", () => {
     );
     assert.equal(
       CreateAvatarUploadUrlResponseSchema.safeParse({
+        uploadUrl: "javascript:alert(1)",
+        token: "abc",
+        path: `${VALID_UUID}/avatar.png`,
+      }).success,
+      false,
+    );
+    assert.equal(
+      CreateAvatarUploadUrlResponseSchema.safeParse({
         uploadUrl: "https://example.com/upload",
         token: "",
         path: `${VALID_UUID}/avatar.png`,

@@ -34,6 +34,20 @@ describe("ProfileSchema", () => {
     assert.equal(
       ProfileSchema.safeParse({
         ...validProfile,
+        avatarUrl: "javascript:alert(1)",
+      }).success,
+      false,
+    );
+    assert.equal(
+      ProfileSchema.safeParse({
+        ...validProfile,
+        avatarUrl: `https://example.com/${"a".repeat(2048)}`,
+      }).success,
+      false,
+    );
+    assert.equal(
+      ProfileSchema.safeParse({
+        ...validProfile,
         createdAt: "2026-01-01T00:00:00",
       }).success,
       false,
