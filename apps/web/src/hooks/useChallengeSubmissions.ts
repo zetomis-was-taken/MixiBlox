@@ -40,6 +40,10 @@ export function useChallengeSubmissions(
   const retry = useCallback(() => {
     void refetch();
   }, [refetch]);
+  const hasPending = Boolean(
+    query.data?.items.some((item) => item.status === "PENDING"),
+  );
+  const syncSubmissions = useCallback(() => refetch(), [refetch]);
 
   const handleRealtimeUpdate = useCallback(
     (updated: Submission) => {
@@ -79,7 +83,9 @@ export function useChallengeSubmissions(
   useSubmissionRealtime({
     userId,
     enabled: Boolean(userId),
+    isPending: hasPending,
     onUpdate: handleRealtimeUpdate,
+    onSync: syncSubmissions,
   });
 
   const error =
