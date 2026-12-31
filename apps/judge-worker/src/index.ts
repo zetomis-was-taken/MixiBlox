@@ -24,7 +24,10 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
   logger.info({ port: info.port }, "Judge worker listening");
 });
 
+let shuttingDown = false;
 const shutdown = () => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   server.close(() => {
     logger.flush(() => process.exit(0));
   });
