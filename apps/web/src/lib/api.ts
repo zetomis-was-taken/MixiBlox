@@ -141,7 +141,15 @@ async function apiRequest<T = void>(
   const data = await parseJsonSafely(response);
 
   if (!response.ok) {
-    if (response.status === 401 && accessToken) {
+    const parsedError = ApiErrorResponseSchema.safeParse(data);
+    if (
+      response.status === 401 &&
+      accessToken &&
+      !(
+        parsedError.success &&
+        parsedError.data.code === "INVALID_CURRENT_PASSWORD"
+      )
+    ) {
       await signOutLocallyOnce();
     }
 
@@ -150,7 +158,6 @@ async function apiRequest<T = void>(
         ? parseRetryAfterSeconds(response.headers.get("Retry-After"))
         : undefined;
 
-    const parsedError = ApiErrorResponseSchema.safeParse(data);
     if (parsedError.success) {
       throw new ApiError(
         parsedError.data.code,

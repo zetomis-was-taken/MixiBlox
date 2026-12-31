@@ -11,7 +11,6 @@ import {
   conflict,
   internalError,
   notFound,
-  unauthorized,
 } from "../lib/errors.js";
 import { logger } from "../lib/logger.js";
 import {
@@ -122,7 +121,10 @@ profilesRoute.patch("/me/password", authMiddleware, async (c) => {
     return c.json(response, 200);
   } catch (err) {
     if (err instanceof InvalidCurrentPasswordError) {
-      return c.json(unauthorized(err.message), 401);
+      return c.json(
+        { code: "INVALID_CURRENT_PASSWORD", message: err.message },
+        401,
+      );
     }
     logger.error(
       { err, requestId: c.get("requestId"), userId: user.id },
