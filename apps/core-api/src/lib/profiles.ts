@@ -11,6 +11,7 @@ import {
   type Profile,
 } from "@mixiblox/shared";
 import { supabase } from "./supabase.js";
+import { logger } from "./logger.js";
 
 const MIME_TO_EXT: Record<
   CreateAvatarUploadUrlRequest["contentType"],
@@ -23,6 +24,8 @@ const MIME_TO_EXT: Record<
 
 const AVATAR_FILENAME_REGEX = /^[a-zA-Z0-9_-]+\.(png|jpg|webp)$/;
 const AVATAR_PUBLIC_PREFIX = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
+const AVATAR_LIST_PAGE_SIZE = 100;
+const ORPHAN_AVATAR_GRACE_MS = 10 * 60 * 1000;
 
 interface ProfileRow {
   id: string;
@@ -165,6 +168,21 @@ export async function updatePassword(
   }
 }
 
+function isWithinGracePeriod(
+  file: { created_at?: string | null; updated_at?: string | null },
+  now: number,
+): boolean {
+  const timestamp = file.created_at ?? file.updated_at;
+  if (!timestamp) {
+    return false;
+  }
+  const parsed = Date.parse(timestamp);
+  if (Number.isNaN(parsed)) {
+    return false;
+  }
+  return now - parsed < ORPHAN_AVATAR_GRACE_MS;
+}
+
 async function cleanupUnusedAvatars(userId: string): Promise<void> {
   const current = await getProfileById(userId);
   if (!current) {
@@ -174,22 +192,57 @@ async function cleanupUnusedAvatars(userId: string): Promise<void> {
   const activePath = current.avatarUrl
     ? extractAvatarStoragePath(current.avatarUrl)
     : null;
+  const now = Date.now();
+  const unusedPaths: string[] = [];
+  let offset = 0;
 
-  const { data: files, error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .list(userId);
+  while (true) {
+    const { data: files, error } = await supabase.storage
+      .from(AVATAR_BUCKET)
+      .list(userId, { limit: AVATAR_LIST_PAGE_SIZE, offset });
 
-  if (error || !files || files.length === 0) {
-    return;
+    if (error) {
+      logger.warn(
+        { err: error, userId, offset },
+        "Failed to list avatars for cleanup",
+      );
+      break;
+    }
+
+    if (!files || files.length === 0) {
+      break;
+    }
+
+    for (const file of files) {
+      if (
+        file.id === null ||
+        !AVATAR_FILENAME_REGEX.test(file.name) ||
+        isWithinGracePeriod(file, now)
+      ) {
+        continue;
+      }
+      const filePath = `${userId}/${file.name}`;
+      if (filePath !== activePath) {
+        unusedPaths.push(filePath);
+      }
+    }
+
+    if (files.length < AVATAR_LIST_PAGE_SIZE) {
+      break;
+    }
+    offset += AVATAR_LIST_PAGE_SIZE;
   }
 
-  const unusedPaths = files
-    .filter((file) => file.id !== null && AVATAR_FILENAME_REGEX.test(file.name))
-    .map((file) => `${userId}/${file.name}`)
-    .filter((filePath) => filePath !== activePath);
-
   if (unusedPaths.length > 0) {
-    await supabase.storage.from(AVATAR_BUCKET).remove(unusedPaths);
+    const { error } = await supabase.storage
+      .from(AVATAR_BUCKET)
+      .remove(unusedPaths);
+    if (error) {
+      logger.warn(
+        { err: error, userId, count: unusedPaths.length },
+        "Failed to remove unused avatars",
+      );
+    }
   }
 }
 
@@ -197,7 +250,9 @@ export async function createAvatarUploadUrl(
   userId: string,
   contentType: CreateAvatarUploadUrlRequest["contentType"],
 ): Promise<CreateAvatarUploadUrlResponse> {
-  await cleanupUnusedAvatars(userId).catch(() => {});
+  await cleanupUnusedAvatars(userId).catch((err) => {
+    logger.warn({ err, userId }, "Failed to clean up unused avatars");
+  });
 
   const path = `${userId}/${randomUUID()}.${MIME_TO_EXT[contentType]}`;
 
@@ -256,10 +311,22 @@ export async function confirmAvatarUpload(
     ? extractAvatarStoragePath(current.avatarUrl)
     : null;
   if (oldPath && oldPath !== path && oldPath.startsWith(`${userId}/`)) {
-    await supabase.storage
-      .from(AVATAR_BUCKET)
-      .remove([oldPath])
-      .catch(() => {});
+    try {
+      const { error: removeError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .remove([oldPath]);
+      if (removeError) {
+        logger.warn(
+          { err: removeError, userId, path: oldPath },
+          "Failed to remove previous avatar",
+        );
+      }
+    } catch (err) {
+      logger.warn(
+        { err, userId, path: oldPath },
+        "Failed to remove previous avatar",
+      );
+    }
   }
 
   return data ? mapProfile(data as ProfileRow) : null;

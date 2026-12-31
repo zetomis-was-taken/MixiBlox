@@ -3,6 +3,7 @@ import { afterEach, describe, it, mock } from "node:test";
 import { createQueryMock, setFetchHandler, signTestJwt } from "../test-utils.js";
 import { app } from "../app.js";
 import { supabase } from "../lib/supabase.js";
+import { logger } from "../lib/logger.js";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_USER_ID = "22222222-2222-4222-8222-222222222222";
@@ -354,5 +355,200 @@ describe("Profiles routes", () => {
     assert.equal(okRes.status, 200);
     assert.equal(((await okRes.json()) as { avatarUrl: string }).avatarUrl, newAvatarUrl);
     assert.deepEqual(removedPaths, [[`${USER_ID}/old_avatar.png`]]);
+  });
+
+  it("POST /api/profiles/me/avatar/upload-url skips recent unconfirmed avatars within the grace window", async () => {
+    const now = Date.now();
+    const removedPaths: string[][] = [];
+
+    mock.method(supabase, "from", () =>
+      createQueryMock({ data: PROFILE_ROW }),
+    );
+    mock.method(supabase.storage, "from", () => ({
+      list: async () => ({
+        data: [
+          {
+            name: "recent_created.png",
+            id: "1",
+            created_at: new Date(now - 60_000).toISOString(),
+          },
+          {
+            name: "recent_updated.png",
+            id: "2",
+            created_at: null,
+            updated_at: new Date(now - 60_000).toISOString(),
+          },
+          {
+            name: "expired.png",
+            id: "3",
+            created_at: new Date(now - 11 * 60 * 1000).toISOString(),
+          },
+          {
+            name: "no_timestamp.webp",
+            id: "4",
+          },
+        ],
+        error: null,
+      }),
+      remove: async (paths: string[]) => {
+        removedPaths.push(paths);
+        return { data: [], error: null };
+      },
+      createSignedUploadUrl: async (path: string) => ({
+        data: {
+          signedUrl: `https://test.supabase.co/upload/${path}`,
+          token: "upload-token",
+          path,
+        },
+        error: null,
+      }),
+    }));
+
+    const res = await app.request("/api/profiles/me/avatar/upload-url", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(removedPaths, [
+      [`${USER_ID}/expired.png`, `${USER_ID}/no_timestamp.webp`],
+    ]);
+  });
+
+  it("POST /api/profiles/me/avatar/upload-url paginates across more than 100 avatar files", async () => {
+    const activeAvatarUrl = `https://test.supabase.co/storage/v1/object/public/avatars/${USER_ID}/active.png`;
+    const listCalls: { prefix: string; options?: { limit?: number; offset?: number } }[] = [];
+    const removedPaths: string[][] = [];
+    const page1 = Array.from({ length: 100 }, (_, i) => ({
+      name: `old_${i}.png`,
+      id: `id-${i}`,
+    }));
+    const page2 = [
+      { name: "old_100.png", id: "id-100" },
+      { name: "active.png", id: "id-active" },
+    ];
+
+    mock.method(supabase, "from", () =>
+      createQueryMock({ data: { ...PROFILE_ROW, avatar_url: activeAvatarUrl } }),
+    );
+    mock.method(supabase.storage, "from", () => ({
+      list: async (prefix: string, options?: { limit?: number; offset?: number }) => {
+        listCalls.push({ prefix, options });
+        return {
+          data: options?.offset === 100 ? page2 : page1,
+          error: null,
+        };
+      },
+      remove: async (paths: string[]) => {
+        removedPaths.push(paths);
+        return { data: [], error: null };
+      },
+      createSignedUploadUrl: async (path: string) => ({
+        data: {
+          signedUrl: `https://test.supabase.co/upload/${path}`,
+          token: "upload-token",
+          path,
+        },
+        error: null,
+      }),
+    }));
+
+    const res = await app.request("/api/profiles/me/avatar/upload-url", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(listCalls, [
+      { prefix: USER_ID, options: { limit: 100, offset: 0 } },
+      { prefix: USER_ID, options: { limit: 100, offset: 100 } },
+    ]);
+    assert.equal(removedPaths.length, 1);
+    assert.equal(removedPaths[0].length, 101);
+    assert.ok(removedPaths[0].includes(`${USER_ID}/old_0.png`));
+    assert.ok(removedPaths[0].includes(`${USER_ID}/old_100.png`));
+    assert.ok(!removedPaths[0].includes(`${USER_ID}/active.png`));
+  });
+
+  it("logs warnings and does not fail requests when avatar list or remove fails", async () => {
+    const warnMock = mock.method(logger, "warn", () => {});
+
+    mock.method(supabase, "from", () => createQueryMock({ data: PROFILE_ROW }));
+    mock.method(supabase.storage, "from", () => ({
+      list: async () => ({ data: null, error: { message: "list failed" } }),
+      remove: async () => ({ data: null, error: { message: "remove failed" } }),
+      createSignedUploadUrl: async (path: string) => ({
+        data: {
+          signedUrl: `https://test.supabase.co/upload/${path}`,
+          token: "upload-token",
+          path,
+        },
+        error: null,
+      }),
+    }));
+
+    const listErrRes = await app.request("/api/profiles/me/avatar/upload-url", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
+    assert.equal(listErrRes.status, 200);
+    assert.equal(warnMock.mock.callCount(), 1);
+
+    mock.method(supabase.storage, "from", () => ({
+      list: async () => ({
+        data: [{ name: "orphan.png", id: "1" }],
+        error: null,
+      }),
+      remove: async () => ({ data: null, error: { message: "remove failed" } }),
+      createSignedUploadUrl: async (path: string) => ({
+        data: {
+          signedUrl: `https://test.supabase.co/upload/${path}`,
+          token: "upload-token",
+          path,
+        },
+        error: null,
+      }),
+    }));
+
+    const removeErrRes = await app.request("/api/profiles/me/avatar/upload-url", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
+    assert.equal(removeErrRes.status, 200);
+    assert.equal(warnMock.mock.callCount(), 2);
+
+    const oldAvatarUrl = `https://test.supabase.co/storage/v1/object/public/avatars/${USER_ID}/old_avatar.png`;
+    const newAvatarUrl = `https://test.supabase.co/storage/v1/object/public/avatars/${USER_ID}/new_avatar.png`;
+    let fromCall = 0;
+    mock.method(supabase, "from", () => {
+      fromCall++;
+      return createQueryMock({
+        data: {
+          ...PROFILE_ROW,
+          avatar_url: fromCall === 1 ? oldAvatarUrl : newAvatarUrl,
+        },
+      });
+    });
+    mock.method(supabase.storage, "from", () => ({
+      exists: async () => ({ data: true, error: null }),
+      getPublicUrl: (path: string) => ({
+        data: {
+          publicUrl: `https://test.supabase.co/storage/v1/object/public/avatars/${path}`,
+        },
+      }),
+      remove: async () => {
+        throw new Error("storage offline");
+      },
+    }));
+
+    const confirmRes = await app.request("/api/profiles/me/avatar", {
+      method: "PATCH",
+      headers: await authHeaders(),
+      body: JSON.stringify({ path: `${USER_ID}/new_avatar.png` }),
+    });
+    assert.equal(confirmRes.status, 200);
+    assert.equal(warnMock.mock.callCount(), 3);
   });
 });
