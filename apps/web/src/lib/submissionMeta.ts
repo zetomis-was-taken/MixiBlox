@@ -90,12 +90,18 @@ export function parseSubmissionFilters(
   const orderParam = searchParams.get("order");
   const rawPage = Number(searchParams.get("page"));
 
+  const rawChallengeId = searchParams.get("challengeId")?.trim() ?? "";
+  const validChallengeId = SubmissionDetailSchema.shape.challengeId.safeParse(
+    rawChallengeId,
+  ).success
+    ? rawChallengeId
+    : DEFAULT_SUBMISSION_FILTERS.challengeId;
+
   return {
     status: isOneOf(VALID_STATUS_FILTERS, statusParam)
       ? statusParam
       : DEFAULT_SUBMISSION_FILTERS.status,
-    challengeId:
-      searchParams.get("challengeId") ?? DEFAULT_SUBMISSION_FILTERS.challengeId,
+    challengeId: validChallengeId,
     sortBy: isOneOf(SUBMISSION_SORT_FIELDS, sortByParam)
       ? sortByParam
       : DEFAULT_SUBMISSION_FILTERS.sortBy,
