@@ -279,9 +279,13 @@ export async function confirmAvatarUpload(
     throw new InvalidAvatarPathError("Invalid avatar path");
   }
 
-  const { data: exists } = await supabase.storage
+  const { data: exists, error: existsError } = await supabase.storage
     .from(AVATAR_BUCKET)
     .exists(path);
+
+  if (existsError) {
+    throw new Error(existsError.message);
+  }
 
   if (!exists) {
     throw new AvatarNotFoundError("Avatar file not found");
