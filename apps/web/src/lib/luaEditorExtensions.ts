@@ -60,19 +60,19 @@ const luaLanguage = StreamLanguage.define(lua);
 
 interface LuaEditorExtensionOptions {
   readOnly: boolean;
-  height: string;
-  theme: ThemeMode;
   onChange?: (value: string) => void;
   onRunShortcut?: () => void;
 }
 
-export function createLuaEditorExtensions({
-  readOnly,
+interface LuaThemeExtensionOptions {
+  height: string;
+  theme: ThemeMode;
+}
+
+export function createLuaThemeExtensions({
   height,
   theme,
-  onChange,
-  onRunShortcut,
-}: LuaEditorExtensionOptions) {
+}: LuaThemeExtensionOptions) {
   const isDark = theme === "dark";
 
   const editorTheme = EditorView.theme(
@@ -131,10 +131,19 @@ export function createLuaEditorExtensions({
   );
 
   return [
-    basicSetup,
-    luaLanguage,
     syntaxHighlighting(isDark ? darkHighlightStyle : lightHighlightStyle),
     editorTheme,
+  ];
+}
+
+export function createLuaEditorExtensions({
+  readOnly,
+  onChange,
+  onRunShortcut,
+}: LuaEditorExtensionOptions) {
+  return [
+    basicSetup,
+    luaLanguage,
     EditorView.editable.of(!readOnly),
     EditorView.contentAttributes.of({
       "aria-readonly": readOnly ? "true" : "false",
