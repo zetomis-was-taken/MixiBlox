@@ -113,7 +113,7 @@ submissionsRoute.post("/", authMiddleware, submissionsRateLimit, async (c) => {
         requestId: c.get("requestId"),
         userId: user.id,
         challengeId,
-        codeLength: luaCode.length,
+        codeLength: Buffer.byteLength(luaCode, "utf8"),
       },
       "Failed to create submission",
     );
@@ -154,7 +154,7 @@ submissionsRoute.post("/", authMiddleware, submissionsRateLimit, async (c) => {
       submissionId: submission.id,
       challengeId,
       userId: user.id,
-      codeLength: luaCode.length,
+      codeLength: Buffer.byteLength(luaCode, "utf8"),
     },
     "Submission created and queued",
   );

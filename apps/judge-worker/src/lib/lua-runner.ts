@@ -27,8 +27,7 @@ export function runLuaInWorker(
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
-      void worker.terminate();
-      resolve(result);
+      void worker.terminate().finally(() => resolve(result));
     };
 
     timer = setTimeout(() => {

@@ -10,7 +10,7 @@ export const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   {
     id: "what",
     label: "WHAT?",
-    subheading: "it start's with a desire",
+    subheading: "it starts with a desire",
     subheadingFontClass: "font-editorial font-medium italic",
   },
   {

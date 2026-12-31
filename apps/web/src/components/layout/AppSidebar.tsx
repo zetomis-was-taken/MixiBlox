@@ -131,6 +131,29 @@ function NavIcon({ id }: AppNavIconProps) {
           />
         </svg>
       );
+    case "docs":
+      return (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 3h8l4 4v10H4V3Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M12 3v4h4M7 11h6M7 14h4"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="square"
+          />
+        </svg>
+      );
     case "profile":
       return (
         <svg

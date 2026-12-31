@@ -55,7 +55,8 @@ MixiBlox uses a **Vectorheart** flat, high-contrast **Teal + Amber** palette bui
 ### CSS Custom Properties
 
 ```css
-:root {
+:root,
+[data-theme="light"] {
   /* Canvas & Surfaces */
   --vh-canvas: #ffffff;
   --vh-surface: #f5f8f9;
@@ -67,6 +68,9 @@ MixiBlox uses a **Vectorheart** flat, high-contrast **Teal + Amber** palette bui
   --vh-ink-secondary: #3a4b52;
   --vh-ink-muted: #576b73;
   --vh-ink-inverse: #ffffff;
+  --vh-on-ink: #ffffff;
+  --vh-on-amber: #0f171a;
+  --vh-ink-surface-border: #3a4b52;
 
   /* Borders */
   --vh-border: #cbd6db;
@@ -75,6 +79,7 @@ MixiBlox uses a **Vectorheart** flat, high-contrast **Teal + Amber** palette bui
   /* Primary Teal */
   --vh-teal: #007e85;
   --vh-teal-deep: #005f66;
+  --vh-teal-text: #005f66;
   --vh-teal-bright: #14c8cc;
   --vh-teal-tint: #e6f8f8;
 
@@ -89,6 +94,38 @@ MixiBlox uses a **Vectorheart** flat, high-contrast **Teal + Amber** palette bui
   --vh-warning: #f7a600;
   --vh-danger: #cc1f31;
   --vh-danger-tint: #fef0f1;
+
+  --vh-hard-shadow: #0f171a;
+}
+
+:root[data-theme="dark"] {
+  --vh-canvas: #0d1316;
+  --vh-surface: #141d21;
+  --vh-surface-alt: #1c282e;
+  --vh-ink-surface: #080c0e;
+  --vh-ink: #eef4f6;
+  --vh-ink-secondary: #b6c7ce;
+  --vh-ink-muted: #8ba0a8;
+  --vh-ink-inverse: #ffffff;
+  --vh-on-ink: #0d1316;
+  --vh-on-amber: #0f171a;
+  --vh-ink-surface-border: #2a3b42;
+  --vh-border: #2a3b42;
+  --vh-border-strong: #c5d4da;
+  --vh-teal: #007e85;
+  --vh-teal-deep: #005f66;
+  --vh-teal-text: #14c8cc;
+  --vh-teal-bright: #14c8cc;
+  --vh-teal-tint: #0d2a2e;
+  --vh-amber: #f7a600;
+  --vh-amber-deep: #f7b733;
+  --vh-amber-tint: #2b2009;
+  --vh-success: #2bb673;
+  --vh-success-tint: #0e261c;
+  --vh-warning: #f7a600;
+  --vh-danger: #f05c6c;
+  --vh-danger-tint: #2e1216;
+  --vh-hard-shadow: #000000;
 }
 ```
 

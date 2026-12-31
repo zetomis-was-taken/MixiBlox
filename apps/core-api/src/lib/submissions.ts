@@ -11,6 +11,7 @@ import type {
   SubmissionSummary,
 } from "@mixiblox/shared";
 import { isDevelopment } from "./env.js";
+import { logger } from "./logger.js";
 import { getGradeFailureCallbackUrl } from "./qstash.js";
 import { supabase } from "./supabase.js";
 
@@ -264,14 +265,24 @@ export async function dispatchGradeJob(submissionId: string): Promise<void> {
           return markSubmissionError(
             submissionId,
             `Judge worker returned HTTP ${res.status}`,
-          ).catch(() => {});
+          ).catch((markErr) => {
+            logger.warn(
+              { err: markErr, submissionId },
+              "Failed to mark submission as error after non-OK dispatch",
+            );
+          });
         }
       })
       .catch((err) => {
-        console.error("Failed to dispatch grade job in dev:", err);
+        logger.error({ err, submissionId }, "Failed to dispatch grade job in dev");
         const message =
           err instanceof Error ? err.message : "Failed to dispatch grade job";
-        return markSubmissionError(submissionId, message).catch(() => {});
+        return markSubmissionError(submissionId, message).catch((markErr) => {
+          logger.warn(
+            { err: markErr, submissionId },
+            "Failed to mark submission as error after dispatch failure",
+          );
+        });
       });
     return;
   }

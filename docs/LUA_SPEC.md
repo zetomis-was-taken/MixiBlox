@@ -86,7 +86,7 @@ All helpers are pure, deterministic, and exposed globally. This API is designed 
 | `clamp` | `clamp(v, lo, hi)` | Clamps `v` to `[lo, hi]`. |
 | `mix` | `mix(a, b, k)` | Linear interpolation: `a + (b - a) * k`. |
 | `step` | `step(edge, x)` | Returns `0` if `x < edge`, else `1`. |
-| `smoothstep` | `smoothstep(e0, e1, x)` | Smooth Hermite interpolation between `0` and `1`. |
+| `smoothstep` | `smoothstep(e0, e1, x)` | Smooth Hermite interpolation between `0` and `1` (falls back to `step(e0, x)` when `e0 == e1`). |
 | `fract` | `fract(x)` | Fractional part: `x - floor(x)`. |
 | `sign` | `sign(x)` | Returns `-1`, `0`, or `1`. |
 | `length` | `length(x, y)` | Euclidean length `sqrt(x*x + y*y)`. |
@@ -98,7 +98,7 @@ All helpers are pure, deterministic, and exposed globally. This API is designed 
 
 ## 7. Forbidden Features (Sandbox Blacklist)
 
-The following globals and libraries are stripped from the user `_ENV` for security, determinism, and simplicity:
+The following globals and libraries are stripped from the user `_ENV` for security, determinism, and simplicity (`_ENV` itself remains accessible and contains only the whitelisted globals):
 
 | Category | Removed | Reason |
 | :--- | :--- | :--- |

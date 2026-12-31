@@ -16,6 +16,11 @@ export class MixiLuaFactory {
       injectObjects: false,
       enableProxy: false,
     });
-    return new MixiLuaEngine(lua, options);
+    try {
+      return new MixiLuaEngine(lua, options);
+    } catch (err) {
+      lua.global.close();
+      throw err;
+    }
   }
 }

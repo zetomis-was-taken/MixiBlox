@@ -127,17 +127,21 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
     errorMessage =
       "Challenge test frames are missing or out of sync with test timestamps";
   } else {
-    const refFrames = encodedTestFrames.map(unpackFrameBase64);
+    let refFrames: Uint8Array[];
     let userResult: Awaited<ReturnType<typeof runLuaInWorker>>;
     try {
-      userResult = await gradeSemaphore.run(() =>
-        runLuaInWorker(
+      const outcome = await gradeSemaphore.run(async () => {
+        const decoded = encodedTestFrames.map(unpackFrameBase64);
+        const result = await runLuaInWorker(
           submission.lua_code,
           timestamps,
           HARD_TIMEOUT_MS,
           challenge.grid_size,
-        ),
-      );
+        );
+        return { decoded, result };
+      });
+      refFrames = outcome.decoded;
+      userResult = outcome.result;
     } catch (err) {
       if (err instanceof QueueFullError) {
         logger.warn(

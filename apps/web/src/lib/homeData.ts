@@ -7,6 +7,7 @@ export const APP_NAV_TOP_ITEMS: readonly AppNavItem[] = [
   { id: "challenges", label: "Challenges", to: "/challenges" },
   { id: "sandbox", label: "Sandbox", to: "/sandbox" },
   { id: "history", label: "History", to: "/submissions" },
+  { id: "docs", label: "Docs", to: "/docs" },
 ];
 
 export const SIDEBAR_ITEM_BASE =

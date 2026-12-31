@@ -63,10 +63,13 @@ export const LUA_SHADER_HELPERS_SCRIPT = `
 export const LUA_PRINT_WRAPPER_SCRIPT = `
     local _tostring = tostring
     local _select = select
+    local _canPrint = __can_print
     local _emitPrint = __emit_print
+    __can_print = nil
     __emit_print = nil
 
     function print(...)
+        if not _canPrint() then return end
         local n = _select("#", ...)
         local out = ""
         for i = 1, n do
