@@ -28,6 +28,7 @@ export interface UseSubmissionRealtimeOptions {
   enabled?: boolean;
   isPending?: boolean;
   onUpdate: (submission: Submission) => void;
+  onSync?: () => Promise<unknown> | void;
 }
 
 export interface SubmissionsDataState {

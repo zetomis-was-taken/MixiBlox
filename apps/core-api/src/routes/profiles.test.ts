@@ -111,6 +111,10 @@ describe("Profiles routes", () => {
       }),
     });
     assert.equal(wrongPwRes.status, 401);
+    assert.equal(
+      ((await wrongPwRes.json()) as { code: string }).code,
+      "INVALID_CURRENT_PASSWORD",
+    );
 
     setFetchHandler(
       async () =>
@@ -131,6 +135,10 @@ describe("Profiles routes", () => {
       }),
     });
     assert.equal(codedWrongPwRes.status, 401);
+    assert.equal(
+      ((await codedWrongPwRes.json()) as { code: string }).code,
+      "INVALID_CURRENT_PASSWORD",
+    );
 
     setFetchHandler(
       async () =>

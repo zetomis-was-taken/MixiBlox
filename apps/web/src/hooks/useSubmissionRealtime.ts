@@ -14,16 +14,26 @@ export function useSubmissionRealtime({
   enabled = true,
   isPending = false,
   onUpdate,
+  onSync,
 }: UseSubmissionRealtimeOptions): void {
   const onUpdateRef = useRef(onUpdate);
+  const onSyncRef = useRef(onSync);
   const isPendingRef = useRef(isPending);
+  const startPollingRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     onUpdateRef.current = onUpdate;
   }, [onUpdate]);
 
   useEffect(() => {
+    onSyncRef.current = onSync;
+  }, [onSync]);
+
+  useEffect(() => {
     isPendingRef.current = isPending;
+    if (isPending) {
+      startPollingRef.current();
+    }
   }, [isPending]);
 
   useEffect(() => {
@@ -57,7 +67,12 @@ export function useSubmissionRealtime({
     }
 
     function shouldSync() {
-      return !cancelled && !resolved && Boolean(submissionId) && isPendingRef.current;
+      return (
+        !cancelled &&
+        !resolved &&
+        isPendingRef.current &&
+        Boolean(submissionId || onSyncRef.current)
+      );
     }
 
     async function syncSubmission() {
@@ -70,8 +85,12 @@ export function useSubmissionRealtime({
       inFlight = true;
       needsResync = false;
       try {
+        if (!submissionId) {
+          await onSyncRef.current?.();
+          return;
+        }
         const detail = await fetchSubmissionById(
-          submissionId!,
+          submissionId,
           controller.signal,
         );
         if (cancelled) return;
@@ -135,7 +154,7 @@ export function useSubmissionRealtime({
         (payload) => {
           const parsed = SubmissionRealtimeSchema.safeParse(payload.new);
           if (parsed.success) {
-            if (parsed.data.status !== "PENDING") {
+            if (submissionId && parsed.data.status !== "PENDING") {
               markResolved();
             }
             onUpdateRef.current(parsed.data);
@@ -158,10 +177,12 @@ export function useSubmissionRealtime({
         }
       });
 
+    startPollingRef.current = startPolling;
     startPolling();
 
     return () => {
       cancelled = true;
+      startPollingRef.current = () => {};
       stopPolling();
       controller.abort();
       void supabase.removeChannel(channel);

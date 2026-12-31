@@ -51,6 +51,7 @@ export function useSubmissionsData(
   const retry = useCallback(() => {
     void refetch();
   }, [refetch]);
+  const syncSubmissions = useCallback(() => refetch(), [refetch]);
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? 0;
@@ -86,7 +87,9 @@ export function useSubmissionsData(
   useSubmissionRealtime({
     userId: user?.id,
     enabled: Boolean(user?.id && hasPending),
+    isPending: hasPending,
     onUpdate: handleRealtimeUpdate,
+    onSync: syncSubmissions,
   });
 
   const effectivePage = totalPages > 0 ? Math.min(filters.page, totalPages) : 1;
