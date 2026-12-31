@@ -5,6 +5,7 @@ export type AppNavIconId =
   | "home"
   | "challenges"
   | "history"
+  | "docs"
   | "profile";
 
 export interface AppNavItem {

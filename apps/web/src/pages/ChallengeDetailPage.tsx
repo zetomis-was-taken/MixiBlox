@@ -81,6 +81,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
     useState<GradingBannerSubmission | null>(null);
 
   const insertRef = useRef<((text: string) => void) | null>(null);
+  const skipNextDraftSaveRef = useRef(false);
   const lastTerminalIdRef = useRef<string | null>(null);
   const lastLoadedCodeRef = useRef(code);
 
@@ -111,6 +112,10 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
   }, [challenge.isAnimated, referenceFrames, userRunner.state.t]);
 
   useEffect(() => {
+    if (skipNextDraftSaveRef.current) {
+      skipNextDraftSaveRef.current = false;
+      return;
+    }
     saveChallengeDraft(challenge.slug, code);
   }, [challenge.slug, code]);
 
@@ -179,6 +184,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
   const handleResetDraft = useCallback(() => {
     clearChallengeDraft(challenge.slug);
+    skipNextDraftSaveRef.current = true;
     const starter = getDefaultChallengeStarterCode(challenge.isAnimated);
     lastLoadedCodeRef.current = starter;
     setCode(starter);

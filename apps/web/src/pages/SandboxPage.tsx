@@ -10,6 +10,7 @@ import {
   ShaderReferenceBar,
 } from "../components/shader";
 import { Badge, Button, Heading } from "../components/ui";
+import { useClipboard } from "../hooks/useClipboard";
 import { useLuaRunner } from "../hooks/useLuaRunner";
 import {
   RUNNER_STATUS_BADGE,
@@ -34,10 +35,10 @@ export function SandboxPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
     incomingCode ? null : (SANDBOX_TEMPLATES[0]?.id ?? null),
   );
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useClipboard({ resetMs: 1500 });
 
   const insertRef = useRef<((text: string) => void) | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
+  const lastLocationKeyRef = useRef(location.key);
 
   const {
     state,
@@ -53,12 +54,14 @@ export function SandboxPage() {
   });
 
   useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+    if (location.key === lastLocationKeyRef.current) return;
+    lastLocationKeyRef.current = location.key;
+    if (incomingCode !== null) {
+      setCode(incomingCode);
+      setSelectedTemplateId(null);
+      load(incomingCode);
+    }
+  }, [incomingCode, load, location.key]);
 
   const handleRun = useCallback(() => {
     load(code);
@@ -84,21 +87,9 @@ export function SandboxPage() {
     load(nextCode);
   }, [initialCode, load, selectedTemplateId]);
 
-  const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-        copyTimerRef.current = null;
-      }, 1500);
-    } catch {
-      setCopied(false);
-    }
-  }, [code]);
+  const handleCopy = useCallback(() => {
+    void copy(code);
+  }, [code, copy]);
 
   const handleInsertReady = useCallback((insert: (text: string) => void) => {
     insertRef.current = insert;
