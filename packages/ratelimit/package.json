@@ -20,7 +20,7 @@
     "@upstash/ratelimit": "^2.2.4"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^22",
     "tsx": "^4.23.15"
   }
 }
