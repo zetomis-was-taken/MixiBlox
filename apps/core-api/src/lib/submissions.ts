@@ -1,4 +1,5 @@
 import { Client } from "@upstash/qstash";
+import { buildCacheKey, withCache } from "@mixiblox/redis";
 import type {
   CreateSubmissionResponse,
   GradeJobRequest,
@@ -15,6 +16,7 @@ import { supabase } from "./supabase.js";
 
 const DEFAULT_DEV_JUDGE_WORKER_URL = "http://localhost:4001";
 const DEV_DISPATCH_TIMEOUT_MS = 12_000;
+const CHALLENGE_EXISTS_CACHE_TTL_SECONDS = 300;
 const QSTASH_GRADE_FLOW_CONTROL_KEY = "judge-grade";
 const DEFAULT_QSTASH_GRADE_PARALLELISM = 2;
 const textEncoder = new TextEncoder();
@@ -178,17 +180,25 @@ function getJudgeGradeUrl(): string {
 }
 
 export async function challengeExists(challengeId: string): Promise<boolean> {
-  const { data, error } = await supabase
-    .from("challenges")
-    .select("id")
-    .eq("id", challengeId)
-    .maybeSingle();
+  const exists = await withCache<true | null>({
+    key: buildCacheKey(["challenges", "exists", challengeId]),
+    ttlSeconds: CHALLENGE_EXISTS_CACHE_TTL_SECONDS,
+    fetcher: async () => {
+      const { data, error } = await supabase
+        .from("challenges")
+        .select("id")
+        .eq("id", challengeId)
+        .maybeSingle();
 
-  if (error) {
-    throw new Error(error.message);
-  }
+      if (error) {
+        throw new Error(error.message);
+      }
 
-  return data !== null;
+      return data ? true : null;
+    },
+  });
+
+  return exists === true;
 }
 
 export async function createPendingSubmission(
