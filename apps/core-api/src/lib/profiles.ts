@@ -163,7 +163,9 @@ export async function updatePassword(
   } finally {
     const accessToken = signInData.session?.access_token;
     if (accessToken) {
-      await authClient.auth.admin.signOut(accessToken, "local").catch(() => {});
+      await authClient.auth.admin.signOut(accessToken, "local").catch((err) => {
+        logger.warn({ err, userId }, "Failed to sign out temporary password-check session");
+      });
     }
   }
 }
@@ -314,7 +316,7 @@ export async function confirmAvatarUpload(
   const oldPath = current.avatarUrl
     ? extractAvatarStoragePath(current.avatarUrl)
     : null;
-  if (oldPath && oldPath !== path && oldPath.startsWith(`${userId}/`)) {
+  if (oldPath && oldPath !== path && isValidUserAvatarPath(userId, oldPath)) {
     try {
       const { error: removeError } = await supabase.storage
         .from(AVATAR_BUCKET)

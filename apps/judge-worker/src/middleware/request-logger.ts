@@ -6,9 +6,15 @@ export type RequestIdVariables = {
   requestId: string;
 };
 
+const REQUEST_ID_REGEX = /^[a-zA-Z0-9._-]{1,128}$/;
+
 export const requestLogger = createMiddleware<{ Variables: RequestIdVariables }>(
   async (c, next) => {
-    const requestId = c.req.header("x-request-id") || randomUUID();
+    const incomingId = c.req.header("x-request-id")?.trim();
+    const requestId =
+      incomingId && REQUEST_ID_REGEX.test(incomingId)
+        ? incomingId
+        : randomUUID();
     c.set("requestId", requestId);
     c.header("x-request-id", requestId);
 
