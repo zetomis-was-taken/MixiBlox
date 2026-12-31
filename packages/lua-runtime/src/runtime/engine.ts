@@ -101,12 +101,21 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       let windowStart = performance.now();
       let printCount = 0;
 
-      this.lua.global.set("__emit_print", (message: string) => {
+      const checkWindow = () => {
         const now = performance.now();
         if (now - windowStart >= 1000) {
           windowStart = now;
           printCount = 0;
         }
+      };
+
+      this.lua.global.set("__can_print", () => {
+        checkWindow();
+        return printCount <= maxPrints;
+      });
+
+      this.lua.global.set("__emit_print", (message: string) => {
+        checkWindow();
         if (printCount < maxPrints) {
           printCount++;
           emit(message);
@@ -205,6 +214,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       this.state = "ready";
       return { ok: true, durationMs };
     } catch (err) {
+      this.state = "failed";
       return this.fail(
         "RUNTIME_ERROR",
         err instanceof Error ? err.message : String(err),
@@ -237,6 +247,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       const durationMs = performance.now() - start;
 
       if (!res.ok || !res.pixels) {
+        this.state = "failed";
         return this.fail(
           res.code ?? "RUNTIME_ERROR",
           String(res.message ?? "Unknown error"),
@@ -249,6 +260,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
 
       const pixels = res.pixels;
       if (pixels.length !== this.pixelCount) {
+        this.state = "failed";
         return this.fail(
           "RUNTIME_ERROR",
           `Expected ${this.pixelCount} pixels, got ${pixels.length}.`,
@@ -278,6 +290,7 @@ export class MixiLuaEngine implements LuaShaderRuntime {
         durationMs,
       };
     } catch (err) {
+      this.state = "failed";
       return this.fail(
         "RUNTIME_ERROR",
         err instanceof Error ? err.message : String(err),
