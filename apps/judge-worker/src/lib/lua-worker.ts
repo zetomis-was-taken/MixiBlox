@@ -10,8 +10,11 @@ if (!port) {
 const factory = new MixiLuaFactory();
 
 port.on("message", async ({ code, timestamps, gridSize }: LuaWorkerRequest) => {
-  const engine = await factory.createEngine({ mode: "judge", gridSize });
+  let engine: Awaited<ReturnType<typeof factory.createEngine>> | undefined;
   try {
+    engine = await factory.createEngine({ mode: "judge", gridSize });
+    port.postMessage({ type: "started" } satisfies LuaWorkerMessage);
+
     const init = await engine.load(code);
     if (!init.ok) {
       port.postMessage({
@@ -56,7 +59,7 @@ port.on("message", async ({ code, timestamps, gridSize }: LuaWorkerRequest) => {
       message: err instanceof Error ? err.message : String(err),
     } satisfies LuaWorkerMessage);
   } finally {
-    engine.dispose();
+    engine?.dispose();
   }
 });
 
