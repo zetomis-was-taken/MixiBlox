@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { getMissingRequiredEnvVars, isDevelopment } from "../lib/env.js";
 import { checkQstash, checkSupabase } from "../lib/health.js";
+import { logger } from "../lib/logger.js";
 
 export const healthRoute = new Hono();
 
@@ -30,10 +31,12 @@ healthRoute.get("/ready", async (c) => {
     }
   }
   if (supabaseCheck.status === "disconnected") {
-    errors.push(`supabase: ${supabaseCheck.message}`);
+    logger.error({ err: supabaseCheck.message }, "Supabase health check failed");
+    errors.push("supabase: unavailable");
   }
   if (qstashCheck.status === "disconnected") {
-    errors.push(`qstash: ${qstashCheck.message}`);
+    logger.error({ err: qstashCheck.message }, "QStash health check failed");
+    errors.push("qstash: unavailable");
   }
 
   if (errors.length > 0) {

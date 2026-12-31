@@ -60,7 +60,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Failed to load submission",
     );
     return c.json<ApiErrorResponse>(
-      { code: "INTERNAL_ERROR", message: submissionError.message },
+      { code: "INTERNAL_ERROR", message: "Failed to load submission" },
       500,
     );
   }
@@ -97,13 +97,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Failed to load challenge",
     );
     return c.json<ApiErrorResponse>(
-      {
-        code: "INTERNAL_ERROR",
-        message:
-          challengeError instanceof Error
-            ? challengeError.message
-            : "Failed to load challenge",
-      },
+      { code: "INTERNAL_ERROR", message: "Failed to load challenge" },
       500,
     );
   }
@@ -207,7 +201,7 @@ gradeRoute.post("/", verifyQstashSignature, async (c) => {
       "Failed to save grade result",
     );
     return c.json<ApiErrorResponse>(
-      { code: "INTERNAL_ERROR", message: updateError.message },
+      { code: "INTERNAL_ERROR", message: "Failed to save grade result" },
       500,
     );
   }
