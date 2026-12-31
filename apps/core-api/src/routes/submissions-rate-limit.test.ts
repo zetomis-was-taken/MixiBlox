@@ -134,7 +134,11 @@ describe("POST /api/submissions rate limiting", () => {
 
   it("allows requests under the limit and sets X-RateLimit headers in seconds", async () => {
     process.env.NODE_ENV = "development";
-    mockRedisAndJudgeFetch(() => ({ result: [4, 5] }));
+    mockRedisAndJudgeFetch((cmd) => {
+      if (cmd[0] === "get") return { result: null };
+      if (cmd[0] === "set") return { result: "OK" };
+      return { result: [4, 5] };
+    });
     const fromMock = mockSubmissionDb();
 
     const res = await postSubmission(USER_ALLOWED);
@@ -162,6 +166,8 @@ describe("POST /api/submissions rate limiting", () => {
   it("isolates rate limit buckets per user", async () => {
     process.env.NODE_ENV = "development";
     const calls = mockRedisAndJudgeFetch((cmd) => {
+      if (cmd[0] === "get") return { result: null };
+      if (cmd[0] === "set") return { result: "OK" };
       const key = JSON.stringify(cmd);
       if (key.includes(USER_ISOLATED_A)) {
         return { result: [-1, 5] };
