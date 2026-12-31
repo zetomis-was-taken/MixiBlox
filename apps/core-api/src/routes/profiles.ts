@@ -25,6 +25,10 @@ import {
   updateUsername,
 } from "../lib/profiles.js";
 import { authMiddleware, type AuthVariables } from "../middleware/auth.js";
+import {
+  avatarUploadUrlRateLimit,
+  passwordChangeRateLimit,
+} from "../middleware/rate-limit.js";
 import type { RequestIdVariables } from "../middleware/request-logger.js";
 
 export const profilesRoute = new Hono<{
@@ -86,7 +90,11 @@ profilesRoute.patch("/me/username", authMiddleware, async (c) => {
   }
 });
 
-profilesRoute.patch("/me/password", authMiddleware, async (c) => {
+profilesRoute.patch(
+  "/me/password",
+  authMiddleware,
+  passwordChangeRateLimit,
+  async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();
@@ -134,7 +142,11 @@ profilesRoute.patch("/me/password", authMiddleware, async (c) => {
   }
 });
 
-profilesRoute.post("/me/avatar/upload-url", authMiddleware, async (c) => {
+profilesRoute.post(
+  "/me/avatar/upload-url",
+  authMiddleware,
+  avatarUploadUrlRateLimit,
+  async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();
