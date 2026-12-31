@@ -69,4 +69,19 @@ describe("runLuaInWorker", () => {
     assert.equal(res.frames[0].length, 16 * 16);
     assert.equal(res.frames[0][16 * 16 - 1], 7);
   });
+
+  it("reports engine initialization errors instead of generic worker exit", async () => {
+    const res = await runLuaInWorker(
+      "function main() return 0 end",
+      [0],
+      HARD_TIMEOUT_MS,
+      -4,
+    );
+
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.timedOut, false);
+      assert.match(res.errorMessage, /gridSize/i);
+    }
+  });
 });

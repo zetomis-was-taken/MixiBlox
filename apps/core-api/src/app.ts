@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { isDevelopment } from "./lib/env.js";
 import { internalError } from "./lib/errors.js";
@@ -21,9 +22,22 @@ const allowedOrigins = (
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const MAX_REQUEST_BODY_BYTES = 128 * 1024;
+
 export const app = new Hono<{ Variables: RequestIdVariables }>();
 
 app.use("*", requestLogger);
+app.use(
+  "*",
+  bodyLimit({
+    maxSize: MAX_REQUEST_BODY_BYTES,
+    onError: (c) =>
+      c.json(
+        { code: "PAYLOAD_TOO_LARGE", message: "Request body too large" },
+        413,
+      ),
+  }),
+);
 
 app.onError((err, c) => {
   logger.error(

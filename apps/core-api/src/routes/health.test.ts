@@ -60,7 +60,7 @@ describe("Health routes", () => {
     };
     assert.equal(body.status, "error");
     assert.equal(body.supabase, "disconnected");
-    assert.match(body.message, /connection refused/);
+    assert.match(body.message, /supabase: unavailable/);
   });
 
   it("GET /health/ready checks QStash in production", async () => {

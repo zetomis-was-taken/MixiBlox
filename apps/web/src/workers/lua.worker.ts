@@ -38,7 +38,7 @@ async function handleLoad(requestId: number, code: string): Promise<void> {
     nextEngine = await factory.createEngine({
       mode: "preview",
       onPrint: (message) => {
-        post({ type: "print", message, timestamp: Date.now() });
+        post({ type: "print", requestId, message, timestamp: Date.now() });
       },
     });
   } catch (err) {

@@ -33,6 +33,6 @@ describe("Judge worker health route", () => {
     };
     assert.equal(body.status, "error");
     assert.equal(body.supabase, "disconnected");
-    assert.equal(body.message, "db unreachable");
+    assert.equal(body.message, "Supabase unavailable");
   });
 });

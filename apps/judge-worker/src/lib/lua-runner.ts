@@ -10,6 +10,8 @@ const workerUrl = new URL(
   import.meta.url,
 );
 
+const WORKER_STARTUP_TIMEOUT_MS = 10_000;
+
 export function runLuaInWorker(
   code: string,
   timestamps: number[],
@@ -29,20 +31,35 @@ export function runLuaInWorker(
       resolve(result);
     };
 
-    if (timeoutMs !== undefined) {
-      timer = setTimeout(() => {
-        finish({
-          ok: false,
-          timedOut: true,
-          errorMessage: `Execution timed out after ${timeoutMs}ms`,
-        });
-      }, timeoutMs);
-    }
+    timer = setTimeout(() => {
+      finish({
+        ok: false,
+        timedOut: true,
+        errorMessage: "Worker startup timed out",
+      });
+    }, WORKER_STARTUP_TIMEOUT_MS);
 
     worker.on("message", (msg: LuaWorkerMessage) => {
       if (msg.type === "ready") {
         const payload: LuaWorkerRequest = { code, timestamps, gridSize };
         worker.postMessage(payload);
+        return;
+      }
+
+      if (msg.type === "started") {
+        if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+        if (timeoutMs !== undefined) {
+          timer = setTimeout(() => {
+            finish({
+              ok: false,
+              timedOut: true,
+              errorMessage: `Execution timed out after ${timeoutMs}ms`,
+            });
+          }, timeoutMs);
+        }
         return;
       }
 

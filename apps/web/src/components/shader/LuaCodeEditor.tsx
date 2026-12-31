@@ -1,9 +1,13 @@
 import { useEffect, useRef } from "react";
+import { Compartment } from "@codemirror/state";
 import { EditorView } from "codemirror";
 import { MAX_SOURCE_SIZE_BYTES } from "@mixiblox/lua-runtime";
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/cn";
-import { createLuaEditorExtensions } from "../../lib/luaEditorExtensions";
+import {
+  createLuaEditorExtensions,
+  createLuaThemeExtensions,
+} from "../../lib/luaEditorExtensions";
 import { countUtf8Bytes } from "../../lib/luaWorkerProtocol";
 import type { LuaCodeEditorProps } from "../../types/shader";
 import { Badge } from "../ui";
@@ -22,13 +26,18 @@ export function LuaCodeEditor({
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const themeCompartmentRef = useRef(new Compartment());
   const valueRef = useRef(value);
+  const heightRef = useRef(height);
+  const themeRef = useRef(theme);
   const onChangeRef = useRef(onChange);
   const onRunShortcutRef = useRef(onRunShortcut);
   const onInsertReadyRef = useRef(onInsertReady);
 
   useEffect(() => {
     valueRef.current = value;
+    heightRef.current = height;
+    themeRef.current = theme;
     onChangeRef.current = onChange;
     onRunShortcutRef.current = onRunShortcut;
     onInsertReadyRef.current = onInsertReady;
@@ -40,17 +49,23 @@ export function LuaCodeEditor({
 
     const view = new EditorView({
       doc: valueRef.current,
-      extensions: createLuaEditorExtensions({
-        readOnly,
-        height,
-        theme,
-        onChange: (next) => {
-          onChangeRef.current?.(next);
-        },
-        onRunShortcut: () => {
-          onRunShortcutRef.current?.();
-        },
-      }),
+      extensions: [
+        ...createLuaEditorExtensions({
+          readOnly,
+          onChange: (next) => {
+            onChangeRef.current?.(next);
+          },
+          onRunShortcut: () => {
+            onRunShortcutRef.current?.();
+          },
+        }),
+        themeCompartmentRef.current.of(
+          createLuaThemeExtensions({
+            height: heightRef.current,
+            theme: themeRef.current,
+          }),
+        ),
+      ],
       parent: container,
     });
 
@@ -71,7 +86,17 @@ export function LuaCodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [readOnly, height, theme]);
+  }, [readOnly]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: themeCompartmentRef.current.reconfigure(
+        createLuaThemeExtensions({ height, theme }),
+      ),
+    });
+  }, [height, theme]);
 
   useEffect(() => {
     const view = viewRef.current;

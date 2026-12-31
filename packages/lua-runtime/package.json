@@ -19,7 +19,7 @@
     "wasmoon": "^1.16.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^22",
     "tsx": "^4.23.15"
   }
 }

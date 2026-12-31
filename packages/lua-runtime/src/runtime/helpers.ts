@@ -129,10 +129,12 @@ export const LUA_SANDBOX_RUNNER_SCRIPT = `
     local function run_init(code, limit)
         local fn, err = lua_load(code, "shader", "t", userEnv)
         if not fn then
+            local msg = _tostring(err)
+            local isOom = msg == "not enough memory"
             return {
                 ok = false,
-                code = "SYNTAX_ERROR",
-                message = err,
+                code = isOom and "RUNTIME_ERROR" or "SYNTAX_ERROR",
+                message = msg,
             }
         end
 

@@ -41,7 +41,7 @@ export type LuaWorkerResponse =
       durationMs: number;
       phase: "load" | "render";
     }
-  | { type: "print"; message: string; timestamp: number };
+  | { type: "print"; requestId: number; message: string; timestamp: number };
 
 export interface ShaderTemplate {
   id: string;

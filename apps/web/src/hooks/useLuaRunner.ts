@@ -46,6 +46,7 @@ export function useLuaRunner(
   const requestIdRef = useRef(0);
   const activeLoadIdRef = useRef(0);
   const inFlightRenderRef = useRef(false);
+  const pendingRenderTimeRef = useRef<number | null>(null);
   const timeRef = useRef(fixedTime ?? 0);
   const statusRef = useRef<LuaRunnerState["status"]>("idle");
   const staticOnlyRef = useRef(staticOnly);
@@ -65,7 +66,11 @@ export function useLuaRunner(
 
   const sendRender = useCallback((t: number) => {
     const worker = workerRef.current;
-    if (!worker || inFlightRenderRef.current) return;
+    if (!worker) return;
+    if (inFlightRenderRef.current) {
+      pendingRenderTimeRef.current = t;
+      return;
+    }
     inFlightRenderRef.current = true;
     const requestId = ++requestIdRef.current;
     postToWorker(worker, { type: "render", requestId, t });
@@ -76,6 +81,7 @@ export function useLuaRunner(
     const requestId = ++requestIdRef.current;
     activeLoadIdRef.current = requestId;
     inFlightRenderRef.current = false;
+    pendingRenderTimeRef.current = null;
     lastFrameTimeRef.current = null;
     statusRef.current = "loading";
     const codeBytes = countUtf8Bytes(code);
@@ -102,6 +108,7 @@ export function useLuaRunner(
       const msg = event.data;
 
       if (msg.type === "print") {
+        if (msg.requestId !== activeLoadIdRef.current) return;
         const entry = {
           id: ++printIdRef.current,
           message: msg.message,
@@ -159,12 +166,19 @@ export function useLuaRunner(
               : nextFps
             : 0,
         }));
+
+        if (pendingRenderTimeRef.current !== null && statusRef.current === "ready") {
+          const nextPendingT = pendingRenderTimeRef.current;
+          pendingRenderTimeRef.current = null;
+          sendRender(nextPendingT);
+        }
         return;
       }
 
       if (msg.type === "error") {
         if (msg.requestId < activeLoadIdRef.current) return;
         inFlightRenderRef.current = false;
+        pendingRenderTimeRef.current = null;
         lastFrameTimeRef.current = null;
         statusRef.current = "error";
         setState((prev) => ({
@@ -179,6 +193,7 @@ export function useLuaRunner(
 
     worker.onerror = (event) => {
       inFlightRenderRef.current = false;
+      pendingRenderTimeRef.current = null;
       statusRef.current = "error";
       setState((prev) => ({
         ...prev,

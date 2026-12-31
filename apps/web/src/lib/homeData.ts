@@ -26,21 +26,25 @@ export function computeHomeStats(
   passedSubmissions: readonly SubmissionSummary[],
   totalChallenges: number,
 ): HomeStats {
-  const passedChallengeIds = new Set(
-    passedSubmissions.map((submission) => submission.challengeId),
-  );
+  const bestBytesByChallenge = new Map<string, number>();
+  for (const submission of passedSubmissions) {
+    const prev = bestBytesByChallenge.get(submission.challengeId);
+    if (prev === undefined || submission.codeLength < prev) {
+      bestBytesByChallenge.set(submission.challengeId, submission.codeLength);
+    }
+  }
+
+  const bestLengths = Array.from(bestBytesByChallenge.values());
   const avgPassBytes =
-    passedSubmissions.length > 0
+    bestLengths.length > 0
       ? Math.round(
-          passedSubmissions.reduce(
-            (sum, submission) => sum + submission.codeLength,
-            0,
-          ) / passedSubmissions.length,
+          bestLengths.reduce((sum, length) => sum + length, 0) /
+            bestLengths.length,
         )
       : null;
 
   return {
-    passedCount: passedChallengeIds.size,
+    passedCount: bestBytesByChallenge.size,
     totalChallenges,
     totalSubmissions,
     avgPassBytes,

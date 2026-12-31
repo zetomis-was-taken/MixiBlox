@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { logger } from "../lib/logger.js";
 import { supabase } from "../lib/supabase.js";
 
 export const healthRoute = new Hono();
@@ -21,12 +22,13 @@ healthRoute.get("/", async (c) => {
     .select("id", { head: true, count: "exact" });
 
   if (error) {
+    logger.error({ err: error }, "Supabase health check failed");
     return c.json(
       {
         status: "error",
         supabase: "disconnected",
         timestamp,
-        message: error.message,
+        message: "Supabase unavailable",
       },
       503,
     );

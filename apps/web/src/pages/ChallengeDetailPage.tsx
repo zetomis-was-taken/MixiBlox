@@ -164,7 +164,7 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
 
   useSubmissionRealtime({
     submissionId: activeSubmission?.id ?? null,
-    enabled: Boolean(user && activeSubmission),
+    enabled: Boolean(user && activeSubmission?.status === "PENDING"),
     isPending: activeSubmission?.status === "PENDING",
     onUpdate: handleRealtimeUpdate,
   });
@@ -254,14 +254,13 @@ function ChallengeWorkspace({ challenge }: ChallengeWorkspaceProps) {
         queryKey: queryKeys.submissions.all,
       });
     } catch (err) {
-      if (
-        err instanceof ApiError &&
-        err.status === 429 &&
-        err.retryAfterSeconds !== undefined &&
-        err.retryAfterSeconds > 0
-      ) {
-        setRateLimitUntilMs(Date.now() + err.retryAfterSeconds * 1000);
-        setRetryAfterSeconds(err.retryAfterSeconds);
+      if (err instanceof ApiError && err.status === 429) {
+        const cooldownSeconds =
+          err.retryAfterSeconds !== undefined && err.retryAfterSeconds > 0
+            ? err.retryAfterSeconds
+            : 60;
+        setRateLimitUntilMs(Date.now() + cooldownSeconds * 1000);
+        setRetryAfterSeconds(cooldownSeconds);
       }
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit solution",

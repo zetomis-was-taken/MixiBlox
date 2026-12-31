@@ -1,6 +1,7 @@
 import { SignatureError } from "@upstash/qstash";
 import type { ApiErrorResponse } from "@mixiblox/shared";
 import { createMiddleware } from "hono/factory";
+import { logger } from "../lib/logger.js";
 import { qstashReceiver } from "../lib/qstash.js";
 
 export const verifyQstashSignature = createMiddleware(async (c, next) => {
@@ -43,11 +44,9 @@ export const verifyQstashSignature = createMiddleware(async (c, next) => {
       );
     }
 
+    logger.error({ err, path: c.req.path }, "Failed to verify QStash signature");
     return c.json<ApiErrorResponse>(
-      {
-        code: "INTERNAL_ERROR",
-        message: err instanceof Error ? err.message : String(err),
-      },
+      { code: "INTERNAL_ERROR", message: "Failed to verify QStash signature" },
       500,
     );
   }

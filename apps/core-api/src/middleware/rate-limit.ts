@@ -15,8 +15,21 @@ const submissionsLimiter = createRateLimiter({
   window: SUBMISSIONS_RATE_WINDOW,
 });
 
+const passwordChangeLimiter = createRateLimiter({
+  prefix: "mixiblox:v1:rl:profile-password",
+  limit: 5,
+  window: "1 m",
+});
+
+const avatarUploadUrlLimiter = createRateLimiter({
+  prefix: "mixiblox:v1:rl:avatar-upload-url",
+  limit: 10,
+  window: "1 m",
+});
+
 export function createRateLimitMiddleware(
   limiter: RateLimiter,
+  actionLabel = "submissions",
 ): MiddlewareHandler<{ Variables: AuthVariables & Partial<RequestIdVariables> }> {
   return async (c, next) => {
     const user = c.get("user");
@@ -43,7 +56,7 @@ export function createRateLimitMiddleware(
       c.header("Retry-After", String(result.retryAfterSeconds));
       return c.json(
         tooManyRequests(
-          `Too many submissions. Please retry in ${result.retryAfterSeconds}s.`,
+          `Too many ${actionLabel}. Please retry in ${result.retryAfterSeconds}s.`,
         ),
         429,
       );
@@ -55,3 +68,13 @@ export function createRateLimitMiddleware(
 
 export const submissionsRateLimit =
   createRateLimitMiddleware(submissionsLimiter);
+
+export const passwordChangeRateLimit = createRateLimitMiddleware(
+  passwordChangeLimiter,
+  "password change attempts",
+);
+
+export const avatarUploadUrlRateLimit = createRateLimitMiddleware(
+  avatarUploadUrlLimiter,
+  "avatar upload requests",
+);

@@ -6,6 +6,7 @@ import {
   USERNAME_MIN_LENGTH,
   USERNAME_REGEX,
 } from "../../constants/constants.js";
+import { HttpUrlSchema } from "../profile.js";
 
 export const UpdateUsernameRequestSchema = z.object({
   username: z
@@ -43,7 +44,7 @@ export type CreateAvatarUploadUrlRequest = z.infer<
 >;
 
 export const CreateAvatarUploadUrlResponseSchema = z.object({
-  uploadUrl: z.url(),
+  uploadUrl: HttpUrlSchema,
   token: z.string().min(1),
   path: z.string().min(1),
 });

@@ -1,11 +1,12 @@
 import { SubmissionRealtimeSchema } from "@mixiblox/shared";
 import { useEffect, useRef } from "react";
-import { isAbortError } from "../lib/api";
+import { ApiError, isAbortError } from "../lib/api";
 import { fetchSubmissionById } from "../lib/submissionMeta";
 import { supabase } from "../lib/supabase";
 import type { UseSubmissionRealtimeOptions } from "../types/submission";
 
 const POLL_INTERVAL_MS = 1500;
+const MAX_POLL_BACKOFF_MS = 30_000;
 let channelCounter = 0;
 
 export function useSubmissionRealtime({
@@ -53,6 +54,7 @@ export function useSubmissionRealtime({
     let inFlight = false;
     let needsResync = false;
     let timerId: number | undefined;
+    let pollDelayMs = POLL_INTERVAL_MS;
 
     function stopPolling() {
       if (timerId !== undefined) {
@@ -87,12 +89,14 @@ export function useSubmissionRealtime({
       try {
         if (!submissionId) {
           await onSyncRef.current?.();
+          pollDelayMs = POLL_INTERVAL_MS;
           return;
         }
         const detail = await fetchSubmissionById(
           submissionId,
           controller.signal,
         );
+        pollDelayMs = POLL_INTERVAL_MS;
         if (cancelled) return;
         if (detail.status !== "PENDING") {
           markResolved();
@@ -111,6 +115,12 @@ export function useSubmissionRealtime({
         });
       } catch (err) {
         if (cancelled || isAbortError(err)) return;
+        if (err instanceof ApiError && err.status === 429) {
+          pollDelayMs =
+            err.retryAfterSeconds !== undefined && err.retryAfterSeconds > 0
+              ? Math.min(err.retryAfterSeconds * 1000, MAX_POLL_BACKOFF_MS)
+              : Math.min(pollDelayMs * 2, MAX_POLL_BACKOFF_MS);
+        }
       } finally {
         inFlight = false;
         if (needsResync && shouldSync()) {
@@ -128,7 +138,7 @@ export function useSubmissionRealtime({
       if (!subscribed && shouldSync()) {
         timerId = window.setTimeout(() => {
           void poll();
-        }, POLL_INTERVAL_MS);
+        }, pollDelayMs);
       }
     }
 
@@ -138,7 +148,7 @@ export function useSubmissionRealtime({
       }
       timerId = window.setTimeout(() => {
         void poll();
-      }, POLL_INTERVAL_MS);
+      }, pollDelayMs);
     }
 
     const channel = supabase

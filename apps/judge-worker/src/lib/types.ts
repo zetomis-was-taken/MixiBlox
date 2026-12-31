@@ -9,6 +9,7 @@ export interface LuaWorkerRequest {
 
 export type LuaWorkerMessage =
   | { type: "ready" }
+  | { type: "started" }
   | {
       type: "result";
       ok: true;
