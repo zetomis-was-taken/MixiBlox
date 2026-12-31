@@ -1,7 +1,6 @@
 export { Badge } from "./Badge";
 export { BrandMark } from "./BrandMark";
 export { Button } from "./Button";
-export { Divider } from "./Divider";
 export { ErrorState } from "./ErrorState";
 export { Heading } from "./Heading";
 export { Input } from "./Input";

@@ -31,8 +31,6 @@ export const PREVIEW_VIEW_OPTIONS: readonly SegmentedFilterOption<PreviewViewMod
     { value: "diff", label: "Diff" },
   ];
 
-const artworkCache = new Map<string, string>();
-
 function rgbaToDataUrl(
   rgba: Uint8ClampedArray,
   width: number,
@@ -89,16 +87,4 @@ export function exportFramePng(frame: FrameBuffer, filename: string): void {
   link.href = url;
   link.download = filename;
   link.click();
-}
-
-export function getPreviewFrameDataUrl(encoded: string): string | null {
-  const cached = artworkCache.get(encoded);
-  if (cached) return cached;
-
-  const frame = decodePreviewFrame(encoded);
-  const url = rgbaToDataUrl(frame.rgba, frame.width, frame.height);
-  if (!url) return null;
-
-  artworkCache.set(encoded, url);
-  return url;
 }

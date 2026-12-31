@@ -46,16 +46,6 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   hard: "Hard",
 };
 
-export const DIFFICULTY_ACCENT_BAR: Record<Difficulty, string> = {
-  easy: "bg-vh-success",
-  medium: "bg-vh-amber",
-  hard: "bg-vh-danger",
-};
-
-export function formatChallengeIndex(orderIndex: number): string {
-  return String(orderIndex + 1).padStart(2, "0");
-}
-
 export function formatChallengeMode(isAnimated: boolean): string {
   return isAnimated ? "Animated" : "Static";
 }
