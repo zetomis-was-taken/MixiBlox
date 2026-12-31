@@ -52,8 +52,16 @@ export class MixiLuaEngine implements LuaShaderRuntime {
   constructor(lua: LuaEngine, options?: Partial<RuntimeOptions>) {
     this.lua = lua;
     this.mode = options?.mode ?? "preview";
-    this.width = options?.gridSize ?? GRID_WIDTH;
-    this.height = options?.gridSize ?? GRID_HEIGHT;
+    if (options?.gridSize !== undefined) {
+      if (!Number.isInteger(options.gridSize) || options.gridSize <= 0) {
+        throw new RangeError("gridSize must be a positive integer");
+      }
+      this.width = options.gridSize;
+      this.height = options.gridSize;
+    } else {
+      this.width = GRID_WIDTH;
+      this.height = GRID_HEIGHT;
+    }
     this.pixelCount = this.width * this.height;
     this.rgbaBufferSize = this.pixelCount * 4;
     this.limits = { ...DEFAULT_RUNTIME_LIMITS, ...options?.limits };
@@ -240,6 +248,14 @@ export class MixiLuaEngine implements LuaShaderRuntime {
       const rgba = new Uint8ClampedArray(this.rgbaBufferSize);
 
       const pixels = res.pixels;
+      if (pixels.length !== this.pixelCount) {
+        return this.fail(
+          "RUNTIME_ERROR",
+          `Expected ${this.pixelCount} pixels, got ${pixels.length}.`,
+          durationMs,
+        );
+      }
+
       for (let i = 0; i < this.pixelCount; i++) {
         const colorId = pixels.charCodeAt(i) - 48;
         indices[i] = colorId;

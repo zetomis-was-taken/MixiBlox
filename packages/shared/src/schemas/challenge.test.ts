@@ -39,6 +39,17 @@ describe("ChallengeSchema", () => {
       false,
     );
     assert.equal(
+      ChallengeSchema.safeParse({ ...validChallenge, gridSize: 15 }).success,
+      false,
+    );
+    assert.equal(
+      ChallengeSchema.safeParse({
+        ...validChallenge,
+        testFrames: ["f0", "f1"],
+      }).success,
+      false,
+    );
+    assert.equal(
       ChallengeSchema.safeParse({ ...validChallenge, orderIndex: -1 }).success,
       false,
     );

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CHALLENGE_SORT_FIELDS } from "../../constants/constants.js";
-import { ChallengeSchema } from "../challenge.js";
+import { ChallengeBaseSchema } from "../challenge.js";
 import {
   PaginationQuerySchema,
   SortOrderSchema,
@@ -16,14 +16,14 @@ export const ListChallengesQuerySchema = PaginationQuerySchema.extend({
 });
 export type ListChallengesQuery = z.infer<typeof ListChallengesQuerySchema>;
 
-export const ChallengeSummarySchema = ChallengeSchema.omit({
+export const ChallengeSummarySchema = ChallengeBaseSchema.omit({
   referenceLua: true,
   testFrames: true,
   testTimestamps: true,
 });
 export type ChallengeSummary = z.infer<typeof ChallengeSummarySchema>;
 
-export const ChallengeDetailSchema = ChallengeSchema.omit({
+export const ChallengeDetailSchema = ChallengeBaseSchema.omit({
   referenceLua: true,
   testFrames: true,
   testTimestamps: true,
