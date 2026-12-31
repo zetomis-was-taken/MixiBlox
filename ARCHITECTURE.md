@@ -116,6 +116,8 @@ Row Level Security (RLS) is enabled on all tables. Direct client writes to `subm
 | `grid_size` | `int` | DEFAULT `32` | Canvas width/height in pixels |
 | `is_animated` | `boolean` | DEFAULT `false` | Whether time `t` is evaluated |
 | `reference_lua` | `text` | NOT NULL | Canonical reference Lua shader |
+| `preview_frames` | `jsonb` | NOT NULL, DEFAULT `'[]'` | Pre-rendered base64 preview frames |
+| `test_frames` | `jsonb` | NOT NULL, DEFAULT `'[]'` | Pre-rendered base64 grading reference frames |
 | `test_timestamps` | `jsonb` | NOT NULL | Array of keyframe timestamps (e.g., `[0, 0.5, 1.0]`) |
 | `order_index` | `int` | NOT NULL | Curriculum ordering |
 
@@ -138,7 +140,7 @@ Row Level Security (RLS) is enabled on all tables. Direct client writes to `subm
 | :--- | :--- | :--- | :--- |
 | `user_id` | `uuid` | PK, FK -> `profiles.id` | User identifier |
 | `challenge_id` | `uuid` | PK, FK -> `challenges.id` | Challenge identifier |
-| `best_submission_id` | `uuid` | FK -> `submissions.id` | Reference to best submission |
+| `best_submission_id` | `uuid` | nullable, FK -> `submissions.id` (`ON DELETE SET NULL`) | Reference to best submission |
 | `best_code_length` | `int` | NOT NULL | Shortest passing code length |
 | `best_execution_ms` | `int` | NOT NULL | Fastest execution time for tie-breaking |
 | `achieved_at` | `timestamptz` | DEFAULT `now()` | Record timestamp |
@@ -147,7 +149,8 @@ Row Level Security (RLS) is enabled on all tables. Direct client writes to `subm
 - `profiles` 1 -> N `submissions`
 - `challenges` 1 -> N `submissions`
 - `profiles` + `challenges` -> 1 `highscores` (composite PK)
-- `highscores.best_submission_id` -> 1 `submissions.id`
+- `profiles` has a case-insensitive unique index (`profiles_username_lower_key`) on `lower(username)`.
+- `highscores.best_submission_id` -> 1 `submissions.id` (nullable, `ON DELETE SET NULL`)
 
 ---
 

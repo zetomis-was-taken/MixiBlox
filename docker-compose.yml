@@ -51,8 +51,6 @@ services:
       - /app/packages/redis/node_modules
       - ./packages/shared:/app/packages/shared
       - /app/packages/shared/node_modules
-      - ./packages/lua-runtime:/app/packages/lua-runtime
-      - /app/packages/lua-runtime/node_modules
 
   web:
     build:
@@ -70,6 +68,7 @@ services:
     volumes:
       - ./apps/web:/app/apps/web
       - /app/apps/web/node_modules
+      # Bind mounts mask image-built dist/; run `pnpm build` on host to keep ./dist current
       - ./packages/shared:/app/packages/shared
       - /app/packages/shared/node_modules
       - ./packages/lua-runtime:/app/packages/lua-runtime
