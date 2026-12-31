@@ -374,4 +374,29 @@ describe("MixiLuaEngine", () => {
       engine.dispose();
     }
   });
+
+  it("rejects non-integer or non-positive gridSize", async () => {
+    for (const gridSize of [0, -4, 3.5]) {
+      await assert.rejects(
+        () => factory.createEngine({ gridSize }),
+        RangeError,
+      );
+    }
+  });
+
+  it("classifies load-time out-of-memory errors as RUNTIME_ERROR", async () => {
+    const engine = await factory.createEngine({
+      limits: { maxMemoryBytes: 65_536 },
+    });
+    try {
+      const code = `local t = {${Array.from({ length: 5000 }, () => "1").join(",")}} function main() return t[1] end`;
+      const res = await engine.load(code);
+      assert.equal(res.ok, false);
+      if (!res.ok) {
+        assert.equal(res.error.code, "RUNTIME_ERROR");
+      }
+    } finally {
+      engine.dispose();
+    }
+  });
 });
