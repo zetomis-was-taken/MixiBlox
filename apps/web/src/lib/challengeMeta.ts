@@ -1,15 +1,38 @@
 import {
   ChallengeDetailSchema,
+  ListChallengesResponseSchema,
   MAX_PAGE_LIMIT,
   type ChallengeDetail,
+  type ChallengeSortBy,
+  type ChallengeSummary,
   type Difficulty,
+  type SortOrder,
   type SubmissionSummary,
 } from "@mixiblox/shared";
 import type { BadgeVariant } from "../types/ui";
 import { api } from "./api";
 import { listSubmissions } from "./submissionMeta";
 
-const MAX_PASSED_PAGES = 10;
+const PAGE_FETCH_BATCH_SIZE = 4;
+
+async function fetchRemainingPages<T>(
+  totalPages: number,
+  fetchPage: (page: number) => Promise<T[]>,
+): Promise<T[]> {
+  const results: T[] = [];
+  for (let start = 2; start <= totalPages; start += PAGE_FETCH_BATCH_SIZE) {
+    const end = Math.min(totalPages, start + PAGE_FETCH_BATCH_SIZE - 1);
+    const batch: Promise<T[]>[] = [];
+    for (let page = start; page <= end; page++) {
+      batch.push(fetchPage(page));
+    }
+    const pages = await Promise.all(batch);
+    for (const items of pages) {
+      results.push(...items);
+    }
+  }
+  return results;
+}
 
 export const DIFFICULTY_BADGE: Record<Difficulty, BadgeVariant> = {
   easy: "success",
@@ -47,6 +70,35 @@ export function fetchChallengeDetail(
   });
 }
 
+export async function fetchAllChallenges(
+  sortBy: ChallengeSortBy,
+  order: SortOrder,
+  signal: AbortSignal,
+): Promise<{ items: ChallengeSummary[]; total: number }> {
+  const baseQuery = `limit=${MAX_PAGE_LIMIT}&sortBy=${sortBy}&order=${order}`;
+  const firstPage = await api.get(`/api/challenges?page=1&${baseQuery}`, {
+    schema: ListChallengesResponseSchema,
+    signal,
+  });
+
+  if (firstPage.totalPages <= 1) {
+    return { items: firstPage.items, total: firstPage.total };
+  }
+
+  const rest = await fetchRemainingPages(firstPage.totalPages, async (page) => {
+    const res = await api.get(`/api/challenges?page=${page}&${baseQuery}`, {
+      schema: ListChallengesResponseSchema,
+      signal,
+    });
+    return res.items;
+  });
+
+  return {
+    items: [...firstPage.items, ...rest],
+    total: firstPage.total,
+  };
+}
+
 export async function fetchPassedSubmissions(
   signal: AbortSignal,
 ): Promise<SubmissionSummary[]> {
@@ -59,14 +111,13 @@ export async function fetchPassedSubmissions(
     return firstPage.items;
   }
 
-  const lastPage = Math.min(firstPage.totalPages, MAX_PASSED_PAGES);
-  const extraRequests = [];
-  for (let page = 2; page <= lastPage; page++) {
-    extraRequests.push(
-      listSubmissions({ limit: MAX_PAGE_LIMIT, page, status: "PASSED" }, signal),
+  const rest = await fetchRemainingPages(firstPage.totalPages, async (page) => {
+    const res = await listSubmissions(
+      { limit: MAX_PAGE_LIMIT, page, status: "PASSED" },
+      signal,
     );
-  }
+    return res.items;
+  });
 
-  const extraPages = await Promise.all(extraRequests);
-  return [...firstPage.items, ...extraPages.flatMap((res) => res.items)];
+  return [...firstPage.items, ...rest];
 }

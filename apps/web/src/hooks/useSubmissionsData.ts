@@ -80,6 +80,12 @@ export function useSubmissionsData(
             }
           : prev,
       );
+      if (updated.status !== "PENDING") {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.all });
+        if (updated.status === "PASSED") {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.leaderboard.all });
+        }
+      }
     },
     [queryClient, queryKey],
   );

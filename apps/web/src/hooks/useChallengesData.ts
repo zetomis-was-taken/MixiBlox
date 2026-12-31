@@ -5,10 +5,9 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { api } from "../lib/api";
-import { fetchPassedSubmissions } from "../lib/challengeMeta";
+import { fetchAllChallenges, fetchPassedSubmissions } from "../lib/challengeMeta";
 import {
   CHALLENGE_PAGE_LIMIT,
-  MAX_CHALLENGE_FETCH_PAGES,
   filterAndSortChallenges,
   hasClientFilters,
 } from "../lib/challengesData";
@@ -17,39 +16,6 @@ import type { ChallengeFilters, ChallengesDataState } from "../types/challenge";
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 const EMPTY_ITEMS: ChallengeSummary[] = [];
-
-async function fetchAllChallenges(
-  sortBy: ChallengeFilters["sortBy"],
-  order: ChallengeFilters["order"],
-  signal: AbortSignal,
-): Promise<{ items: ChallengeSummary[]; total: number }> {
-  const baseQuery = `limit=${CHALLENGE_PAGE_LIMIT}&sortBy=${sortBy}&order=${order}`;
-  const firstPage = await api.get(`/api/challenges?page=1&${baseQuery}`, {
-    schema: ListChallengesResponseSchema,
-    signal,
-  });
-
-  if (firstPage.totalPages <= 1) {
-    return { items: firstPage.items, total: firstPage.total };
-  }
-
-  const lastPage = Math.min(firstPage.totalPages, MAX_CHALLENGE_FETCH_PAGES);
-  const requests = [];
-  for (let page = 2; page <= lastPage; page++) {
-    requests.push(
-      api.get(`/api/challenges?page=${page}&${baseQuery}`, {
-        schema: ListChallengesResponseSchema,
-        signal,
-      }),
-    );
-  }
-
-  const extraPages = await Promise.all(requests);
-  return {
-    items: [...firstPage.items, ...extraPages.flatMap((res) => res.items)],
-    total: firstPage.total,
-  };
-}
 
 export function useChallengesData(
   filters: ChallengeFilters,

@@ -1,11 +1,7 @@
-import {
-  ListChallengesResponseSchema,
-  type ChallengeSummary,
-} from "@mixiblox/shared";
+import { type ChallengeSummary } from "@mixiblox/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { api } from "../lib/api";
-import { fetchPassedSubmissions } from "../lib/challengeMeta";
+import { fetchAllChallenges, fetchPassedSubmissions } from "../lib/challengeMeta";
 import { computeHomeStats, pickNextChallenges } from "../lib/homeData";
 import { QUERY_STALE_TIME, queryKeys } from "../lib/queryClient";
 import { listSubmissions } from "../lib/submissionMeta";
@@ -21,13 +17,6 @@ const INITIAL_STATS: HomeStats = {
 
 const EMPTY_CHALLENGES: ChallengeSummary[] = [];
 
-const CHALLENGES_LIST_PARAMS = {
-  page: 1,
-  limit: 10,
-  sortBy: "orderIndex",
-  order: "asc",
-} as const;
-
 const TOTAL_SUBMISSIONS_PARAMS = {
   limit: 1,
   sortBy: "createdAt",
@@ -39,12 +28,8 @@ export function useHomeData(): HomeDataState {
   const isAuthenticated = Boolean(user?.id);
 
   const challengesQuery = useQuery({
-    queryKey: queryKeys.challenges.list(CHALLENGES_LIST_PARAMS),
-    queryFn: ({ signal }) =>
-      api.get("/api/challenges?page=1&limit=10&sortBy=orderIndex&order=asc", {
-        schema: ListChallengesResponseSchema,
-        signal,
-      }),
+    queryKey: queryKeys.challenges.catalog("orderIndex", "asc"),
+    queryFn: ({ signal }) => fetchAllChallenges("orderIndex", "asc", signal),
     staleTime: QUERY_STALE_TIME.STATIC,
   });
 
